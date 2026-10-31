@@ -232,9 +232,7 @@ describe('NotificationClientsManagement.vue', () => {
     expect(mockNotify).toHaveBeenCalledWith('Sent email 1 push 1', 'success')
   })
 
-  it('navigates to the related patient, case, and consultation from push rows', async () => {
-    const pushSpy = vi.spyOn(router, 'push')
-
+  it('renders linked patient, case, and consultation identifiers', async () => {
     const wrapper = mount(NotificationClientsManagement, {
       global: {
         plugins: [vuetify, i18n, router],
@@ -243,20 +241,11 @@ describe('NotificationClientsManagement.vue', () => {
 
     await flushPromises()
 
-    const patientButton = wrapper.findAllComponents({ name: 'VBtn' })
-      .find((button) => button.text().includes('Patient'))
-    const caseButton = wrapper.findAllComponents({ name: 'VBtn' })
-      .find((button) => button.text().includes('Case'))
-    const consultationButton = wrapper.findAllComponents({ name: 'VBtn' })
-      .find((button) => button.text().includes('Consultation'))
+    const linkTexts = wrapper.findAll('.entity-link').map((link) => link.text())
 
-    await patientButton!.trigger('click')
-    await caseButton!.trigger('click')
-    await consultationButton!.trigger('click')
-
-    expect(pushSpy).toHaveBeenCalledWith({ name: 'patientoverview', params: { patientId: 'patient-1' } })
-    expect(pushSpy).toHaveBeenCalledWith({ name: 'patientcaselanding', params: { caseId: 'case-1' } })
-    expect(pushSpy).toHaveBeenCalledWith({ name: 'consultationoverview', params: { consultationId: 'consult-1' } })
+    expect(linkTexts).toContain('patient-1')
+    expect(linkTexts).toContain('case-1')
+    expect(linkTexts).toContain('consult-1')
   })
 
   it('allows admins to resend pending confirmations and delete subscriptions', async () => {

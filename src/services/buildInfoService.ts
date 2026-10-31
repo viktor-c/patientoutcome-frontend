@@ -5,6 +5,10 @@ export interface BuildInfoState {
   frontendBuildRef: string
   backendVersion: string
   backendBuildRef: string
+  backendImageName: string | null
+  backendImageTag: string | null
+  backendImageDigest: string | null
+  backendImageReference: string | null
 }
 
 let cachedPromise: Promise<BuildInfoState> | null = null
@@ -24,12 +28,22 @@ export async function getBuildInfo(): Promise<BuildInfoState> {
       const backendInfo: BackendBuildInfo | null = await getBackendBuildInfoRaw()
       const backendVersion = backendInfo?.appVersion || 'unknown'
       const backendBuildRef = shortRef(backendInfo?.buildRef || 'unknown')
+      const backendImageName = backendInfo?.imageName || null
+      const backendImageTag = backendInfo?.imageTag || null
+      const backendImageDigest = backendInfo?.imageDigest || null
+      const backendImageReference = backendImageTag
+        ? `${backendImageName || 'ghcr.io/viktor-c/patientoutcome-backend'}:${backendImageTag}`
+        : null
 
       return {
         frontendVersion,
         frontendBuildRef,
         backendVersion,
         backendBuildRef,
+        backendImageName,
+        backendImageTag,
+        backendImageDigest,
+        backendImageReference,
       }
     })()
   }

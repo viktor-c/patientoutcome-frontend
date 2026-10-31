@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useNotifierStore } from '@/stores/notifierStore'
 import {
@@ -16,7 +16,6 @@ import {
 } from '@/services/notificationApi'
 
 const { t } = useI18n()
-const router = useRouter()
 const notifierStore = useNotifierStore()
 
 const loading = ref(false)
@@ -36,7 +35,6 @@ const pushHeaders = computed(() => [
   { title: t('admin.notificationClients.pushTable.consultationId'), key: 'consultationId', sortable: true },
   { title: t('admin.notificationClients.pushTable.createdAt'), key: 'createdAt', sortable: true },
   { title: t('admin.notificationClients.pushTable.lastDeliveredAt'), key: 'lastDeliveredAt', sortable: true },
-  { title: t('common.actions'), key: 'actions', sortable: false },
 ])
 
 const emailHeaders = computed(() => [
@@ -221,20 +219,9 @@ const sendNotification = async (item: NotificationStatusItem) => {
   }
 }
 
-const openPatient = (patientId: string | null) => {
-  if (!patientId) return
-  router.push({ name: 'patientoverview', params: { patientId } })
-}
-
-const openCase = (caseId: string | null) => {
-  if (!caseId) return
-  router.push({ name: 'patientcaselanding', params: { caseId } })
-}
-
-const openConsultation = (consultationId: string | null) => {
-  if (!consultationId) return
-  router.push({ name: 'consultationoverview', params: { consultationId } })
-}
+const patientRoute = (patientId: string) => ({ name: 'patientoverview', params: { patientId } })
+const caseRoute = (caseId: string) => ({ name: 'patientcaselanding', params: { caseId } })
+const consultationRoute = (consultationId: string) => ({ name: 'consultationoverview', params: { consultationId } })
 
 const emailSubscriptionLabel = (contact: NotificationEmailContactSummary) => (
   contact.confirmationPending
@@ -315,19 +302,29 @@ onMounted(async () => {
                       hide-default-footer
                       :loading="loading"
                       item-key="endpoint">
+          <template #item.patientId="{ item }">
+            <RouterLink v-if="item.patientId" class="entity-link" :to="patientRoute(item.patientId)">
+              {{ item.patientId }}
+            </RouterLink>
+            <span v-else>-</span>
+          </template>
+          <template #item.caseId="{ item }">
+            <RouterLink v-if="item.caseId" class="entity-link" :to="caseRoute(item.caseId)">
+              {{ item.caseId }}
+            </RouterLink>
+            <span v-else>-</span>
+          </template>
+          <template #item.consultationId="{ item }">
+            <RouterLink v-if="item.consultationId" class="entity-link" :to="consultationRoute(item.consultationId)">
+              {{ item.consultationId }}
+            </RouterLink>
+            <span v-else>-</span>
+          </template>
           <template #item.userAgent="{ item }">
             <div class="text-body-2 table-wrap">{{ item.userAgent || item.endpoint }}</div>
           </template>
           <template #item.createdAt="{ item }">{{ formatDateTime(item.createdAt) }}</template>
           <template #item.lastDeliveredAt="{ item }">{{ formatDateTime(item.lastDeliveredAt) }}</template>
-          <template #item.actions="{ item }">
-            <div class="d-flex ga-1 flex-wrap">
-              <v-btn size="small" variant="text" @click="openPatient(item.patientId)">{{ t('common.patient') }}</v-btn>
-              <v-btn size="small" variant="text" @click="openCase(item.caseId)">{{ t('common.case') }}</v-btn>
-              <v-btn size="small" variant="text" @click="openConsultation(item.consultationId)">{{
-                t('common.consultation') }}</v-btn>
-            </div>
-          </template>
           <template #bottom>
             <div class="d-flex justify-center align-center pa-4 flex-wrap ga-4">
               <v-pagination v-model="pushPage" :length="pushTotalPages" :total-visible="7" />
@@ -353,13 +350,23 @@ onMounted(async () => {
                       :loading="loading"
                       item-key="caseId">
           <template #item.email="{ item }">{{ emailDisplay(item) }}</template>
+          <template #item.patientId="{ item }">
+            <RouterLink v-if="item.patientId" class="entity-link" :to="patientRoute(item.patientId)">
+              {{ item.patientId }}
+            </RouterLink>
+            <span v-else>-</span>
+          </template>
+          <template #item.caseId="{ item }">
+            <RouterLink v-if="item.caseId" class="entity-link" :to="caseRoute(item.caseId)">
+              {{ item.caseId }}
+            </RouterLink>
+            <span v-else>-</span>
+          </template>
           <template #item.futureConsultationReminders="{ item }">{{ emailSubscriptionLabel(item) }}</template>
           <template #item.consentedAt="{ item }">{{ formatDateTime(item.consentedAt) }}</template>
           <template #item.unsubscribedAt="{ item }">{{ formatDateTime(item.unsubscribedAt) }}</template>
           <template #item.actions="{ item }">
             <div class="d-flex ga-1 flex-wrap">
-              <v-btn size="small" variant="text" @click="openPatient(item.patientId)">{{ t('common.patient') }}</v-btn>
-              <v-btn size="small" variant="text" @click="openCase(item.caseId)">{{ t('common.case') }}</v-btn>
               <v-btn
                      v-if="item.confirmationPending"
                      size="small"
@@ -403,15 +410,29 @@ onMounted(async () => {
                       hide-default-footer
                       :loading="loading"
                       item-key="consultationId">
+          <template #item.patientId="{ item }">
+            <RouterLink v-if="item.patientId" class="entity-link" :to="patientRoute(item.patientId)">
+              {{ item.patientId }}
+            </RouterLink>
+            <span v-else>-</span>
+          </template>
+          <template #item.caseId="{ item }">
+            <RouterLink v-if="item.caseId" class="entity-link" :to="caseRoute(item.caseId)">
+              {{ item.caseId }}
+            </RouterLink>
+            <span v-else>-</span>
+          </template>
+          <template #item.consultationId="{ item }">
+            <RouterLink v-if="item.consultationId" class="entity-link" :to="consultationRoute(item.consultationId)">
+              {{ item.consultationId }}
+            </RouterLink>
+            <span v-else>-</span>
+          </template>
           <template #item.type="{ item }">{{ eventLabel(item.type) }}</template>
           <template #item.when="{ item }">{{ formatDateTime(item.dueAt) }}</template>
           <template #item.channels="{ item }">{{ channelSummary(item) }}</template>
           <template #item.actions="{ item }">
             <div class="d-flex ga-1 flex-wrap align-center">
-              <v-btn size="small" variant="text" @click="openPatient(item.patientId)">{{ t('common.patient') }}</v-btn>
-              <v-btn size="small" variant="text" @click="openCase(item.caseId)">{{ t('common.case') }}</v-btn>
-              <v-btn size="small" variant="text" @click="openConsultation(item.consultationId)">{{
-                t('common.consultation') }}</v-btn>
               <v-btn
                      size="small"
                      color="primary"
@@ -446,15 +467,29 @@ onMounted(async () => {
                       hide-default-footer
                       :loading="loading"
                       item-key="consultationId">
+          <template #item.patientId="{ item }">
+            <RouterLink v-if="item.patientId" class="entity-link" :to="patientRoute(item.patientId)">
+              {{ item.patientId }}
+            </RouterLink>
+            <span v-else>-</span>
+          </template>
+          <template #item.caseId="{ item }">
+            <RouterLink v-if="item.caseId" class="entity-link" :to="caseRoute(item.caseId)">
+              {{ item.caseId }}
+            </RouterLink>
+            <span v-else>-</span>
+          </template>
+          <template #item.consultationId="{ item }">
+            <RouterLink v-if="item.consultationId" class="entity-link" :to="consultationRoute(item.consultationId)">
+              {{ item.consultationId }}
+            </RouterLink>
+            <span v-else>-</span>
+          </template>
           <template #item.type="{ item }">{{ eventLabel(item.type) }}</template>
           <template #item.when="{ item }">{{ formatDateTime(item.sentAt) }}</template>
           <template #item.channels="{ item }">{{ channelSummary(item) }}</template>
           <template #item.actions="{ item }">
             <div class="d-flex ga-1 flex-wrap align-center">
-              <v-btn size="small" variant="text" @click="openPatient(item.patientId)">{{ t('common.patient') }}</v-btn>
-              <v-btn size="small" variant="text" @click="openCase(item.caseId)">{{ t('common.case') }}</v-btn>
-              <v-btn size="small" variant="text" @click="openConsultation(item.consultationId)">{{
-                t('common.consultation') }}</v-btn>
               <v-btn
                      size="small"
                      color="secondary"
@@ -486,5 +521,10 @@ onMounted(async () => {
 
 .table-wrap {
   overflow-wrap: anywhere;
+}
+
+.entity-link {
+  color: rgb(var(--v-theme-primary));
+  text-decoration: underline;
 }
 </style>

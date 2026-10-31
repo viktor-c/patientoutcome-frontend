@@ -33,7 +33,10 @@
 
         <v-col cols="auto" md="4" class="text-end">
           <span class="footer-version">v{{ appVersion }} ({{ frontendBuildRef }})</span>
-          <span class="footer-version d-block">API v{{ backendVersion }} ({{ backendBuildRef }})</span>
+          <router-link :to="{ name: 'about' }" class="footer-version-link d-block">
+            <span class="footer-version">API v{{ backendVersion }} ({{ backendBuildRef }})</span>
+          </router-link>
+          <span v-if="backendBuildIdLine" class="footer-version d-block">GHCR {{ backendBuildIdLine }}</span>
         </v-col>
       </v-row>
     </v-container>
@@ -62,6 +65,28 @@ const appVersion = computed(() => import.meta.env.VITE_APP_VERSION || '1.0.0')
 const frontendBuildRef = ref('unknown')
 const backendVersion = ref('unknown')
 const backendBuildRef = ref('unknown')
+const backendImageName = ref<string | null>(null)
+const backendImageTag = ref<string | null>(null)
+const backendImageDigest = ref<string | null>(null)
+
+const fullDigest = (value: string | null): string | null => {
+  if (!value) return null
+  return value.startsWith('sha256:') ? value : `sha256:${value}`
+}
+
+const backendImageReference = computed(() => {
+  if (!backendImageTag.value) return null
+  const imageName = backendImageName.value || 'ghcr.io/viktor-c/patientoutcome-backend'
+  return `${imageName}:${backendImageTag.value}`
+})
+
+const backendBuildIdLine = computed(() => {
+  const parts: string[] = []
+  if (backendImageReference.value) parts.push(backendImageReference.value)
+  const digest = fullDigest(backendImageDigest.value)
+  if (digest) parts.push(digest)
+  return parts.length > 0 ? parts.join(' | ') : null
+})
 
 // Track if user is at bottom of page
 const isAtBottom = ref(false)
@@ -86,6 +111,9 @@ onMounted(() => {
     frontendBuildRef.value = info.frontendBuildRef
     backendVersion.value = info.backendVersion
     backendBuildRef.value = info.backendBuildRef
+  backendImageName.value = info.backendImageName
+  backendImageTag.value = info.backendImageTag
+  backendImageDigest.value = info.backendImageDigest
   })
 })
 
@@ -151,6 +179,16 @@ onUnmounted(() => {
 .footer-version {
   font-size: 0.65rem;
   opacity: 0.75;
+}
+
+.footer-version-link {
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+}
+
+.footer-version-link:hover {
+  opacity: 1;
+  text-decoration: underline;
 }
 
 @media (max-width: 960px) {

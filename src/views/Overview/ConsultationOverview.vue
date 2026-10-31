@@ -18,6 +18,7 @@ import AccessCodeAssignment from '@/components/AccessCodeAssignment.vue'
 import AssignedCodeDisplay from '@/components/AssignedCodeDisplay.vue'
 import ElsnerFeedbackChart, { type ElsnerPoint } from '@/components/forms/ElsnerFeedbackChart.vue'
 import NotificationStatusPanel from '@/components/NotificationStatusPanel.vue'
+import { sendManualNotification } from '@/services/notificationApi'
 import { getConsultationAccessWindowFromConsultation } from '@/utils/consultationAccessWindow'
 import ScoreScale from '@/components/ScoreScale.vue'
 import { useUserStore, useFormTemplateStore } from '@/stores'
@@ -59,6 +60,8 @@ type CodeItem = { _id?: string | null; id?: string | null; code: string; isCreat
 const availableCodes = ref<CodeItem[]>([])
 const assigningCode = ref(false)
 const ignoreAccessWindow = ref(false)
+const sendingInstantNotification = ref(false)
+const notificationStatusPanelKey = ref(0)
 
 // Archive form state
 const archiveFormDialog = ref(false)
@@ -187,6 +190,34 @@ const caseRouteId = computed(() => {
   const patientCaseId = consultation.value?.patientCaseId as unknown as PopulatedPatientCase
   return patientCaseId?._id
 })
+
+const canSendInstantNotification = computed(() => userStore.hasRole('admin') || userStore.hasRole('developer'))
+
+const sendInstantNotification = async () => {
+  const consultationIdentifier = consultation.value?.id
+  if (!consultationIdentifier || sendingInstantNotification.value) return
+
+  sendingInstantNotification.value = true
+  try {
+    const result = await sendManualNotification({
+      consultationId: consultationIdentifier,
+      type: 'consultation_day_reminder',
+    })
+    notifierStore.notify(
+      t('notifications.manualSendSuccess', {
+        emailSucceeded: result.email.succeeded,
+        pushSucceeded: result.push.succeeded,
+      }),
+      'success',
+    )
+    notificationStatusPanelKey.value += 1
+  } catch (error) {
+    const message = error instanceof Error ? error.message : t('notifications.manualSendError')
+    notifierStore.notify(message, 'error')
+  } finally {
+    sendingInstantNotification.value = false
+  }
+}
 
 // Load consultation data
 onMounted(async () => {
@@ -1065,6 +1096,17 @@ const assignedConsultationAccessWindow = computed(() => {
                   {{ t('consultationOverview.edit') }}
                 </v-btn>
                 <v-btn
+                       v-if="canSendInstantNotification"
+                       color="secondary"
+                       variant="tonal"
+                       :loading="sendingInstantNotification"
+                       :disabled="!consultation.id"
+                       @click="sendInstantNotification"
+                       prepend-icon="mdi-bell-ring-outline"
+                       block>
+                  {{ t('consultationOverview.sendInstantNotification') }}
+                </v-btn>
+                <v-btn
                        color="error"
                        variant="tonal"
                        @click="initiateDelete"
@@ -1079,6 +1121,7 @@ const assignedConsultationAccessWindow = computed(() => {
       </v-card>
 
       <NotificationStatusPanel
+               :key="notificationStatusPanelKey"
                :patient-id="patientRouteId as string"
                :case-id="caseRouteId as string"
                :consultation-id="consultation.id" />
