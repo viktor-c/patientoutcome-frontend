@@ -57,6 +57,19 @@ const resetUnavailableState = () => {
   showNotificationPreferences.value = false
 }
 
+const setUnavailableState = (options?: {
+  nextConsultationDate?: string | null
+  nextAccessWindowStart?: string | null
+  notificationsAvailable?: boolean
+}) => {
+  showGreeting.value = false
+  showInput.value = false
+  showUnavailableState.value = true
+  nextConsultationDate.value = options?.nextConsultationDate ?? null
+  nextAccessWindowStart.value = options?.nextAccessWindowStart ?? null
+  showNotificationPreferences.value = options?.notificationsAvailable ?? true
+}
+
 const showCodeAvailabilityState = async () => {
   try {
     const availability = await getCodeAvailabilityStatus(patientCode.value)
@@ -64,15 +77,17 @@ const showCodeAvailabilityState = async () => {
       return false
     }
 
-    showGreeting.value = false
-    showInput.value = false
-    showUnavailableState.value = true
-    nextConsultationDate.value = availability.nextConsultationDate
-    nextAccessWindowStart.value = availability.nextAccessWindowStart
-    showNotificationPreferences.value = availability.notificationsAvailable
+    setUnavailableState({
+      nextConsultationDate: availability.nextConsultationDate,
+      nextAccessWindowStart: availability.nextAccessWindowStart,
+      notificationsAvailable: availability.notificationsAvailable,
+    })
     return true
   } catch (error) {
     console.error('Failed to load code availability status:', error)
+    // The code is valid but currently outside its access window. Keep the
+    // user in the unavailable state and allow notification opt-in anyway.
+    setUnavailableState()
     return false
   }
 }
@@ -216,14 +231,9 @@ const validateCode = async () => {
           errorMessage.value = errMessage
           return
         } else if (statusCode === 400 && errMessage.includes('not currently active')) {
-          const hasAvailabilityInfo = await showCodeAvailabilityState()
-          if (hasAvailabilityInfo) {
-            errorMessage.value = ''
-            return
-          }
-          errorMessage.value = t('flow.consultationNotActiveMessage')
-          patientCode.value = ''
-          showNormalFlow()
+          await showCodeAvailabilityState()
+          errorMessage.value = ''
+          return
         } else if (statusCode === 404 || statusCode === 400 || statusCode === 500) {
           errorMessage.value = errMessage.includes('not currently active')
             ? t('flow.consultationNotActiveMessage')

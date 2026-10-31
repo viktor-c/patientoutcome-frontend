@@ -149,4 +149,25 @@ describe('BeginPatientFlowView.vue', () => {
       query: { caseAccessToken: 'ABCDE' },
     })
   })
+
+  it('still shows unavailable state and notification options when availability lookup fails', async () => {
+    getCodeAvailabilityStatusMock.mockRejectedValueOnce(new Error('availability lookup failed'))
+
+    const wrapper = mount(BeginPatientFlowView, {
+      props: {
+        code: 'ABCDE',
+      },
+      global: {
+        plugins: [vuetify],
+      },
+    })
+
+    await vi.runAllTimersAsync()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('flow.unavailableTitle')
+    const notificationPreferences = wrapper.findComponent({ name: 'NotificationPreferences' })
+    expect(notificationPreferences.exists()).toBe(true)
+    expect(notificationPreferences.props('caseAccessToken')).toBe('ABCDE')
+  })
 })
