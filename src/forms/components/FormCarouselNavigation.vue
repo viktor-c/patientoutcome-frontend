@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 interface Props {
@@ -9,10 +9,14 @@ interface Props {
   readonly: boolean
   totalQuestions: number
   allQuestionsAnswered?: boolean
+  isReviewMode?: boolean
+  hasCurrentQuestionComment?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  allQuestionsAnswered: false
+  allQuestionsAnswered: false,
+  isReviewMode: false,
+  hasCurrentQuestionComment: false,
 })
 
 const emit = defineEmits<{
@@ -26,30 +30,30 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-
 const isSingleQuestion = computed(() => props.totalQuestions === 1)
+const canAdvanceToNextQuestion = computed(() => props.isCurrentQuestionAnswered || props.readonly)
+const showUnansweredNextDialog = ref(false)
+const hasExistingQuestionComment = computed(() => props.hasCurrentQuestionComment)
+
+const handleNextClick = () => {
+  if (props.isReviewMode || canAdvanceToNextQuestion.value) {
+    emit('next')
+    return
+  }
+
+  showUnansweredNextDialog.value = true
+}
+
+const handleCommentPrompt = () => {
+  showUnansweredNextDialog.value = false
+  emit('comment')
+}
 </script>
 
 <template>
   <v-card-actions class="flex-column align-center ga-2 w-100">
-    <!-- Single Question Layout: Cancel and Save -->
-    <!-- TODO cancel is not working, how to deal with it,
-     maybe better to have a button to go back to previous form without saving;
-     or have a save button and a form navigation button along the question navigation,
-     so the user can save, after saving show the  form navigation buttons  -->
-    <!-- <v-btn
-           variant="outlined"
-           color="secondary"
-           size="small"
-           prepend-icon="mdi-close"
-           :disabled="readonly"
-           @click="emit('cancel')">
-      {{ t('buttons.cancel') }}
-    </v-btn> -->
-
-    <!-- Multi-Question Layout: Standard Navigation -->
     <div class="d-flex justify-center flex-wrap ga-2 w-100">
-      <template v-if="!isSingleQuestion">
+      <template v-if="!isSingleQuestion && !allQuestionsAnswered">
         <v-btn
                :disabled="isFirstQuestion"
                variant="outlined"
@@ -72,22 +76,32 @@ const isSingleQuestion = computed(() => props.totalQuestions === 1)
         </v-btn>
 
         <v-btn
-               :disabled="isLastQuestion"
-               variant="elevated"
-               color="primary"
+               :variant="canAdvanceToNextQuestion ? 'elevated' : 'flat'"
+               :color="canAdvanceToNextQuestion ? 'primary' : 'grey'"
+               :class="{ 'opacity-60': !canAdvanceToNextQuestion }"
                size="small"
                append-icon="mdi-chevron-right"
-               @click="emit('next')">
+               @click="handleNextClick">
           {{ t('buttons.next') }}
         </v-btn>
       </template>
     </div>
-    <div v-if="allQuestionsAnswered" class="w-100 d-flex justify-center flex-wrap ga-2 mt-2">
+
+    <div v-if="allQuestionsAnswered && !isReviewMode" class="w-100 d-flex justify-center flex-wrap ga-2 mt-2">
       <v-btn
              variant="elevated"
              color="success"
              size="small"
-             prepend-icon=""
+             @click="emit('submit')">
+        {{ t('flow.finishAndClose') }}
+      </v-btn>
+    </div>
+
+    <div v-else-if="allQuestionsAnswered" class="w-100 d-flex justify-center flex-wrap ga-2 mt-2">
+      <v-btn
+             variant="elevated"
+             color="success"
+             size="small"
              @click="emit('saveAndGoToPreviousForm')">
         {{ t('buttons.goToPreviousForm') }}
       </v-btn>
@@ -95,14 +109,42 @@ const isSingleQuestion = computed(() => props.totalQuestions === 1)
              variant="elevated"
              color="success"
              size="small"
-             prepend-icon=""
              @click="emit('saveAndGoToNextForm')">
         {{ t('buttons.goToNextForm') }}
       </v-btn>
     </div>
   </v-card-actions>
+
+  <v-dialog v-model="showUnansweredNextDialog" max-width="420">
+    <v-card>
+      <v-card-title>
+        {{ hasExistingQuestionComment ? t('forms.comments.answerBetterThanNoAnswerTitle') : t('forms.comments.unansweredTitle') }}
+      </v-card-title>
+      <v-card-text>
+        <p>
+          {{ hasExistingQuestionComment ? t('forms.comments.answerBetterThanNoAnswer') : t('forms.comments.unansweredPrompt') }}
+        </p>
+        <p v-if="!hasExistingQuestionComment" class="text-body-2 mt-3 mb-0 text-medium-emphasis">
+          {{ t('forms.comments.unansweredHelper') }}
+        </p>
+      </v-card-text>
+      <v-card-actions class="justify-end">
+        <v-btn v-if="!hasExistingQuestionComment" variant="text" @click="showUnansweredNextDialog = false">
+          {{ t('forms.comments.selectAnswer') }}
+        </v-btn>
+        <v-btn v-if="hasExistingQuestionComment" variant="text" @click="showUnansweredNextDialog = false">
+          {{ t('forms.comments.tryToAnswer') }}
+        </v-btn>
+        <v-btn v-if="!hasExistingQuestionComment" color="primary" @click="handleCommentPrompt">
+          {{ t('forms.comments.leaveComment') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
 <style scoped>
-/* No custom styles needed - using Vuetify's built-in classes */
+.opacity-60 {
+  opacity: 0.6;
+}
 </style>

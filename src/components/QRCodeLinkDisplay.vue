@@ -28,6 +28,7 @@ const hasUrl = computed(() => props.url && props.url.length > 0)
 const copyUrlToClipboard = async () => {
   if (!hasUrl.value) return
   try {
+    //INFO ! this only works over a https connection ! Local dev testing will fail
     await navigator.clipboard.writeText(props.url)
     notifierStore.notify(t('creationFlow.urlCopied'), 'success')
   } catch (error) {
@@ -56,12 +57,11 @@ const openUrl = () => {
       <template #append-inner>
         <!-- QR Code -->
         <QRCodeDisplay
-          :url="url"
-          :size="180"
-          :access-window="accessWindow"
-          :case-id="caseId"
-          :code-created-at="codeCreatedAt"
-        />
+                       :url="url"
+                       :size="180"
+                       :access-window="accessWindow"
+                       :case-id="caseId"
+                       :code-created-at="codeCreatedAt" />
         <v-btn
                icon="mdi-content-copy"
                size="x-small"

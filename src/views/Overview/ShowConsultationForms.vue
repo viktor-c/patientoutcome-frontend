@@ -2,7 +2,7 @@
 import { ref, onMounted, computed, watch, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import LanguageSelector from '@/components/LanguageSelector.vue'
+import FormCompletionCelebration from '@/components/forms/FormCompletionCelebration.vue'
 import PluginFormRenderer from '@/forms/components/PluginFormRenderer.vue'
 import { ResponseError } from '@/api'
 import { useNotifierStore } from '@/stores/notifierStore'
@@ -71,7 +71,7 @@ function getRelevantSurgeryDate(consultation: unknown): string | null {
 }
 
 import { useWindowScroll, useWindowSize } from '@vueuse/core'
-const { height } = useWindowSize()
+const { height, width } = useWindowSize()
 const { y } = useWindowScroll()
 import { useElementSize } from '@vueuse/core'
 import { useTemplateRef } from 'vue'
@@ -99,6 +99,9 @@ const currentFormIndex = ref(0) // Track the current form index
 const isLoading = ref(true)
 const errorMessage = ref<string | null>(null)
 const showSuccessMessage = ref(false)
+const showFormCompletionCelebration = ref(false)
+const celebrationFormNumber = ref(0)
+const celebrationTotalForms = ref(0)
 const countdownProgress = ref(100) // Countdown progress for redirection
 const showReviewOption = ref(false) // Show review option after all forms are filled
 // completedForms and allForms are now reactive from the composable
@@ -321,6 +324,28 @@ const saveCurrentForm = async (options: { markCompleted?: boolean } = {}) => {
   }
 }
 
+const continueAfterCelebration = () => {
+  showFormCompletionCelebration.value = false
+
+  if (currentFormIndex.value < forms.value.length - 1) {
+    logger.debug(`Moving to next form: ${currentFormIndex.value} -> ${currentFormIndex.value + 1}`)
+    currentFormIndex.value++
+    y.value = 0
+    return
+  }
+
+  if (isReviewMode.value) {
+    logger.debug(`In review mode, moving past last form`)
+    currentFormIndex.value++
+    y.value = 0
+    return
+  }
+
+  logger.debug(`All forms filled, redirecting to completion info`)
+  finalizeAndClose()
+  y.value = 0
+}
+
 const submitForm = async () => {
   logger.debug(`========== submitForm() called ==========`)
   logger.debug(`Current form index: ${currentFormIndex.value}, Total forms: ${forms.value.length}`)
@@ -332,7 +357,13 @@ const submitForm = async () => {
 
   logger.debug(`Form ${currentFormIndex.value} submitted.`)
   if (currentFormIndex.value < forms.value.length - 1) {
-    logger.debug(`Moving to next form: ${currentFormIndex.value} -> ${currentFormIndex.value + 1}`)
+    if (!isReviewMode.value) {
+      celebrationFormNumber.value = currentFormIndex.value + 1
+      celebrationTotalForms.value = forms.value.length
+      showFormCompletionCelebration.value = true
+      return
+    }
+
     currentFormIndex.value++
     y.value = 0
   } else if (isReviewMode.value) {
@@ -455,15 +486,11 @@ const gotoPreviousForm = () => {
   }
 }
 
-const isSmallScreen = computed(() => window.innerWidth < 1300)
+const isSmallScreen = computed(() => width.value < 1300)
 console.debug(`ShowConsultationForms.vue isSmallScreen: ${isSmallScreen.value}, window.innerWidth: ${window.innerWidth}`)
 </script>
 
 <template>
-  <!-- Fixed Language Selector -->
-  <div class="language-selector-floating">
-    <LanguageSelector />
-  </div>
   <v-container v-if="isLoading" class="loading-container">
     <v-progress-circular indeterminate color="primary" size="64"></v-progress-circular>
   </v-container>
@@ -565,6 +592,12 @@ console.debug(`ShowConsultationForms.vue isSmallScreen: ${isSmallScreen.value}, 
             </v-btn>
           </v-card-actions>
         </v-card>
+        <FormCompletionCelebration
+          v-else-if="showFormCompletionCelebration"
+          :current="celebrationFormNumber"
+          :total="celebrationTotalForms"
+          :countdown-seconds="15"
+          @continue="continueAfterCelebration" />
         <v-card v-else-if="currentForm" v-scroll="onScroll" ref="formContainer">
           <!-- <v-chip v-if="isReviewMode" color="info" class="ma-2" size="small">
             {{ t('flow.reviewModeLabel') }}
@@ -576,6 +609,7 @@ console.debug(`ShowConsultationForms.vue isSmallScreen: ${isSmallScreen.value}, 
                               :model-value="(currentForm.patientFormData as any) || {}"
                               :locale="locale"
                               :context="formContext"
+                              :is-review-mode="isReviewMode"
                               :show-navigation="!isReviewMode && !isFinalized"
                               :can-go-previous="currentFormIndex > 0"
                               :previous-label="t('common.previous')"
@@ -645,6 +679,24 @@ console.debug(`ShowConsultationForms.vue isSmallScreen: ${isSmallScreen.value}, 
   text-align: center;
   font-size: 2rem;
   margin-top: 20px;
+}
+
+.celebration-card {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.celebration-fireworks {
+  font-size: clamp(2rem, 5vw, 3rem);
+  margin-bottom: 1rem;
+  letter-spacing: 0.25rem;
+}
+
+.celebration-copy {
+  font-size: clamp(1rem, 2.6vw, 1.3rem);
+  line-height: 1.5;
+  margin: 0 auto;
+  max-width: 34rem;
 }
 
 .slide-down-enter-active {

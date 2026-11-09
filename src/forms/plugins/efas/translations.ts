@@ -7,13 +7,13 @@ import type { FormTranslations } from '../../types'
 
 export const translations: FormTranslations = {
   "de": {
-    "form.header": "# EUROPEAN FOOT AND ANKLE SOCIETY - EFAS Score\n## Einleitung\nAuf der folgenden Seite finden Sie 6 Fragen zur Ihren Problemen am Fuß und/oder Sprunggelenk.\n\nBitte beantworten Sie alle Fragen so, dass Sie Ihre Situation ___innerhalb der letzten Woche___ am passendsten beschreiben. Jede Frage hat 5 Antwortmöglichkeiten, d.h. eine 5-Punkte-Skala mit einer Beschreibung der Antworten bzw. Endpunkte.\n\nFalls eine Frage für Sie nicht zutrifft, kreuzen Sie bitte \"n.z.\" an und beantworten die Frage nicht.\n\n## Sportfragen\nIm zweiten Teil des Fragenbogens geht es um Sport.\n\nBitte beantworten Sie diese Fragen nur wenn Sie regelmäßig Sport treiben.\n\nBei Fragen, die für Ihre sportliche Betätigung nicht zutreffen, kreuzen Sie bitte n.z. an und beantworten die Frage nicht.",
+    "form.header": "Einleitung\nAuf der folgenden Seite finden Sie 6 Fragen zur Ihren Problemen am Fuß und/oder Sprunggelenk.\n\nBitte beantworten Sie alle Fragen so, dass Sie Ihre Situation ___innerhalb der letzten Woche___ am passendsten beschreiben. Jede Frage hat 5 Antwortmöglichkeiten, d.h. eine 5-Punkte-Skala mit einer Beschreibung der Antworten bzw. Endpunkte.\n\nFalls eine Frage für Sie nicht zutrifft, kreuzen Sie bitte \"n.z.\" an und beantworten die Frage nicht.\n\n## Sportfragen\nIm zweiten Teil des Fragenbogens geht es um Sport.\n\nBitte beantworten Sie diese Fragen nur wenn Sie regelmäßig Sport treiben.\n\nBei Fragen, die für Ihre sportliche Betätigung nicht zutreffen, kreuzen Sie bitte n.z. an und beantworten die Frage nicht.",
     "form.footer": "## Sie haben den EFAS Fragebogen ausgefüllt\n## Vielen Dank für Ihre Teilnahme!",
     "efas.title.label": "EUROPEAN FOOT AND ANKLE SOCIETY - EFAS Score",
     "efas.title.description": "EFAS Fragebogen zur Beurteilung von Fuß- und Sprunggelenksproblemen.",
     "efas.instructions.title": "Anleitung",
     "efas.instructions.description": "Bitte beantworten Sie die folgenden Fragen zum Zustand Ihres Fußes und/oder Sprunggelenks und wählen Sie die passendste Antwort aus.",
-    "efas.sportQuestions.info": "Die Sportfragen sind optional und nur für Personen relevant, die regelmäßig Sport treiben.",
+    "efas.sportQuestions.info": "Die Sportfragen sind optional und nur für Personen relevant, die regelmäßig Sport treiben. Wenn Sie kein Sport treiben, kreuzen Sie bitte 'nicht zutreffend' an.",
     "efas.notApplicable": "nicht zutreffend",
 
     "standardfragebogen.title": "Standardfragen",
@@ -75,7 +75,7 @@ export const translations: FormTranslations = {
     "efas.title.description": "EFAS questionnaire to assess foot and ankle problems.",
     "efas.instructions.title": "Instructions",
     "efas.instructions.description": "Please answer the following questions about the condition of your foot and/or ankle and select the most appropriate answer.",
-    "efas.sportQuestions.info": "The sport questions are optional and only relevant for people who exercise regularly.",
+    "efas.sportQuestions.info": "The sport questions are optional and only relevant for people who exercise regularly. If this is not your case, answer with 'non applicable'",
     "efas.notApplicable": "not applicable",
 
     "standardfragebogen.title": "Standard questions",

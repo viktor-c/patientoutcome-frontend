@@ -6,10 +6,12 @@ import { calculateScore } from './scoring'
 import { translations } from './translations'
 import FormQuestionNavigation from '../../components/FormQuestionNavigation.vue'
 import FormCarouselNavigation from '../../components/FormCarouselNavigation.vue'
+import FormIntroInfo from '../../../components/forms/FormIntroInfo.vue'
 import type { FormComponentProps, FormComponentEvents, FormSubmissionData, FormCommentContext } from '../../types'
 import type { Ref } from 'vue'
 import type { FormViewMode } from '../../composables/useFormViewMode'
 import type { QuestionNavItem } from '../../components/FormQuestionNavigation.vue'
+import { useWindowSize } from '@vueuse/core'
 
 // Component props following the plugin interface
 const props = withDefaults(defineProps<FormComponentProps>(), {
@@ -188,11 +190,29 @@ watch(carouselModel, (newValue) => {
 // Inject view mode from PluginFormRenderer
 const viewMode = inject<Ref<FormViewMode>>('formViewMode', ref('standard'))
 const isCarouselMode = computed(() => viewMode.value === 'carousel')
+const { width } = useWindowSize()
+const isSmallDevice = computed(() => width.value <= 960)
+const showInfoDialog = ref(false)
+const hasStartedCarousel = ref(props.readonly)
+const shouldShowCarouselIntro = computed(() => {
+  return isCarouselMode.value && isSmallDevice.value && !props.readonly && !hasStartedCarousel.value
+})
+const shouldShowCarouselContent = computed(() => !shouldShowCarouselIntro.value)
+
+function startCarousel() {
+  hasStartedCarousel.value = true
+}
+
 const formCommentContext = inject<FormCommentContext | null>('formCommentContext', null)
 const showCommentDialog = ref(false)
 const commentDraft = ref('')
 
 const currentQuestionKey = computed(() => currentQuestion.value?.key ?? null)
+const hasCurrentQuestionComment = computed(() => {
+  const key = currentQuestionKey.value
+  const comments = Array.isArray(props.modelValue?.comments) ? props.modelValue.comments : []
+  return key !== null && comments.some((comment) => comment && typeof comment === 'object' && (comment as { questionKey?: string | null }).questionKey === key)
+})
 const currentQuestionLabel = computed(() => currentQuestion.value?.title ?? null)
 
 function openCommentDialog() {
@@ -227,10 +247,34 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
 
 <template>
   <div class="moxfq-container">
+    <template v-if="!isCarouselMode">
+      <h3 class="mb-4">{{ t('moxfq.title.description') }}</h3>
+
+      <!-- Instructions -->
+      <div class="mb-4 text-caption text-grey">
+        <p>
+          <strong>{{ t('moxfq.instructions.title') }}:</strong>
+          {{ t('moxfq.instructions.description') }}
+        </p>
+      </div>
+    </template>
+
     <!-- Carousel View -->
     <div v-if="isCarouselMode" class="moxfq-carousel">
+      <v-card v-if="shouldShowCarouselIntro" class="mb-4" elevation="2">
+        <v-card-text class="pa-6">
+          <FormIntroInfo
+                         :title="t('moxfq.title.description')"
+                         :description-title="t('moxfq.instructions.title')"
+                         :description="t('moxfq.instructions.description')"
+                         :show-start-button="true"
+                         :auto-start-seconds="15"
+                         @start="startCarousel" />
+        </v-card-text>
+      </v-card>
+
       <!-- Progress Header -->
-      <v-card class="mb-4" elevation="2">
+      <v-card v-if="shouldShowCarouselContent" class="mb-4" elevation="2">
         <v-card-text class="pa-3">
           <div class="d-flex align-center justify-space-between mb-2">
             <span class="text-subtitle-2 font-weight-bold">
@@ -239,12 +283,22 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
                 total: totalQuestions,
               }) }}
             </span>
-            <span class="text-caption text-medium-emphasis">
-              {{ tGlobal('forms.carousel.answeredProgress', {
-                answered: answeredQuestions,
-                total: totalQuestions,
-              }) }}
-            </span>
+            <div class="d-flex align-center ga-2">
+              <span class="text-caption text-medium-emphasis">
+                {{ tGlobal('forms.carousel.answeredProgress', {
+                  answered: answeredQuestions,
+                  total: totalQuestions,
+                }) }}
+              </span>
+              <v-btn
+                     icon
+                     variant="text"
+                     size="x-small"
+                     :title="tGlobal('forms.intro.openInfo')"
+                     @click="showInfoDialog = true">
+                <v-icon size="18">mdi-information-outline</v-icon>
+              </v-btn>
+            </div>
           </div>
           <v-progress-linear
                              :model-value="progress"
@@ -256,6 +310,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
 
       <!-- Question Navigation Dots (Mobile) -->
       <FormQuestionNavigation
+                              v-if="shouldShowCarouselContent"
                               :questions="navigationItems"
                               :current-index="currentQuestionIndex"
                               variant="dots"
@@ -263,7 +318,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
                               @navigate="goToQuestion" />
 
       <!-- Carousel -->
-      <v-window v-model="carouselModel" class="form-carousel" touch v-if="currentQuestion">
+      <v-window v-model="carouselModel" class="form-carousel" touch v-if="shouldShowCarouselContent && currentQuestion">
         <v-window-item :value="currentQuestionIndex">
           <v-card class="question-carousel-card" elevation="3">
             <v-card-title class="text-h6 pa-4 bg-primary text-white">
@@ -314,6 +369,8 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
                                     :is-last-question="isLastQuestion"
                                     :is-current-question-answered="isCurrentQuestionAnswered"
                                     :all-questions-answered="allQuestionsAnswered"
+                                    :is-review-mode="props.isReviewMode"
+                                    :has-current-question-comment="hasCurrentQuestionComment"
                                     :readonly="readonly"
                                     :total-questions="totalQuestions"
                                     @previous="goToPrevious"
@@ -354,8 +411,27 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
         </v-card>
       </v-dialog>
 
+      <v-dialog v-model="showInfoDialog" max-width="760">
+        <v-card>
+          <v-card-title class="d-flex align-center">
+            <span>{{ tGlobal('forms.intro.dialogTitle') }}</span>
+            <v-spacer />
+            <v-btn icon variant="text" size="small" @click="showInfoDialog = false">
+              <v-icon>mdi-close</v-icon>
+            </v-btn>
+          </v-card-title>
+          <v-card-text class="pt-2 pb-6">
+            <FormIntroInfo
+                           :title="t('moxfq.title.description')"
+                           :description-title="t('moxfq.instructions.title')"
+                           :description="t('moxfq.instructions.description')" />
+          </v-card-text>
+        </v-card>
+      </v-dialog>
+
       <!-- Desktop Sidebar -->
       <FormQuestionNavigation
+                              v-if="shouldShowCarouselContent"
                               :questions="navigationItems"
                               :current-index="currentQuestionIndex"
                               :show-titles="true"
@@ -366,16 +442,6 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
 
     <!-- Standard View -->
     <template v-else>
-      <h3 class="mb-4">{{ t('moxfq.title.description') }}</h3>
-
-      <!-- Instructions -->
-      <div class="mb-4 text-caption text-grey">
-        <p>
-          <strong>{{ t('moxfq.instructions.title') }}:</strong>
-          {{ t('moxfq.instructions.description') }}
-        </p>
-      </div>
-
       <!-- Mobile card-based layout -->
       <div class="mobile-layout">
         <v-card

@@ -6,10 +6,12 @@ import { calculateScore } from './scoring'
 import { translations } from './translations'
 import FormQuestionNavigation from '../../components/FormQuestionNavigation.vue'
 import FormCarouselNavigation from '../../components/FormCarouselNavigation.vue'
+import FormIntroInfo from '../../../components/forms/FormIntroInfo.vue'
 import type { FormComponentProps, FormComponentEvents, FormSubmissionData, FormCommentContext } from '../../types'
 import type { Ref } from 'vue'
 import type { FormViewMode } from '../../composables/useFormViewMode'
 import type { QuestionNavItem } from '../../components/FormQuestionNavigation.vue'
+import { useWindowSize } from '@vueuse/core'
 
 // Component props following the plugin interface
 const props = withDefaults(defineProps<FormComponentProps>(), {
@@ -235,11 +237,70 @@ watch(carouselModel, (newValue) => {
 // Inject view mode from PluginFormRenderer
 const viewMode = inject<Ref<FormViewMode>>('formViewMode', ref('standard'))
 const isCarouselMode = computed(() => viewMode.value === 'carousel')
+const { width } = useWindowSize()
+const isSmallDevice = computed(() => width.value <= 960)
+const showInfoDialog = ref(false)
+const hasStartedCarousel = ref(props.readonly)
+const hasSeenSportIntro = ref(false)
+const showSportIntroCard = ref(false)
+
+const isCurrentQuestionSport = computed(() => currentQuestion.value?.section === 'sportfragebogen')
+const shouldShowInitialIntro = computed(() => {
+  return isCarouselMode.value && isSmallDevice.value && !props.readonly && !hasStartedCarousel.value
+})
+const shouldShowSportIntro = computed(() => {
+  return isCarouselMode.value && isSmallDevice.value && !props.readonly && showSportIntroCard.value
+})
+const shouldShowCarouselContent = computed(() => !shouldShowInitialIntro.value && !shouldShowSportIntro.value)
+
+const activeInfoTitle = computed(() => {
+  if (isCurrentQuestionSport.value || shouldShowSportIntro.value) {
+    return t('sportfragebogen.title')
+  }
+  return t('efas.title.description')
+})
+const activeInfoDescriptionTitle = computed(() => {
+  if (isCurrentQuestionSport.value || shouldShowSportIntro.value) {
+    return null
+  }
+  return t('efas.instructions.title')
+})
+const activeInfoDescription = computed(() => {
+  if (isCurrentQuestionSport.value || shouldShowSportIntro.value) {
+    return t('efas.sportQuestions.info')
+  }
+  return t('efas.instructions.description')
+})
+
+function startCarousel() {
+  hasStartedCarousel.value = true
+}
+
+function continueFromSportIntro() {
+  showSportIntroCard.value = false
+}
+
+watch(
+  [isCarouselMode, isCurrentQuestionSport, hasStartedCarousel],
+  ([carouselMode, sportSection, started]) => {
+    if (!carouselMode || !sportSection || !started || props.readonly || hasSeenSportIntro.value) {
+      return
+    }
+    hasSeenSportIntro.value = true
+    showSportIntroCard.value = true
+  }
+)
+
 const formCommentContext = inject<FormCommentContext | null>('formCommentContext', null)
 const showCommentDialog = ref(false)
 const commentDraft = ref('')
 
 const currentQuestionKey = computed(() => currentQuestion.value?.key ?? null)
+const hasCurrentQuestionComment = computed(() => {
+  const key = currentQuestionKey.value
+  const comments = Array.isArray(props.modelValue?.comments) ? props.modelValue.comments : []
+  return key !== null && comments.some((comment) => comment && typeof comment === 'object' && (comment as { questionKey?: string | null }).questionKey === key)
+})
 const currentQuestionLabel = computed(() => {
   if (!currentQuestion.value) return null
   return getQuestionLabel(currentQuestion.value.section, currentQuestion.value.key)
@@ -277,10 +338,46 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
 
 <template>
   <div class="efas-container">
+    <template v-if="!isCarouselMode">
+      <h3 class="mb-4 title-text">{{ t('efas.title.description') }}</h3>
+
+      <!-- Instructions -->
+      <div class="mb-4 instructions-text text-grey">
+        <p>
+          <strong>{{ t('efas.instructions.title') }}:</strong>
+          {{ t('efas.instructions.description') }}
+        </p>
+      </div>
+    </template>
+
     <!-- Carousel View -->
     <div v-if="isCarouselMode" class="efas-carousel">
+      <v-card v-if="shouldShowInitialIntro" class="mb-4" elevation="2">
+        <v-card-text class="pa-6">
+          <FormIntroInfo
+                         :title="t('efas.title.description')"
+                         :description-title="t('efas.instructions.title')"
+                         :description="t('efas.instructions.description')"
+                         :show-start-button="true"
+                         :auto-start-seconds="15"
+                         @start="startCarousel" />
+        </v-card-text>
+      </v-card>
+
+      <v-card v-else-if="shouldShowSportIntro" class="mb-4" elevation="2">
+        <v-card-text class="pa-6">
+          <FormIntroInfo
+                         :title="t('sportfragebogen.title')"
+                         :description="t('efas.sportQuestions.info')"
+                         :show-start-button="true"
+                         :auto-start-seconds="15"
+                         :action-label="tGlobal('common.next')"
+                         @start="continueFromSportIntro" />
+        </v-card-text>
+      </v-card>
+
       <!-- Progress Header -->
-      <v-card class="mb-4" elevation="2">
+      <v-card v-if="shouldShowCarouselContent" class="mb-4" elevation="2">
         <v-card-text class="pa-3">
           <div class="d-flex align-center justify-space-between mb-2">
             <span class="text-subtitle-2 font-weight-bold">
@@ -289,12 +386,22 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
                 total: totalQuestions,
               }) }}
             </span>
-            <span class="text-caption text-medium-emphasis">
-              {{ tGlobal('forms.carousel.answeredProgress', {
-                answered: answeredQuestions,
-                total: totalQuestions,
-              }) }}
-            </span>
+            <div class="d-flex align-center ga-2">
+              <span class="text-caption text-medium-emphasis">
+                {{ tGlobal('forms.carousel.answeredProgress', {
+                  answered: answeredQuestions,
+                  total: totalQuestions,
+                }) }}
+              </span>
+              <v-btn
+                     icon
+                     variant="text"
+                     size="x-small"
+                     :title="tGlobal('forms.intro.openInfo')"
+                     @click="showInfoDialog = true">
+                <v-icon size="18">mdi-information-outline</v-icon>
+              </v-btn>
+            </div>
           </div>
           <v-progress-linear
                              :model-value="progress"
@@ -306,7 +413,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
 
       <!-- Question Navigation Dots (Mobile) -->
       <FormQuestionNavigation
-                              v-if="totalQuestions > 1 && !props.hideNavigation"
+                              v-if="shouldShowCarouselContent && totalQuestions > 1 && !props.hideNavigation"
                               :questions="navigationItems"
                               :current-index="currentQuestionIndex"
                               variant="dots"
@@ -314,7 +421,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
 
 
       <!-- Carousel -->
-      <div v-if="currentQuestion" class="form-carousel">
+      <div v-if="shouldShowCarouselContent && currentQuestion" class="form-carousel">
         <v-card class="question-carousel-card" elevation="3">
           <v-card-title class="text-h6 pa-4 bg-primary text-white">
             <div class="d-flex align-center">
@@ -379,6 +486,8 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
                                   :is-last-question="isLastQuestion"
                                   :is-current-question-answered="isCurrentQuestionAnswered"
                                   :all-questions-answered="allQuestionsAnswered"
+                                  :is-review-mode="props.isReviewMode"
+                                  :has-current-question-comment="hasCurrentQuestionComment"
                                   :readonly="readonly"
                                   :total-questions="totalQuestions"
                                   @previous="goToPrevious"
@@ -418,9 +527,27 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
         </v-card>
       </v-dialog>
 
+      <v-dialog v-model="showInfoDialog" max-width="760">
+        <v-card>
+          <v-card-title class="d-flex align-center">
+            <span>{{ tGlobal('forms.intro.dialogTitle') }}</span>
+            <v-spacer />
+            <v-btn icon variant="text" size="small" @click="showInfoDialog = false">
+              <v-icon>mdi-close</v-icon>
+            </v-btn>
+          </v-card-title>
+          <v-card-text class="pt-2 pb-6">
+            <FormIntroInfo
+                           :title="activeInfoTitle"
+                           :description-title="activeInfoDescriptionTitle"
+                           :description="activeInfoDescription" />
+          </v-card-text>
+        </v-card>
+      </v-dialog>
+
       <!-- Desktop Sidebar -->
       <FormQuestionNavigation
-                              v-if="!props.hideNavigation"
+                              v-if="shouldShowCarouselContent && !props.hideNavigation"
                               :questions="navigationItems"
                               :current-index="currentQuestionIndex"
                               :show-titles="true"
@@ -431,16 +558,6 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
 
     <!-- Standard View -->
     <template v-else>
-      <h3 class="mb-4 title-text">{{ t('efas.title.description') }}</h3>
-
-      <!-- Instructions -->
-      <div class="mb-4 instructions-text text-grey">
-        <p>
-          <strong>{{ t('efas.instructions.title') }}:</strong>
-          {{ t('efas.instructions.description') }}
-        </p>
-      </div>
-
       <!-- Standard Questions Section (Required) -->
       <div class="section-container mb-6">
         <h4 class="section-title mb-4">{{ t('standardfragebogen.title') }}</h4>
@@ -981,7 +1098,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
   }
 
   .question-carousel-card :deep(.v-card-actions) {
-    margin-top: auto;
+    margin-top: 0;
     z-index: 2;
     background: rgb(var(--v-theme-surface));
     border-top: 1px solid rgba(var(--v-border-color), 0.12);
