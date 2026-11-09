@@ -208,6 +208,8 @@
           <p class="mb-1">{{ t('about.version', { version: appVersion }) }}</p>
           <p class="mb-1">{{ t('about.frontendBuild', { version: appVersion, build: frontendBuildRef }) }}</p>
           <p class="mb-1">{{ t('about.backendBuild', { version: backendVersion, build: backendBuildRef }) }}</p>
+          <p v-if="backendBuildIdLine" class="mb-1">{{ t('about.backendImage', { value: backendBuildIdLine }) }}</p>
+          <p v-else class="mb-1">{{ t('about.backendImage', { value: 'unknown' }) }}</p>
           <p class="mb-0">{{ t('footer.copyright', { year: currentYear }) }}</p>
         </div>
       </v-card-text>
@@ -223,7 +225,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import packageJson from '../../../package.json'
 import { getBuildInfo } from '@/services/buildInfoService'
@@ -235,12 +237,37 @@ const appVersion = packageJson.version
 const frontendBuildRef = ref('unknown')
 const backendVersion = ref('unknown')
 const backendBuildRef = ref('unknown')
+const backendImageName = ref<string | null>(null)
+const backendImageTag = ref<string | null>(null)
+const backendImageDigest = ref<string | null>(null)
+
+const fullDigest = (value: string | null): string | null => {
+  if (!value) return null
+  return value.startsWith('sha256:') ? value : `sha256:${value}`
+}
+
+const backendImageReference = computed(() => {
+  if (!backendImageTag.value) return null
+  const imageName = backendImageName.value || 'ghcr.io/viktor-c/patientoutcome-backend'
+  return `${imageName}:${backendImageTag.value}`
+})
+
+const backendBuildIdLine = computed(() => {
+  const parts: string[] = []
+  if (backendImageReference.value) parts.push(backendImageReference.value)
+  const digest = fullDigest(backendImageDigest.value)
+  if (digest) parts.push(digest)
+  return parts.length > 0 ? parts.join(' | ') : null
+})
 
 onMounted(() => {
   getBuildInfo().then((info) => {
     frontendBuildRef.value = info.frontendBuildRef
     backendVersion.value = info.backendVersion
     backendBuildRef.value = info.backendBuildRef
+    backendImageName.value = info.backendImageName
+    backendImageTag.value = info.backendImageTag
+    backendImageDigest.value = info.backendImageDigest
   })
 })
 </script>

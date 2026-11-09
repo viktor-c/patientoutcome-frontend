@@ -29,6 +29,7 @@ import { useFormViewMode } from '../composables/useFormViewMode'
 import type { FormAnswerComment } from '@/types/backend/scoring'
 import FormVersionHistory from '@/components/forms/FormVersionHistory.vue'
 import FormVersionDiff from '@/components/forms/FormVersionDiff.vue'
+import LanguageSelector from '@/components/LanguageSelector.vue'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/userStore'
 import { formVersionService } from '@/services/formVersionService'
@@ -67,6 +68,9 @@ interface Props {
   /** Whether to suppress form-internal navigation controls */
   hideNavigation?: boolean
 
+  /** Whether the patient is reviewing previously filled forms instead of completing a new one */
+  isReviewMode?: boolean
+
   /** Whether the previous action is available */
   canGoPrevious?: boolean
 
@@ -90,6 +94,7 @@ const props = withDefaults(defineProps<Props>(), {
   context: undefined,
   showNavigation: false,
   hideNavigation: false,
+  isReviewMode: false,
   canGoPrevious: false,
   canGoNext: true,
   previousLabel: 'Previous',
@@ -193,8 +198,31 @@ const normalizeComments = (comments: unknown): FormAnswerComment[] => {
     .filter((entry): entry is FormAnswerComment => entry !== null)
 }
 
+const deduplicateComments = (comments: FormAnswerComment[]): FormAnswerComment[] => {
+  const deduplicated: FormAnswerComment[] = []
+  const questionIndexByKey = new Map<string, number>()
+
+  comments.forEach((comment) => {
+    if (!comment.questionKey) {
+      deduplicated.push(comment)
+      return
+    }
+
+    const existingIndex = questionIndexByKey.get(comment.questionKey)
+    if (existingIndex !== undefined) {
+      deduplicated[existingIndex] = comment
+      return
+    }
+
+    questionIndexByKey.set(comment.questionKey, deduplicated.length)
+    deduplicated.push(comment)
+  })
+
+  return deduplicated
+}
+
 const hydrateCommentsFromModel = () => {
-  formComments.value = normalizeComments(effectiveModelValue.value?.comments)
+  formComments.value = deduplicateComments(normalizeComments(effectiveModelValue.value?.comments))
 }
 
 const buildSubmissionWithComments = (value: FormSubmissionData): FormSubmissionData => {
@@ -218,7 +246,19 @@ const addComment = (draft: FormCommentDraft) => {
     source: userStore.isAuthenticated() && !userStore.isKioskUser() ? 'staff' : 'patient',
   }
 
-  formComments.value = [...formComments.value, comment]
+  const nextComments = [...formComments.value]
+  if (comment.questionKey) {
+    const existingIndex = nextComments.findIndex((entry) => entry.questionKey === comment.questionKey)
+    if (existingIndex >= 0) {
+      nextComments[existingIndex] = comment
+    } else {
+      nextComments.push(comment)
+    }
+  } else {
+    nextComments.push(comment)
+  }
+
+  formComments.value = deduplicateComments(nextComments)
 
   const baseValue: FormSubmissionData = effectiveModelValue.value
     ? {
@@ -375,31 +415,40 @@ onMounted(() => {
 
 <template>
   <div class="plugin-form-renderer">
-    <!-- View Mode Toggle (only for non-readonly, current version) -->
+    <!-- View mode + locale controls share one compact header row -->
     <v-card
-            v-if="!readonly && !isViewingOldVersion && pluginExists"
+            v-if="pluginExists"
             class="mb-4"
             elevation="1">
-      <v-card-text class="pa-3 d-flex align-center justify-space-between">
-        <div class="d-flex align-center">
+      <v-card-text class="renderer-header pa-3 d-flex align-center justify-space-between gap-2">
+        <div
+             v-if="!readonly && !isViewingOldVersion"
+             class="renderer-label d-flex align-center flex-shrink-0">
           <v-icon class="mr-2" size="small">mdi-view-dashboard</v-icon>
           <span class="text-subtitle-2">{{ t('forms.viewMode.label') }}</span>
         </div>
-        <v-btn-toggle
-                      v-model="viewMode"
-                      mandatory
-                      density="compact"
-                      variant="outlined"
-                      divided>
-          <v-btn value="standard" size="small">
-            <v-icon class="mr-1" size="18">mdi-view-list</v-icon>
-            <span class="view-mode-label">{{ t('forms.viewMode.standard') }}</span>
-          </v-btn>
-          <v-btn value="carousel" size="small">
-            <v-icon class="mr-1" size="18">mdi-view-carousel</v-icon>
-            <span class="view-mode-label">{{ t('forms.viewMode.carousel') }}</span>
-          </v-btn>
-        </v-btn-toggle>
+
+        <div class="renderer-toolbar d-flex align-center ml-auto">
+          <v-btn-toggle
+                        v-if="!readonly && !isViewingOldVersion"
+                        v-model="viewMode"
+                        mandatory
+                        density="compact"
+                        variant="outlined"
+                        divided
+                        class="view-mode-toggle">
+            <v-btn value="standard" size="small">
+              <v-icon class="mr-1" size="18">mdi-view-list</v-icon>
+              <span class="view-mode-label">{{ t('forms.viewMode.standard') }}</span>
+            </v-btn>
+            <v-btn value="carousel" size="small">
+              <v-icon class="mr-1" size="18">mdi-view-carousel</v-icon>
+              <span class="view-mode-label">{{ t('forms.viewMode.carousel') }}</span>
+            </v-btn>
+          </v-btn-toggle>
+
+          <LanguageSelector class="language-selector-inline" />
+        </div>
       </v-card-text>
     </v-card>
 
@@ -477,6 +526,7 @@ onMounted(() => {
                :locale="locale"
                :context="context"
                :hide-navigation="hideNavigation"
+               :is-review-mode="isReviewMode"
                @update:model-value="handleModelUpdate"
                @submit="emit('submit')"
                @saveAndGoToPreviousForm="emit('saveAndGoToPreviousForm')"
@@ -521,9 +571,51 @@ onMounted(() => {
   width: 100%;
 }
 
+.renderer-header {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.renderer-label {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.renderer-toolbar {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.view-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.language-selector-inline {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
 @media (max-width: 600px) {
   .view-mode-label {
     display: none;
+  }
+
+  .renderer-header {
+    align-items: center;
+  }
+
+  .renderer-toolbar {
+    width: auto;
+    justify-content: flex-end;
   }
 }
 </style>

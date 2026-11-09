@@ -310,6 +310,29 @@ export async function extendCaseCodeExpiration(code: string) {
   }
   return await res.json();
 }
+export interface CodeAvailabilityStatus {
+  hasActiveConsultation: boolean
+  hasAnyConsultations: boolean
+  nextConsultationDate: string | null
+  nextAccessWindowStart: string | null
+  notificationsAvailable: boolean
+}
+
+export async function getCodeAvailabilityStatus(code: string): Promise<CodeAvailabilityStatus> {
+  const base = apiConfig.basePath ?? ''
+  const url = `${base.replace(/\/$/, '')}/form-access-code/availability/${encodeURIComponent(code)}`
+  const res = await fetch(url, {
+    method: 'GET',
+    credentials: 'include',
+  })
+
+  if (!res.ok) {
+    const text = await res.text()
+    throw new Error(`Failed to get code availability status: ${res.status} ${res.statusText}: ${text}`)
+  }
+
+  return await res.json() as CodeAvailabilityStatus
+}
 
 export async function getCodeAccessLogs(code: string) {
   const base = apiConfig.basePath ?? '';
@@ -374,6 +397,9 @@ export interface BackendBuildInfo {
   buildRef: string;
   builtAt: string | null;
   startedAt: string;
+  imageName: string | null;
+  imageTag: string | null;
+  imageDigest: string | null;
 }
 
 export async function getBackendBuildInfoRaw(): Promise<BackendBuildInfo | null> {

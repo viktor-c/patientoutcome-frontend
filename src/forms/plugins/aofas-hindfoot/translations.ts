@@ -7,7 +7,7 @@ import type { FormTranslations } from '../../types'
 
 export const translations: FormTranslations = {
   "de": {
-    "form.header": "# American Orthopaedic Foot and Ankle Society - AOFAS Rückfuß Score\n## Einleitung\nAuf der folgenden Seite finden Sie 10 Fragen zu Ihren Problemen am Rückfuß und Sprunggelenk.",
+    "form.header": "Einleitung\nAuf der folgenden Seite finden Sie 10 Fragen zu Ihren Problemen am Rückfuß und Sprunggelenk.",
     "form.footer": "## Sie haben den AOFAS Rückfuß Fragebogen ausgefüllt\n## Vielen Dank für Ihre Teilnahme!",
     "aofas.hindfoot.title": "American Orthopaedic Foot and Ankle Society - AOFAS Rückfuß Score",
     "aofas.hindfoot.title.label": "AOFAS Rückfuß Score",

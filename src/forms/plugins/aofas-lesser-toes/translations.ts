@@ -7,7 +7,7 @@ import type { FormTranslations } from '../../types'
 
 export const translations: FormTranslations = {
   "de": {
-    "form.header": "# American Orthopaedic Foot and Ankle Society - AOFAS Kleinzehen Score\n## Einleitung\nAuf der folgenden Seite finden Sie 8 Fragen zu Ihren Problemen an den Kleinzehen (Zehen 2-5).",
+    "form.header": "Einleitung\nAuf der folgenden Seite finden Sie 8 Fragen zu Ihren Problemen an den Kleinzehen (Zehen 2-5).",
     "form.footer": "## Sie haben den AOFAS Kleinzehen Fragebogen ausgefüllt\n## Vielen Dank für Ihre Teilnahme!",
     "aofas.lesserToes.title": "American Orthopaedic Foot and Ankle Society - AOFAS Kleinzehen Score",
     "aofas.lesserToes.title.label": "AOFAS Kleinzehen Score",

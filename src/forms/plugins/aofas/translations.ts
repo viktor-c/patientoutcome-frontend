@@ -7,7 +7,7 @@ import type { FormTranslations } from '../../types'
 
 export const translations: FormTranslations = {
   "de": {
-    "form.header": "# American Orthopaedic Foot and Ankle Society - AOFAS Score\n## Einleitung\nAuf der folgenden Seite finden Sie 8 Fragen zur Ihren Problemen am Großzeh.",
+    "form.header": "Einleitung\nAuf der folgenden Seite finden Sie 8 Fragen zur Ihren Problemen am Großzeh.",
     "form.footer": "## Sie haben den AOFAS Fragebogen ausgefüllt\n## Vielen Dank für Ihre Teilnahme!",
     "aofas.title": "American Orthopaedic Foot and Ankle Society - AOFAS Score",
     "aofas.title.label": "American Orthopaedic Foot and Ankle Society - AOFAS Score",
@@ -48,7 +48,7 @@ export const translations: FormTranslations = {
     "aofas.q8.severe": "Schwer"
   },
   "en": {
-    "form.header": "# American Orthopaedic Foot and Ankle Society - AOFAS Score\n## Introduction\nOn the following page you will find 8 questions about your problems with your big toe.",
+    "form.header": "Introduction\nOn the following page you will find 8 questions about your problems with your big toe.",
     "form.footer": "## You have completed the AOFAS questionnaire\n## Thank you for your participation!",
     "aofas.title": "American Orthopaedic Foot and Ankle Society - AOFAS Score",
     "aofas.title.label": "American Orthopaedic Foot and Ankle Society - AOFAS Score",

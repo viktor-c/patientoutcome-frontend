@@ -48,6 +48,7 @@ const currentPainLevel = computed(() => {
 const isFormComplete = computed(() => {
   return currentPainLevel.value !== null
 })
+const canSubmit = computed(() => !props.readonly && isFormComplete.value)
 
 // Get current face based on pain level
 const currentFace = computed(() => {
@@ -164,13 +165,14 @@ function handleFaceClick(value: number) {
     </div>
 
     <!-- Complete Button -->
-    <div v-if="isFormComplete && !readonly" class="mt-6 d-flex justify-center">
+    <div v-if="!readonly" class="mt-6 d-flex justify-center">
       <v-btn
              variant="elevated"
              color="success"
              size="large"
              prepend-icon="mdi-check-circle"
-             @click="emit('submit')">
+             :disabled="!canSubmit"
+             @click="() => { if (canSubmit) emit('submit') }">
         {{ tGlobal('buttons.complete') }}
       </v-btn>
     </div>

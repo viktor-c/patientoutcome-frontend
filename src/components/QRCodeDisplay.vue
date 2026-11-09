@@ -156,6 +156,7 @@ const generateQRCode = async () => {
 }
 
 const copyUrl = () => {
+  //INFO ! this only works over a https connection ! Local dev testing will fail
   navigator.clipboard.writeText(props.url).then(() => {
     notifierStore.notify(t('qrCode.urlCopied'), 'success')
   }).catch(() => {

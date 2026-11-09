@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ResponseError } from '@/api'
-import { codeApi, caseContactApi } from '@/api'
+import { codeApi, caseContactApi, getCodeAvailabilityStatus } from '@/api'
 import { useNotifierStore } from '@/stores/notifierStore'
+import NotificationPreferences from '@/components/NotificationPreferences.vue'
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -19,6 +20,10 @@ const isArchivedCode = ref(false) // Flag for archived code
 const showContactForm = ref(false) // Controls visibility of contact form
 const contactMessage = ref('')
 const sendingReport = ref(false)
+const showUnavailableState = ref(false)
+const nextConsultationDate = ref<string | null>(null)
+const nextAccessWindowStart = ref<string | null>(null)
+const showNotificationPreferences = ref(false)
 
 // Captcha state
 const captchaId = ref('')
@@ -32,7 +37,72 @@ const props = defineProps<{
   code?: string | null
 }>()
 
+const formatDateTime = (value: string | null): string => {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat(locale.value, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date)
+}
+
+const formattedNextConsultationDate = computed(() => formatDateTime(nextConsultationDate.value))
+const formattedNextAccessWindowStart = computed(() => formatDateTime(nextAccessWindowStart.value))
+
+const resetUnavailableState = () => {
+  showUnavailableState.value = false
+  nextConsultationDate.value = null
+  nextAccessWindowStart.value = null
+  showNotificationPreferences.value = false
+}
+
+const setUnavailableState = (options?: {
+  nextConsultationDate?: string | null
+  nextAccessWindowStart?: string | null
+  notificationsAvailable?: boolean
+}) => {
+  showGreeting.value = false
+  showInput.value = false
+  showUnavailableState.value = true
+  nextConsultationDate.value = options?.nextConsultationDate ?? null
+  nextAccessWindowStart.value = options?.nextAccessWindowStart ?? null
+  showNotificationPreferences.value = options?.notificationsAvailable ?? true
+}
+
+const showCodeAvailabilityState = async () => {
+  try {
+    const availability = await getCodeAvailabilityStatus(patientCode.value)
+    if (availability.hasActiveConsultation) {
+      return false
+    }
+
+    setUnavailableState({
+      nextConsultationDate: availability.nextConsultationDate,
+      nextAccessWindowStart: availability.nextAccessWindowStart,
+      notificationsAvailable: availability.notificationsAvailable,
+    })
+    return true
+  } catch (error) {
+    console.error('Failed to load code availability status:', error)
+    // The code is valid but currently outside its access window. Keep the
+    // user in the unavailable state and allow notification opt-in anyway.
+    setUnavailableState()
+    return false
+  }
+}
+
+const openCompletionInfo = () => {
+  router.push({
+    name: 'completioninfo',
+    query: {
+      caseAccessToken: patientCode.value,
+    },
+  })
+}
+
 const showNormalFlow = () => {
+  resetUnavailableState()
   // errorMessage.value = '' // Clear any validation errors
   setTimeout(() => {
     moveToTop.value = true
@@ -122,6 +192,7 @@ const sendContactReport = async () => {
 
 const validateCode = async () => {
   if (patientCode.value.length >= 5) {
+    resetUnavailableState()
     try {
       const isValid = await codeApi.isValidCode({ code: patientCode.value })
       console.debug(`isValidCode response: ${isValid}`)
@@ -158,6 +229,10 @@ const validateCode = async () => {
           // Archived code - show special UI
           isArchivedCode.value = true
           errorMessage.value = errMessage
+          return
+        } else if (statusCode === 400 && errMessage.includes('not currently active')) {
+          await showCodeAvailabilityState()
+          errorMessage.value = ''
           return
         } else if (statusCode === 404 || statusCode === 400 || statusCode === 500) {
           errorMessage.value = errMessage.includes('not currently active')
@@ -300,7 +375,46 @@ onMounted(() => {
   </v-container>
 
   <!-- Normal Flow UI -->
-  <v-container v-show="!showMessage && !isArchivedCode">
+  <v-container v-if="showUnavailableState && !showMessage && !isArchivedCode" class="py-8">
+    <v-row justify="center">
+      <v-col cols="12" md="8" lg="6">
+        <v-card class="pa-6">
+          <v-card-title class="text-h5 mb-2">
+            <v-icon class="me-2" color="info">mdi-information-outline</v-icon>
+            {{ t('flow.unavailableTitle') }}
+          </v-card-title>
+          <v-card-text>
+            <p class="mb-4">{{ t('flow.unavailableDescription') }}</p>
+            <p v-if="formattedNextConsultationDate" class="mb-2">
+              <strong>{{ t('flow.nextConsultationDateLabel') }}:</strong> {{ formattedNextConsultationDate }}
+            </p>
+            <p v-if="formattedNextAccessWindowStart" class="mb-4">
+              <strong>{{ t('flow.availableFromLabel') }}:</strong> {{ formattedNextAccessWindowStart }}
+            </p>
+            <p v-if="!formattedNextConsultationDate && !formattedNextAccessWindowStart" class="mb-4">
+              {{ t('flow.noConsultationsAttachedMessage') }}
+            </p>
+
+            <NotificationPreferences
+              v-if="showNotificationPreferences"
+              class="mt-4"
+              :case-access-token="patientCode" />
+
+            <div class="d-flex flex-wrap ga-2 mt-6">
+              <v-btn color="primary" variant="outlined" prepend-icon="mdi-refresh" @click="validateCode">
+                {{ t('buttons.refresh') }}
+              </v-btn>
+              <v-btn color="secondary" variant="text" prepend-icon="mdi-information-outline" @click="openCompletionInfo">
+                {{ t('flow.openInformationPage') }}
+              </v-btn>
+            </div>
+          </v-card-text>
+        </v-card>
+      </v-col>
+    </v-row>
+  </v-container>
+
+  <v-container v-show="!showMessage && !isArchivedCode && !showUnavailableState">
     <v-row justify="center">
       <v-col cols="12" md="6">
         <h1 class="start animate__animated animate__fadeInUp" :class="{ 'move-to-top': moveToTop }">

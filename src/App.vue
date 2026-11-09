@@ -2,7 +2,6 @@
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ref, computed } from 'vue'
-import LanguageSelector from '@/components/LanguageSelector.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import { useNotifierStore, useUserStore } from '@/stores/'
 
@@ -104,7 +103,6 @@ const logout = async () => {
         <v-spacer></v-spacer>
         <v-btn :prepend-icon="theme === 'light' ? 'mdi-weather-sunny' : 'mdi-weather-night'" text="" slim
                @click="toggleTheme"></v-btn>
-        <LanguageSelector />
         <!-- Notifications Dropdown - only show when there are notifications -->
         <v-menu v-if="notifierStore.notifications.length > 0">
           <template #activator="{ props }">

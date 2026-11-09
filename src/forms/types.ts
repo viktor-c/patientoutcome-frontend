@@ -70,6 +70,9 @@ export interface FormComponentProps {
 
   /** Whether to suppress form-internal navigation UI */
   hideNavigation?: boolean
+
+  /** Whether the patient is reviewing previously filled forms instead of completing a new form */
+  isReviewMode?: boolean
 }
 
 export interface FormComponentContext {
