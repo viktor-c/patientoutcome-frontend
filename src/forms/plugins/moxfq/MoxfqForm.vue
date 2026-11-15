@@ -309,19 +309,19 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
       </v-card>
 
       <!-- Question Navigation Dots (Mobile) -->
-      <FormQuestionNavigation
+      <!-- <FormQuestionNavigation
                               v-if="shouldShowCarouselContent"
                               :questions="navigationItems"
                               :current-index="currentQuestionIndex"
                               variant="dots"
                               class="d-flex d-md-none"
-                              @navigate="goToQuestion" />
+                              @navigate="goToQuestion" /> -->
 
       <!-- Carousel -->
       <v-window v-model="carouselModel" class="form-carousel" touch v-if="shouldShowCarouselContent && currentQuestion">
         <v-window-item :value="currentQuestionIndex">
           <v-card class="question-carousel-card" elevation="3">
-            <v-card-title class="text-h6 pa-4 bg-primary text-white">
+            <v-card-title class="text-h6 pa-3 bg-primary text-white">
               <div class="d-flex align-center">
                 <v-avatar size="32" color="white" class="text-primary mr-3 flex-shrink-0">
                   <span class="font-weight-bold">{{ currentQuestionIndex + 1 }}</span>
@@ -332,7 +332,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
               </div>
             </v-card-title>
 
-            <v-card-text class="pa-6">
+            <v-card-text class="pa-1">
               <v-radio-group
                              :model-value="getCurrentValue(currentQuestion.key)"
                              :readonly="readonly"
@@ -343,7 +343,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
                          :key="option.value"
                          :value="option.value"
                          color="primary"
-                         class="carousel-radio mb-3">
+                         class="carousel-radio mb-1">
                   <template #label>
                     <div class="carousel-option-label">
                       <div class="text-body-1 font-weight-medium">

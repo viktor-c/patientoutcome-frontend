@@ -412,12 +412,12 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
       </v-card>
 
       <!-- Question Navigation Dots (Mobile) -->
-      <FormQuestionNavigation
+      <!-- <FormQuestionNavigation
                               v-if="shouldShowCarouselContent && totalQuestions > 1 && !props.hideNavigation"
                               :questions="navigationItems"
                               :current-index="currentQuestionIndex"
                               variant="dots"
-                              @navigate="goToQuestion" />
+                              @navigate="goToQuestion" /> -->
 
 
       <!-- Carousel -->
@@ -434,9 +434,9 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
             </div>
           </v-card-title>
 
-          <v-card-text class="pa-6">
+          <v-card-text class="pa-2">
             <!-- N/A Checkbox -->
-            <div class="mb-4">
+            <div class="mb-2">
               <v-checkbox
                           :model-value="isNA(currentQuestion.section, currentQuestion.key)"
                           @update:model-value="toggleNA(currentQuestion.section, currentQuestion.key)"
@@ -460,10 +460,10 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
                       color="primary"
                       track-color="grey-lighten-2"
                       @update:model-value="(value) => handleUpdate(currentQuestion.section, currentQuestion.key, value as number)"
-                      class="mt-4 mb-1" />
+                      class="mt-1 mb-1" />
             <div
                  v-else
-                 class="slider-activation-track mt-4 mb-1"
+                 class="slider-activation-track mt-1 mb-1"
                  :class="{ 'slider-activation-track--disabled': isNA(currentQuestion.section, currentQuestion.key) || readonly }"
                  role="button"
                  :tabindex="isNA(currentQuestion.section, currentQuestion.key) || readonly ? -1 : 0"
@@ -474,8 +474,8 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
                  @keydown.space.prevent="handleUpdate(currentQuestion.section, currentQuestion.key, 0)" />
 
             <div class="d-flex justify-space-between">
-              <span class="">0 - {{ getTickLabels(currentQuestion.section, currentQuestion.key).low }}</span>
-              <span class="">4 - {{ getTickLabels(currentQuestion.section, currentQuestion.key).high }}</span>
+              <span class="bigger">0 - {{ getTickLabels(currentQuestion.section, currentQuestion.key).low }}</span>
+              <span class="bigger">4 - {{ getTickLabels(currentQuestion.section, currentQuestion.key).high }}</span>
             </div>
           </v-card-text>
 
@@ -1068,6 +1068,10 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
 .question-carousel-card {
   border-radius: 12px;
   overflow: hidden;
+}
+
+span.bigger {
+  font-size: larger;
 }
 
 @media (max-width: 767px) {
