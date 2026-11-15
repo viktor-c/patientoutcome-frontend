@@ -18,15 +18,12 @@ import AccessCodeAssignment from '@/components/AccessCodeAssignment.vue'
 import AssignedCodeDisplay from '@/components/AssignedCodeDisplay.vue'
 import ElsnerFeedbackChart, { type ElsnerPoint } from '@/components/forms/ElsnerFeedbackChart.vue'
 import NotificationStatusPanel from '@/components/NotificationStatusPanel.vue'
+import CurrentConsultationFormsSection from '@/components/consultation/CurrentConsultationFormsSection.vue'
+import PreviousConsultationsSection from '@/components/consultation/PreviousConsultationsSection.vue'
 import { sendManualNotification } from '@/services/notificationApi'
 import { getConsultationAccessWindowFromConsultation } from '@/utils/consultationAccessWindow'
-import ScoreScale from '@/components/ScoreScale.vue'
 import { useUserStore, useFormTemplateStore } from '@/stores'
-import { generateScaleInfo } from '@/utils/scaleInfo'
-import { getAccessLevelColor } from '@/services/formVersionService'
-import type { FormAnswerComment } from '@/types/backend/scoring'
 import {
-  isElsnerFeedbackTemplateId,
   parseElsnerFeedbackPoints,
 } from './elsnerFeedbackUtils'
 
@@ -75,6 +72,7 @@ const elsnerFeedbackDialogTitle = ref('')
 const elsnerFeedbackDialogPoints = ref<ElsnerPoint[]>([])
 let redirectInterval: ReturnType<typeof setInterval> | null = null
 let redirectTimeout: ReturnType<typeof setTimeout> | null = null
+const activeConsultationForms = computed(() => consultation.value?.proms?.filter(form => !form.deletedAt) || [])
 
 const clearRedirectTimers = () => {
   if (redirectInterval) {
@@ -107,38 +105,6 @@ const startDashboardRedirectCountdown = () => {
 const safeFormatDate = (date: string | null | undefined, format: string = 'DD.MM.YYYY HH:mm'): string => {
   if (!date) return t('common.notAvailable')
   return formatLocalizedCustomDate(date, format)
-}
-
-const getFormComments = (form: ApiConsultationForm): FormAnswerComment[] => {
-  const comments = (form.patientFormData as Record<string, unknown> | null | undefined)?.comments
-  if (!Array.isArray(comments)) return []
-
-  return comments
-    .map((entry) => {
-      if (!entry || typeof entry !== 'object') return null
-      const candidate = entry as Record<string, unknown>
-      const content = typeof candidate.content === 'string' ? candidate.content.trim() : ''
-      if (!content) return null
-
-      return {
-        questionKey: typeof candidate.questionKey === 'string' ? candidate.questionKey : null,
-        questionLabel: typeof candidate.questionLabel === 'string' ? candidate.questionLabel : null,
-        content,
-        createdAt: typeof candidate.createdAt === 'string'
-          ? candidate.createdAt
-          : new Date().toISOString(),
-        createdByUserId: typeof candidate.createdByUserId === 'string' ? candidate.createdByUserId : null,
-        createdByUsername: typeof candidate.createdByUsername === 'string' ? candidate.createdByUsername : null,
-        source: candidate.source === 'staff' ? 'staff' : 'patient',
-      } as FormAnswerComment
-    })
-    .filter((entry): entry is FormAnswerComment => entry !== null)
-}
-
-const getFormCommentCount = (form: ApiConsultationForm): number => getFormComments(form).length
-
-const isElsnerFeedbackForm = (form: ApiConsultationForm): boolean => {
-  return isElsnerFeedbackTemplateId(form.formTemplateId)
 }
 
 const getElsnerFeedbackPoints = (form: ApiConsultationForm): ElsnerPoint[] => {
@@ -802,10 +768,6 @@ const initiateArchiveForm = (formId: string | null | undefined, formTitle: strin
   archiveFormDialog.value = true
 }
 
-function normalizeFormId(id: unknown): string {
-  return id == null ? '' : String(id)
-}
-
 const archiveForm = async () => {
   if (!archiveFormId.value || !archiveFormReason.value.trim()) {
     notifierStore.notify(t('consultationOverview.archiveFormReasonRequired'), 'warning')
@@ -847,104 +809,6 @@ const cancelArchiveForm = () => {
   archiveFormId.value = null
   archiveFormTitle.value = ''
   archiveFormReason.value = ''
-}
-
-// Get form scores
-const getFormScore = (form: ApiConsultationForm): string => {
-  if (form.patientFormData?.totalScore?.rawScore !== undefined && form.patientFormData?.totalScore?.rawScore !== null) {
-    return form.patientFormData.totalScore.rawScore.toString()
-  }
-  return t('common.notAvailable')
-}
-
-// Get form status color
-const getFormStatusColor = (status: string | undefined): string => {
-  if (!status) return 'grey'
-  switch (status) {
-    case 'completed': return 'success'
-    case 'complete': return 'success'
-    case 'incomplete': return 'warning'
-    case 'draft': return 'info'
-    default: return 'grey'
-  }
-}
-
-const getFormDisplayStatus = (form: ApiConsultationForm): string => {
-  const reportedStatus = form.patientFormData?.fillStatus
-  if (reportedStatus && reportedStatus !== 'draft') {
-    return reportedStatus
-  }
-
-  if (!isElsnerFeedbackForm(form)) {
-    return reportedStatus || 'draft'
-  }
-
-  const rawFormData = form.patientFormData?.rawFormData as Record<string, unknown> | undefined
-  const elsnerFeedback = rawFormData?.elsnerFeedback as Record<string, unknown> | undefined
-  const hasWeek = typeof elsnerFeedback?.currentWeek === 'number'
-  const hasExpectation = typeof elsnerFeedback?.selectedExpectation === 'number'
-
-  if (hasWeek && hasExpectation) {
-    return 'complete'
-  }
-
-  return reportedStatus || 'draft'
-}
-
-const getFormAccessLevel = (form: ApiConsultationForm): string => {
-  const formRecord = form as unknown as Record<string, unknown>
-  return (formRecord.accessLevel || 'patient').toString()
-}
-
-// Format duration in seconds to hh:mm:ss format
-const formatDuration = (seconds: number | undefined): string => {
-  if (!seconds || seconds <= 0) return t('common.notAvailable')
-
-  const minutes = Math.floor(seconds / 60)
-  const secs = Math.floor(seconds % 60)
-
-  return `${minutes}:${String(secs).padStart(2, '0')} min`
-}
-
-// Calculate duration from form start and end times
-const calculateFormDuration = (form: ApiConsultationForm): string => {
-  const formRecord = form as unknown as Record<string, unknown>
-
-  // Try to use completionTimeSeconds first
-  const seconds = Number(formRecord.completionTimeSeconds || 0)
-  if (seconds && seconds > 0) {
-    return formatDuration(seconds)
-  }
-
-  // Calculate from start and end times if completionTimeSeconds is not available
-  const startTime = form.patientFormData?.beginFill || (formRecord.formStartTime as string | undefined)
-  const endTime = form.patientFormData?.completedAt
-
-  if (!startTime || !endTime) return t('common.notAvailable')
-
-  const start = new Date(startTime).getTime()
-  const end = new Date(endTime).getTime()
-  const durationSeconds = Math.floor((end - start) / 1000)
-
-  if (durationSeconds <= 0) return t('common.notAvailable')
-
-  const minutes = Math.floor(durationSeconds / 60)
-  const secs = Math.floor(durationSeconds % 60)
-  return `${minutes}:${String(secs).padStart(2, '0')} min`
-}
-
-const getFormStartTime = (form: ApiConsultationForm): string | null => {
-  if (form.patientFormData?.beginFill) return form.patientFormData.beginFill
-  const formRecord = form as unknown as Record<string, unknown>
-  const startTime = formRecord.formStartTime
-  return typeof startTime === 'string' ? startTime : null
-}
-
-const hasFormCompletionInfo = (form: ApiConsultationForm): boolean => {
-  if (form.patientFormData?.completedAt) return true
-  const formRecord = form as unknown as Record<string, unknown>
-  const completionTimeSeconds = formRecord.completionTimeSeconds
-  return typeof completionTimeSeconds === 'number'
 }
 
 // Compute the patient flow URL for QR code
@@ -1126,149 +990,12 @@ const assignedConsultationAccessWindow = computed(() => {
                :case-id="caseRouteId as string"
                :consultation-id="consultation.id" />
 
-      <!-- Current Consultation Forms -->
-      <v-card class="mb-6" v-if="consultation.proms?.filter(form => !form.deletedAt).length">
-        <v-card-title>
-          <v-icon class="me-2">mdi-form-select</v-icon>
-          {{ t('consultationOverview.currentConsultationForms') }}
-        </v-card-title>
-        <v-card-text>
-          <v-row>
-            <v-col
-                   v-for="(form, index) in consultation.proms.filter(form => !form.deletedAt)"
-                   :key="form.id == null ? `form-${index}` : String(form.id)"
-                   cols="12"
-                   md="6"
-                   lg="4">
-              <v-card variant="outlined" class="h-100">
-                <v-card-title class="text-subtitle-1">
-                  {{ form.title || t('forms.consultation.untitledForm') }}
-                  <v-chip
-                          :color="getFormStatusColor(getFormDisplayStatus(form))"
-                          size="small"
-                          class="mb-2">
-                    {{ getFormDisplayStatus(form) }}
-                  </v-chip>
-                  <v-chip
-                          :color="getAccessLevelColor(getFormAccessLevel(form))"
-                          size="small"
-                          class="mb-2 ml-2"
-                          variant="tonal">
-                    {{ getFormAccessLevel(form) }}
-                  </v-chip>
-                  <v-menu v-if="getFormCommentCount(form) > 0" open-on-hover location="bottom">
-                    <template #activator="{ props }">
-                      <v-chip
-                              v-bind="props"
-                              color="warning"
-                              size="small"
-                              class="mb-2 ml-2"
-                              variant="tonal"
-                              prepend-icon="mdi-alert-circle-outline">
-                        {{ getFormCommentCount(form) }}
-                      </v-chip>
-                    </template>
-                    <v-card min-width="360" max-width="520">
-                      <v-card-title class="text-subtitle-2">{{ t('consultationOverview.comments') }}</v-card-title>
-                      <v-card-text>
-                        <v-expansion-panels variant="accordion">
-                          <v-expansion-panel
-                                             v-for="(comment, commentIndex) in getFormComments(form)"
-                                             :key="`${normalizeFormId(form.id)}-comment-${commentIndex}`">
-                            <v-expansion-panel-title>
-                              <div class="d-flex align-center ga-2">
-                                <v-tooltip v-if="comment.questionLabel" location="top">
-                                  <template #activator="{ props: tooltipProps }">
-                                    <span v-bind="tooltipProps" class="text-caption font-weight-bold">
-                                      {{ comment.questionKey || t('forms.comments.formLevel') }}
-                                    </span>
-                                  </template>
-                                  <span>{{ comment.questionLabel }}</span>
-                                </v-tooltip>
-                                <span v-else class="text-caption font-weight-bold">
-                                  {{ comment.questionKey || t('forms.comments.formLevel') }}
-                                </span>
-                                <span class="text-caption text-medium-emphasis">
-                                  {{ safeFormatDate(String(comment.createdAt), 'DD.MM.YYYY HH:mm') }}
-                                </span>
-                              </div>
-                            </v-expansion-panel-title>
-                            <v-expansion-panel-text>
-                              <div class="text-body-2">{{ comment.content }}</div>
-                            </v-expansion-panel-text>
-                          </v-expansion-panel>
-                        </v-expansion-panels>
-                      </v-card-text>
-                    </v-card>
-                  </v-menu>
-                </v-card-title>
-                <v-card-text>
-
-                  <p class="text-body-2 mb-2">
-                    <template v-if="isElsnerFeedbackForm(form)">
-                      <strong>{{ t('consultationOverview.feedbackTrend') }}:</strong>
-                      <v-btn
-                             variant="text"
-                             size="small"
-                             class="px-1"
-                             @click="openElsnerFeedbackDialog(form)">
-                        {{ t('consultationOverview.openFeedbackChart') }}
-                      </v-btn>
-                    </template>
-                    <template v-else>
-                      <strong>{{ t('consultationOverview.score') }}:</strong> {{ getFormScore(form) }}
-                    </template>
-                  </p>
-                  <!-- Visual scale representation -->
-                  <div v-if="!isElsnerFeedbackForm(form) && form.patientFormData?.totalScore && form.formTemplateId"
-                       class="mb-3">
-                    <ScoreScale :scale-info="generateScaleInfo(form.patientFormData.totalScore, form.formTemplateId)" />
-                  </div>
-                  <p class="text-body-2 mb-2" v-if="getFormStartTime(form)">
-                    <strong>{{ t('consultationOverview.formStartTime') }}:</strong>
-                    {{ safeFormatDate(getFormStartTime(form), 'DD.MM.YYYY HH:mm:ss') }}
-                  </p>
-                  <p class="text-body-2 mb-2"
-                     v-if="getFormStartTime(form) && hasFormCompletionInfo(form)">
-                    <strong>{{ t('consultationOverview.formDuration') }}:</strong>
-                    {{ calculateFormDuration(form) }}
-                  </p>
-                  <p class="text-body-2 mb-2" v-if="form.patientFormData?.completedAt">
-                    <strong>{{ t('consultationOverview.completedAt') }}:</strong>
-                    {{ safeFormatDate(form.patientFormData?.completedAt, 'DD.MM.YYYY HH:mm:ss') }}
-                  </p>
-                  <p class="text-body-2 mb-2" v-if="form.updatedAt">
-                    <strong>{{ t('consultationOverview.lastUpdated') }}:</strong>
-                    {{ safeFormatDate(form.updatedAt, 'DD.MM.YYYY HH:mm:ss') }}
-                  </p>
-                </v-card-text>
-                <v-card-actions>
-                  <v-btn
-                         color="primary"
-                         variant="text"
-                         @click="openForm(normalizeFormId(form.id))">
-                    {{ t('consultationOverview.reviewForm') }}
-                  </v-btn>
-                  <v-spacer></v-spacer>
-                  <v-tooltip v-if="canArchiveForm" location="top">
-                    <template #activator="{ props }">
-                      <v-btn
-                             v-bind="props"
-                             color="warning"
-                             variant="text"
-                             icon="mdi-archive"
-                             @click="initiateArchiveForm(normalizeFormId(form.id), form.title || t('forms.consultation.untitledForm'))"
-                             :disabled="!normalizeFormId(form.id)">
-                      </v-btn>
-                    </template>
-                    <span>{{ t('consultationOverview.archiveFormTooltip') }}</span>
-                  </v-tooltip>
-                </v-card-actions>
-              </v-card>
-            </v-col>
-          </v-row>
-        </v-card-text>
-      </v-card>
+      <CurrentConsultationFormsSection
+        :forms="activeConsultationForms"
+        :can-archive-form="canArchiveForm"
+        @open-form="openForm"
+        @open-feedback="openElsnerFeedbackDialog"
+        @archive-form="({ formId, formTitle }) => initiateArchiveForm(formId, formTitle)" />
 
       <!-- Notes -->
       <v-card class="mb-6">
@@ -1503,121 +1230,13 @@ const assignedConsultationAccessWindow = computed(() => {
             </v-row>
           </div>
         </v-card-text>
-      </v-card> <!-- Previous Consultations -->
-      <v-card v-if="previousConsultations.length">
-        <v-card-title>
-          <v-icon class="me-2">mdi-history</v-icon>
-          {{ t('consultationOverview.previousConsultations') }}
-        </v-card-title>
-        <v-card-text>
-          <v-expansion-panels variant="accordion">
-            <v-expansion-panel
-                               v-for="(prevConsultation, index) in previousConsultations"
-                               :key="prevConsultation.id || `consultation-${index}`">
-              <v-expansion-panel-title>
-                <div class="d-flex align-center">
-                  <v-icon class="me-2">mdi-calendar</v-icon>
-                  {{ safeFormatDate(prevConsultation.dateAndTime) }}
-                  <v-spacer></v-spacer>
-                  <v-chip
-                          v-if="prevConsultation.proms?.length"
-                          size="small"
-                          class="me-2">
-                    {{ prevConsultation.proms.length }} {{ t('consultationOverview.forms') }}
-                  </v-chip>
-                </div>
-              </v-expansion-panel-title>
-              <v-expansion-panel-text>
-                <div class="mb-4">
-                  <p><strong>{{ t('consultationOverview.consultationId') }}:</strong> {{ prevConsultation.id }}</p>
-                  <p v-if="prevConsultation.reasonForConsultation?.length">
-                    <strong>{{ t('consultationOverview.reasonForConsultation') }}:</strong>
-                    <v-chip
-                            v-for="reason in prevConsultation.reasonForConsultation"
-                            :key="reason"
-                            size="small"
-                            class="me-1 ms-1">
-                      {{ reason }}
-                    </v-chip>
-                  </p>
-                </div>
-
-                <!-- Previous Consultation Forms -->
-                <div v-if="prevConsultation.proms?.length">
-                  <h4 class="mb-3">{{ t('consultationOverview.forms') }}</h4>
-                  <v-row>
-                    <v-col
-                           v-for="(form, formIndex) in prevConsultation.proms"
-                           :key="form.id == null ? `prev-form-${formIndex}` : String(form.id)"
-                           cols="12"
-                           md="6">
-                      <v-card variant="outlined" size="small">
-                        <v-card-text class="py-2">
-                          <div class="d-flex align-center justify-space-between">
-                            <div class="flex-grow-1 me-3">
-                              <p class="text-body-2 font-weight-medium mb-1">
-                                {{ form.title || t('forms.consultation.untitledForm') }}
-                              </p>
-                              <div class="d-flex align-center gap-2 mb-2">
-                                <v-chip
-                                        :color="getFormStatusColor(getFormDisplayStatus(form))"
-                                        size="x-small">
-                                  {{ getFormDisplayStatus(form) }}
-                                </v-chip>
-                                <v-chip
-                                        :color="getAccessLevelColor(getFormAccessLevel(form))"
-                                        size="x-small"
-                                        variant="tonal">
-                                  {{ getFormAccessLevel(form) }}
-                                </v-chip>
-                                <span class="text-caption">
-                                  <template v-if="isElsnerFeedbackForm(form)">
-                                    <v-btn
-                                           variant="text"
-                                           size="x-small"
-                                           class="px-1"
-                                           @click.stop="openElsnerFeedbackDialog(form)">
-                                      {{ t('consultationOverview.openFeedbackChart') }}
-                                    </v-btn>
-                                  </template>
-                                  <template v-else>
-                                    {{ t('consultationOverview.score') }}: {{ getFormScore(form) }}
-                                  </template>
-                                </span>
-                              </div>
-                              <!-- Visual scale representation -->
-                              <div v-if="!isElsnerFeedbackForm(form) && form.patientFormData?.totalScore && form.formTemplateId"
-                                   class="mt-2">
-                                <ScoreScale :scale-info="generateScaleInfo(form.patientFormData.totalScore, form.formTemplateId)"
-                                            :height="6" />
-                              </div>
-                            </div>
-                            <v-btn
-                                   color="primary"
-                                   variant="text"
-                                   size="small"
-                                   @click="openForm(normalizeFormId(form.id))">
-                              {{ t('consultationOverview.review') }}
-                            </v-btn>
-                          </div>
-                        </v-card-text>
-                      </v-card>
-                    </v-col>
-                  </v-row>
-                </div>
-
-                <v-btn
-                       class="mt-3"
-                       color="primary"
-                       variant="outlined"
-                       @click="openConsultation(prevConsultation.id)">
-                  {{ t('consultationOverview.viewFullConsultation') }}
-                </v-btn>
-              </v-expansion-panel-text>
-            </v-expansion-panel>
-          </v-expansion-panels>
-        </v-card-text>
       </v-card>
+
+      <PreviousConsultationsSection
+        :previous-consultations="previousConsultations"
+        @open-consultation="openConsultation"
+        @open-form="openForm"
+        @open-feedback="openElsnerFeedbackDialog" />
     </div>
 
     <!-- Edit Consultation Modal Dialog -->
