@@ -12,6 +12,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   continue: []
+  timeout: []
 }>()
 
 const { t } = useI18n()
@@ -48,7 +49,7 @@ const startCountdown = () => {
 
     if (remainingSeconds.value <= 0) {
       stopCountdown()
-      emit('continue')
+      emit('timeout')
     }
   }, 1000)
 }

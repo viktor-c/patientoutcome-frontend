@@ -100,6 +100,8 @@ const isLoading = ref(true)
 const errorMessage = ref<string | null>(null)
 const showSuccessMessage = ref(false)
 const showFormCompletionCelebration = ref(false)
+const showReadyPrompt = ref(false)
+const readyPromptMode = ref<'initial' | 'next-form'>('initial')
 const celebrationFormNumber = ref(0)
 const celebrationTotalForms = ref(0)
 const countdownProgress = ref(100) // Countdown progress for redirection
@@ -194,6 +196,7 @@ onMounted(async () => {
       showReviewOption.value = true
     }
 
+    startReadyPromptForInitialForm()
     currentFormIndex.value = 0 // Reset to the first form
   } catch (error: unknown) {
     let message = 'An unexpected error occurred'
@@ -297,7 +300,7 @@ const saveCurrentForm = async (options: { markCompleted?: boolean } = {}) => {
       ? effectiveActiveDurationMs
       : Math.max(0, savedAt.getTime() - (currentForm.patientFormData?.beginFill ? new Date(currentForm.patientFormData.beginFill).getTime() : sessionStartTime.value.getTime()))
 
-    const timeTracking = {
+    const timeTracking: Record<string, unknown> & { questions?: Record<string, unknown> } = {
       ...(activeTracking as Record<string, unknown>),
       startedAt: currentForm.patientFormData?.beginFill ?? sessionStartTime.value.toISOString(),
       completedAt: savedAt.toISOString(),
@@ -313,7 +316,7 @@ const saveCurrentForm = async (options: { markCompleted?: boolean } = {}) => {
       },
     }
 
-    const questionTracking = ((timeTracking.questions as Record<string, unknown> | undefined) ?? {})
+    const questionTracking = (timeTracking.questions ?? {})
     const normalizedQuestionTracking = Object.fromEntries(
       Object.entries(questionTracking).map(([questionKey, rawValue]) => {
         const questionTiming = ((rawValue as Record<string, unknown> | undefined) ?? {})
@@ -398,6 +401,58 @@ const continueAfterCelebration = () => {
   logger.debug(`All forms filled, redirecting to completion info`)
   finalizeAndClose()
   y.value = 0
+}
+
+const handleCelebrationTimeout = () => {
+  showFormCompletionCelebration.value = false
+  startReadyPromptForNextForm()
+}
+
+const closeReadyPrompt = () => {
+  showReadyPrompt.value = false
+  if (readyPromptMode.value === 'initial') {
+    currentFormIndex.value = 0
+    y.value = 0
+    return
+  }
+
+  showFormCompletionCelebration.value = true
+}
+
+const continueAfterReadyPrompt = () => {
+  showReadyPrompt.value = false
+
+  if (readyPromptMode.value === 'initial') {
+    currentFormIndex.value = 0
+    y.value = 0
+    return
+  }
+
+  if (currentFormIndex.value < forms.value.length - 1) {
+    currentFormIndex.value++
+    y.value = 0
+    return
+  }
+
+  if (isReviewMode.value) {
+    currentFormIndex.value++
+    y.value = 0
+    return
+  }
+
+  finalizeAndClose()
+  y.value = 0
+}
+
+const startReadyPromptForInitialForm = () => {
+  if (forms.value.length === 0) return
+  readyPromptMode.value = 'initial'
+  showReadyPrompt.value = true
+}
+
+const startReadyPromptForNextForm = () => {
+  readyPromptMode.value = 'next-form'
+  showReadyPrompt.value = true
 }
 
 const submitForm = async () => {
@@ -646,12 +701,29 @@ console.debug(`ShowConsultationForms.vue isSmallScreen: ${isSmallScreen.value}, 
             </v-btn>
           </v-card-actions>
         </v-card>
+        <v-card v-else-if="showReadyPrompt" class="pa-6 text-center">
+          <h2 class="text-h5 font-weight-bold mb-4">
+            {{ readyPromptMode === 'initial' ? t('flow.readyToStartTitle') : t('flow.readyForNextFormTitle') }}
+          </h2>
+          <p class="mb-6 text-body-1 text-medium-emphasis">
+            {{ readyPromptMode === 'initial' ? t('flow.readyToStartDescription') : t('flow.readyForNextFormDescription') }}
+          </p>
+          <div class="d-flex justify-center flex-wrap ga-3">
+            <v-btn color="primary" variant="elevated" size="large" @click="continueAfterReadyPrompt">
+              {{ t('flow.readyToStartButton') }}
+            </v-btn>
+            <v-btn color="secondary" variant="outlined" size="large" @click="closeReadyPrompt">
+              {{ t('flow.readyToStartLater') }}
+            </v-btn>
+          </div>
+        </v-card>
         <FormCompletionCelebration
           v-else-if="showFormCompletionCelebration"
           :current="celebrationFormNumber"
           :total="celebrationTotalForms"
           :countdown-seconds="15"
-          @continue="continueAfterCelebration" />
+          @continue="continueAfterCelebration"
+          @timeout="handleCelebrationTimeout" />
         <v-card v-else-if="currentForm" v-scroll="onScroll" ref="formContainer">
           <!-- <v-chip v-if="isReviewMode" color="info" class="ma-2" size="small">
             {{ t('flow.reviewModeLabel') }}
