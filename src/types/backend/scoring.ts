@@ -57,6 +57,22 @@ export interface ScoringData {
  * Patient form data structure
  * This is what gets stored in the PatientForm.patientFormData field
  */
+export interface FormTimingEvent {
+  openedAt?: Date | string | null;
+  answeredAt?: Date | string | null;
+  savedAt?: Date | string | null;
+  activeDurationMs?: number | null;
+}
+
+export interface FormTimingData {
+  introduction?: FormTimingEvent;
+  questions?: Record<string, FormTimingEvent>;
+  form?: FormTimingEvent;
+  activeDurationMs?: number | null;
+  startedAt?: Date | string | null;
+  completedAt?: Date | string | null;
+}
+
 export interface PatientFormData {
   rawFormData: FormQuestions;
   subscales?: {
@@ -67,4 +83,6 @@ export interface PatientFormData {
   completedAt: Date | string | null;
   beginFill: Date | string | null;
   comments?: FormAnswerComment[];
+  formFillTimeData?: FormTimingData;
+  timeTracking?: FormTimingData;
 }

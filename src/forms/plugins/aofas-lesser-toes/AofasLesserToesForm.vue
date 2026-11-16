@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, toRef } from 'vue'
+import { computed, onMounted, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useForm } from '../../composables/useForm'
 import { calculateScore } from './scoring'
 import { translations } from './translations'
-import type { FormComponentProps, FormComponentEvents, FormSubmissionData } from '../../types'
+import type { FormComponentProps, FormComponentEvents, FormSubmissionData, QuestionLifecycleEvent } from '../../types'
 
 const props = withDefaults(defineProps<FormComponentProps>(), {
   readonly: false,
@@ -22,6 +22,8 @@ const { updateQuestion, getQuestion, t } = useForm({
   emit: (event: string, ...args: unknown[]) => {
     if (event === 'update:modelValue') {
       emit('update:modelValue', args[0] as FormSubmissionData)
+    } else if (event === 'question-lifecycle') {
+      emit('question-lifecycle', args[0] as QuestionLifecycleEvent)
     }
   }
 })
@@ -112,6 +114,21 @@ function getCurrentValue(questionKey: string): number | null {
 
 const allQuestionsAnswered = computed(() => {
   return questionsData.value.every((question) => getCurrentValue(question.key) !== null)
+})
+
+const shownQuestions = new Set<string>()
+const markQuestionShown = (questionKey: string) => {
+  if (props.readonly || shownQuestions.has(questionKey)) return
+  shownQuestions.add(questionKey)
+  emit('question-lifecycle', {
+    questionKey,
+    event: 'shown',
+    timestamp: new Date().toISOString(),
+  })
+}
+
+onMounted(() => {
+  questionsData.value.forEach((question) => markQuestionShown(`lesserToes.${question.key}`))
 })
 </script>
 

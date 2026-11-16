@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, toRef } from 'vue'
+import { computed, onMounted, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useForm } from '../../composables/useForm'
 import { calculateScore } from './scoring'
 import { translations } from './translations'
-import type { FormComponentProps, FormComponentEvents, FormSubmissionData } from '../../types'
+import type { FormComponentProps, FormComponentEvents, FormSubmissionData, QuestionLifecycleEvent } from '../../types'
 
 // Component props following the plugin interface
 const props = withDefaults(defineProps<FormComponentProps>(), {
@@ -25,6 +25,8 @@ const { localData, updateQuestion, t } = useForm({
   emit: (event: string, ...args: unknown[]) => {
     if (event === 'update:modelValue') {
       emit('update:modelValue', args[0] as FormSubmissionData)
+    } else if (event === 'question-lifecycle') {
+      emit('question-lifecycle', args[0] as QuestionLifecycleEvent)
     }
   }
 })
@@ -87,6 +89,15 @@ function handleFaceClick(value: number) {
     updateQuestion('painScale', 'painLevel', value)
   }
 }
+
+onMounted(() => {
+  if (props.readonly) return
+  emit('question-lifecycle', {
+    questionKey: 'painScale.painLevel',
+    event: 'shown',
+    timestamp: new Date().toISOString(),
+  })
+})
 </script>
 
 <template>

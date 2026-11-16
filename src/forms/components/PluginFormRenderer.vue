@@ -22,9 +22,9 @@
 */
 
 <script setup lang="ts">
-import { computed, onMounted, ref, markRaw, watch, provide } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref, markRaw, watch, provide } from 'vue'
 import { getFormPlugin } from '../registry'
-import type { FormSubmissionData, FormPlugin, FormComponentContext } from '../types'
+import type { FormSubmissionData, FormPlugin, FormComponentContext, QuestionLifecycleEvent } from '../types'
 import { useFormViewMode } from '../composables/useFormViewMode'
 import type { FormAnswerComment } from '@/types/backend/scoring'
 import FormVersionHistory from '@/components/forms/FormVersionHistory.vue'
@@ -144,6 +144,94 @@ const versionLoading = ref(false)
 const activeViewingVersion = ref<number | null>(props.viewingVersion)
 const historicalSubmissionData = ref<FormSubmissionData | null>(null)
 const formComments = ref<FormAnswerComment[]>([])
+const pendingQuestionLifecycle = ref<Record<string, Partial<TimingEntry>>>({})
+const lastShownQuestionKey = ref<string | null>(null)
+
+type TimingEntry = {
+  openedAt: string | null
+  answeredAt: string | null
+  savedAt: string | null
+  activeDurationMs: number
+}
+
+const buildEmptyTiming = (): {
+  introduction: TimingEntry
+  questions: Record<string, TimingEntry>
+  form: TimingEntry
+  activeDurationMs: number
+  startedAt: string
+  completedAt: string | null
+} => ({
+  introduction: { openedAt: null, answeredAt: null, savedAt: null, activeDurationMs: 0 },
+  questions: {},
+  form: { openedAt: null, answeredAt: null, savedAt: null, activeDurationMs: 0 },
+  activeDurationMs: 0,
+  startedAt: new Date().toISOString(),
+  completedAt: null,
+})
+
+const normalizeTimingEntry = (value: unknown): TimingEntry => {
+  if (!value || typeof value !== 'object') return { openedAt: null, answeredAt: null, savedAt: null, activeDurationMs: 0 }
+
+  const candidate = value as Record<string, unknown>
+  return {
+    openedAt: candidate.openedAt ? String(candidate.openedAt) : null,
+    answeredAt: candidate.answeredAt ? String(candidate.answeredAt) : null,
+    savedAt: candidate.savedAt ? String(candidate.savedAt) : null,
+    activeDurationMs: typeof candidate.activeDurationMs === 'number' ? candidate.activeDurationMs : 0,
+  }
+}
+
+const normalizeTimingState = (value: unknown) => {
+  const base = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
+  const next = { ...buildEmptyTiming(), ...base }
+
+  next.introduction = normalizeTimingEntry(base.introduction)
+  next.form = normalizeTimingEntry(base.form)
+  next.questions = Object.fromEntries(
+    Object.entries((base.questions as Record<string, unknown>) ?? {}).map(([key, entry]) => [key, normalizeTimingEntry(entry)]),
+  )
+
+  next.activeDurationMs = typeof base.activeDurationMs === 'number' ? base.activeDurationMs : 0
+  next.startedAt = base.startedAt ? String(base.startedAt) : new Date().toISOString()
+  next.completedAt = base.completedAt ? String(base.completedAt) : null
+
+  return next
+}
+
+let activeTimingStartMs: number | null = null
+let accumulatedActiveMs = 0
+
+const syncActiveTimingState = () => {
+  const now = Date.now()
+  if (typeof document !== 'undefined' && document.visibilityState === 'visible' && !document.hidden) {
+    if (activeTimingStartMs === null) {
+      activeTimingStartMs = now
+    }
+  } else if (activeTimingStartMs !== null) {
+    accumulatedActiveMs += now - activeTimingStartMs
+    activeTimingStartMs = null
+  }
+
+  return accumulatedActiveMs + (activeTimingStartMs === null ? 0 : now - activeTimingStartMs)
+}
+
+const snapshotActiveTiming = (
+  value: FormSubmissionData | null | undefined,
+  fallbackTimingSource?: unknown,
+) => {
+  const timingSource = value?.formFillTimeData ?? value?.timeTracking ?? fallbackTimingSource
+  const prior = normalizeTimingState(timingSource)
+  const now = new Date().toISOString()
+  const activeDurationMs = syncActiveTimingState()
+
+  prior.activeDurationMs = activeDurationMs
+  prior.form = { ...prior.form, openedAt: prior.form.openedAt ?? now, activeDurationMs }
+  prior.introduction = { ...prior.introduction, openedAt: prior.introduction.openedAt ?? now }
+  prior.startedAt = prior.startedAt ?? now
+
+  return prior
+}
 
 type FormCommentDraft = {
   questionKey?: string | null
@@ -342,12 +430,102 @@ const shouldShowStandardNavigation = computed(() => {
 
 // Handle model value updates from the form component
 function handleModelUpdate(value: FormSubmissionData) {
-  // Preserve the initial beginFill timestamp
+  const existingTiming = effectiveModelValue.value?.formFillTimeData ?? effectiveModelValue.value?.timeTracking
+  const nextTiming = snapshotActiveTiming(value, existingTiming)
+  const rawData = value.rawFormData ?? {}
+  const previousRawData = effectiveModelValue.value?.rawFormData ?? {}
+
+  Object.entries(pendingQuestionLifecycle.value).forEach(([questionKey, pendingTiming]) => {
+    const currentTiming = nextTiming.questions[questionKey] ?? { openedAt: null, answeredAt: null, savedAt: null, activeDurationMs: 0 }
+    nextTiming.questions[questionKey] = {
+      ...currentTiming,
+      ...pendingTiming,
+      activeDurationMs: currentTiming.activeDurationMs,
+    }
+  })
+  pendingQuestionLifecycle.value = {}
+
+  Object.entries(rawData).forEach(([sectionKey, sectionValue]) => {
+    if (!sectionValue || typeof sectionValue !== 'object') return
+
+    Object.entries(sectionValue as Record<string, unknown>).forEach(([questionKey, questionValue]) => {
+      const questionKeyId = `${sectionKey}.${questionKey}`
+      const previousSection = previousRawData[sectionKey as keyof typeof previousRawData]
+      const previousValue = previousSection && typeof previousSection === 'object'
+        ? (previousSection as Record<string, unknown>)[questionKey]
+        : undefined
+      const currentTiming = nextTiming.questions[questionKeyId] ?? { openedAt: null, answeredAt: null, savedAt: null, activeDurationMs: 0 }
+
+      if (!currentTiming.openedAt) {
+        currentTiming.openedAt = new Date().toISOString()
+      }
+
+      if (questionValue !== null && questionValue !== undefined && previousValue !== questionValue) {
+        currentTiming.answeredAt = currentTiming.answeredAt ?? new Date().toISOString()
+      }
+
+      nextTiming.questions[questionKeyId] = currentTiming
+    })
+  })
+
   emit('update:modelValue', {
     ...value,
     beginFill: initialBeginFill.value || value.beginFill || new Date(),
     comments: [...formComments.value],
+    formFillTimeData: {
+      ...nextTiming,
+      introduction: { ...nextTiming.introduction, openedAt: nextTiming.introduction.openedAt ?? new Date().toISOString() },
+      form: { ...nextTiming.form, openedAt: nextTiming.form.openedAt ?? new Date().toISOString(), activeDurationMs: nextTiming.activeDurationMs },
+    },
+    timeTracking: {
+      ...nextTiming,
+      introduction: { ...nextTiming.introduction, openedAt: nextTiming.introduction.openedAt ?? new Date().toISOString() },
+      form: { ...nextTiming.form, openedAt: nextTiming.form.openedAt ?? new Date().toISOString(), activeDurationMs: nextTiming.activeDurationMs },
+    },
   })
+}
+
+function handleQuestionLifecycle(payload: QuestionLifecycleEvent) {
+  if (props.readonly || isViewingOldVersion.value || !payload?.questionKey) return
+
+  const timestamp = payload.timestamp ? new Date(payload.timestamp).toISOString() : new Date().toISOString()
+
+  const updatePendingTiming = (questionKey: string, updater: (timing: Partial<TimingEntry>) => Partial<TimingEntry>) => {
+    const currentPending = pendingQuestionLifecycle.value[questionKey] ?? {}
+    pendingQuestionLifecycle.value[questionKey] = updater({ ...currentPending })
+  }
+
+  if (payload.event === 'shown') {
+    if (lastShownQuestionKey.value && lastShownQuestionKey.value !== payload.questionKey) {
+      updatePendingTiming(lastShownQuestionKey.value, (timing) => ({
+        ...timing,
+        savedAt: timestamp,
+      }))
+    }
+
+    updatePendingTiming(payload.questionKey, (timing) => ({
+      ...timing,
+      openedAt: timing.openedAt ?? timestamp,
+    }))
+
+    lastShownQuestionKey.value = payload.questionKey
+    return
+  }
+
+  if (payload.event === 'answered') {
+    updatePendingTiming(payload.questionKey, (timing) => ({
+      ...timing,
+      answeredAt: timing.answeredAt ?? timestamp,
+    }))
+    return
+  }
+
+  if (payload.event === 'saved') {
+    updatePendingTiming(payload.questionKey, (timing) => ({
+      ...timing,
+      savedAt: timestamp,
+    }))
+  }
 }
 
 // Handle version control events
@@ -399,17 +577,45 @@ watch(() => props.viewingVersion, (newValue) => {
 
 // Log plugin load for debugging
 onMounted(() => {
+  const handleVisibilityChange = () => {
+    syncActiveTimingState()
+  }
+
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+  window.addEventListener('blur', handleVisibilityChange)
+  window.addEventListener('focus', handleVisibilityChange)
+
   if (pluginExists.value) {
     console.log(`[PluginFormRenderer] Loaded plugin: ${plugin.value?.metadata.name}`)
   } else {
     console.error(`[PluginFormRenderer] Plugin not found: ${props.templateId}`)
   }
 
-  // Initialize beginFill if this is a new form
   if (!props.modelValue?.beginFill && !initialBeginFill.value) {
     initialBeginFill.value = new Date()
     console.log(`[PluginFormRenderer] Form opened at: ${initialBeginFill.value.toISOString()}`)
   }
+
+  const initialState = snapshotActiveTiming(props.modelValue)
+  const emittedModelValue = effectiveModelValue.value ?? props.modelValue
+  if (emittedModelValue) {
+    emittedModelValue.formFillTimeData = {
+      ...initialState,
+      introduction: { ...initialState.introduction, openedAt: initialState.introduction.openedAt ?? new Date().toISOString() },
+      form: { ...initialState.form, openedAt: initialState.form.openedAt ?? new Date().toISOString() },
+    }
+    emittedModelValue.timeTracking = {
+      ...initialState,
+      introduction: { ...initialState.introduction, openedAt: initialState.introduction.openedAt ?? new Date().toISOString() },
+      form: { ...initialState.form, openedAt: initialState.form.openedAt ?? new Date().toISOString() },
+    }
+  }
+
+  onBeforeUnmount(() => {
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
+    window.removeEventListener('blur', handleVisibilityChange)
+    window.removeEventListener('focus', handleVisibilityChange)
+  })
 })
 </script>
 
@@ -528,6 +734,7 @@ onMounted(() => {
                :hide-navigation="hideNavigation"
                :is-review-mode="isReviewMode"
                @update:model-value="handleModelUpdate"
+               @question-lifecycle="handleQuestionLifecycle"
                @submit="emit('submit')"
                @saveAndGoToPreviousForm="emit('saveAndGoToPreviousForm')"
                @saveAndGoToNextForm="emit('saveAndGoToNextForm')" />

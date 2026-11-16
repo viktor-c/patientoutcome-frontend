@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/userStore'
 import ElsnerFeedbackChart from '@/components/forms/ElsnerFeedbackChart.vue'
@@ -98,13 +98,24 @@ function emitSubmission() {
 function setExpectation(expectation: number) {
   if (props.readonly || localSection.value.currentWeek == null) return
 
+  const timestamp = new Date().toISOString()
   const clamped = Math.max(0, Math.min(140, Math.round(expectation)))
   localSection.value.selectedExpectation = clamped
   localPoints.value = upsertPoint(localPoints.value, {
     week: localSection.value.currentWeek,
     expectation: clamped,
   })
+  emit('question-lifecycle', {
+    questionKey: 'elsnerFeedback.selectedExpectation',
+    event: 'answered',
+    timestamp,
+  })
   emitSubmission()
+  emit('question-lifecycle', {
+    questionKey: 'elsnerFeedback.selectedExpectation',
+    event: 'saved',
+    timestamp,
+  })
 }
 
 const currentWeek = computed(() => localSection.value.currentWeek)
@@ -127,6 +138,15 @@ watch(
   },
   { immediate: true, deep: true }
 )
+
+onMounted(() => {
+  if (props.readonly) return
+  emit('question-lifecycle', {
+    questionKey: 'elsnerFeedback.selectedExpectation',
+    event: 'shown',
+    timestamp: new Date().toISOString(),
+  })
+})
 </script>
 
 <template>

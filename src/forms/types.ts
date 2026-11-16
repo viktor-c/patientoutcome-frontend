@@ -79,6 +79,12 @@ export interface FormComponentContext {
   surgeryDate?: string | null
 }
 
+export interface QuestionLifecycleEvent {
+  questionKey: string
+  event: 'shown' | 'answered' | 'saved'
+  timestamp?: string | Date
+}
+
 /**
  * Events that every form component must emit
  */
@@ -88,6 +94,9 @@ export interface FormComponentEvents {
 
   /** Emitted when form validation state changes */
   'validation-change': [isValid: boolean]
+
+  /** Emitted when a question is shown/answered/saved */
+  'question-lifecycle': [event: QuestionLifecycleEvent]
 
   /** Emitted when the user finishes filling the form (e.g. clicks Done in carousel) */
   'submit': []

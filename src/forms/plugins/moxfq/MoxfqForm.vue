@@ -7,7 +7,7 @@ import { translations } from './translations'
 import FormQuestionNavigation from '../../components/FormQuestionNavigation.vue'
 import FormCarouselNavigation from '../../components/FormCarouselNavigation.vue'
 import FormIntroInfo from '../../../components/forms/FormIntroInfo.vue'
-import type { FormComponentProps, FormComponentEvents, FormSubmissionData, FormCommentContext } from '../../types'
+import type { FormComponentProps, FormComponentEvents, FormSubmissionData, FormCommentContext, QuestionLifecycleEvent } from '../../types'
 import type { Ref } from 'vue'
 import type { FormViewMode } from '../../composables/useFormViewMode'
 import type { QuestionNavItem } from '../../components/FormQuestionNavigation.vue'
@@ -32,6 +32,8 @@ const { updateQuestion, getQuestion, t } = useForm({
   emit: (event: string, ...args: unknown[]) => {
     if (event === 'update:modelValue') {
       emit('update:modelValue', args[0] as FormSubmissionData)
+    } else if (event === 'question-lifecycle') {
+      emit('question-lifecycle', args[0] as QuestionLifecycleEvent)
     }
   }
 })
@@ -214,6 +216,34 @@ const hasCurrentQuestionComment = computed(() => {
   return key !== null && comments.some((comment) => comment && typeof comment === 'object' && (comment as { questionKey?: string | null }).questionKey === key)
 })
 const currentQuestionLabel = computed(() => currentQuestion.value?.title ?? null)
+
+const shownQuestions = new Set<string>()
+const markQuestionShown = (questionKey: string) => {
+  if (props.readonly || shownQuestions.has(questionKey)) return
+  shownQuestions.add(questionKey)
+  emit('question-lifecycle', {
+    questionKey,
+    event: 'shown',
+    timestamp: new Date().toISOString(),
+  })
+}
+
+watch(
+  [isCarouselMode, shouldShowCarouselContent, currentQuestionKey],
+  ([carouselMode, showCarouselContent, activeQuestionKey]) => {
+    if (props.readonly) return
+
+    if (!carouselMode) {
+      questionsData.value.forEach((question) => markQuestionShown(`moxfq.${question.key}`))
+      return
+    }
+
+    if (showCarouselContent && activeQuestionKey) {
+      markQuestionShown(`moxfq.${activeQuestionKey}`)
+    }
+  },
+  { immediate: true },
+)
 
 function openCommentDialog() {
   if (props.readonly || !formCommentContext) return

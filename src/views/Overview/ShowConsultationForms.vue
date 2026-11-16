@@ -287,13 +287,67 @@ const saveCurrentForm = async (options: { markCompleted?: boolean } = {}) => {
   try {
     logger.debug(`Saving form ${currentFormIndex.value}: ${currentForm._id}`)
 
+    const savedAt = new Date()
+    const patientFormData = (currentForm.patientFormData as PatientFormData | null | undefined)
+    const activeTracking = ((patientFormData?.formFillTimeData ?? patientFormData?.timeTracking) ?? {}) as Record<string, unknown>
+    const formTracking = (activeTracking.form as Record<string, unknown> | undefined) ?? {}
+    const rawActiveDuration = activeTracking['activeDurationMs'] ?? formTracking['activeDurationMs'] ?? 0
+    const effectiveActiveDurationMs = Number(rawActiveDuration)
+    const trackedDurationMs = Number.isFinite(effectiveActiveDurationMs) && effectiveActiveDurationMs > 0
+      ? effectiveActiveDurationMs
+      : Math.max(0, savedAt.getTime() - (currentForm.patientFormData?.beginFill ? new Date(currentForm.patientFormData.beginFill).getTime() : sessionStartTime.value.getTime()))
+
+    const timeTracking = {
+      ...(activeTracking as Record<string, unknown>),
+      startedAt: currentForm.patientFormData?.beginFill ?? sessionStartTime.value.toISOString(),
+      completedAt: savedAt.toISOString(),
+      activeDurationMs: trackedDurationMs,
+      introduction: {
+        ...((activeTracking as Record<string, unknown>).introduction as Record<string, unknown> | undefined ?? {}),
+        savedAt: savedAt.toISOString(),
+      },
+      form: {
+        ...((activeTracking as Record<string, unknown>).form as Record<string, unknown> | undefined ?? {}),
+        savedAt: savedAt.toISOString(),
+        activeDurationMs: trackedDurationMs,
+      },
+    }
+
+    const questionTracking = ((timeTracking.questions as Record<string, unknown> | undefined) ?? {})
+    const normalizedQuestionTracking = Object.fromEntries(
+      Object.entries(questionTracking).map(([questionKey, rawValue]) => {
+        const questionTiming = ((rawValue as Record<string, unknown> | undefined) ?? {})
+        const answeredAt = questionTiming.answeredAt
+        const savedAtValue = questionTiming.savedAt
+
+        if ((answeredAt != null && answeredAt !== '') && (savedAtValue == null || savedAtValue === '')) {
+          return [
+            questionKey,
+            {
+              ...questionTiming,
+              savedAt: savedAt.toISOString(),
+            },
+          ]
+        }
+
+        return [questionKey, questionTiming]
+      }),
+    )
+    timeTracking.questions = normalizedQuestionTracking
+
+    if (currentForm.patientFormData) {
+      currentForm.patientFormData.formFillTimeData = timeTracking as never
+      currentForm.patientFormData.timeTracking = timeTracking as never
+    }
+
     const updatePayload: Parameters<typeof formApi.updateForm>[0] = {
       formId: currentForm._id,
       updateFormRequest: {
         code: externalCode ? externalCode : '',
         patientFormData: currentForm.patientFormData as never,
+        completionTimeSeconds: Math.max(1, Math.round(trackedDurationMs / 1000)),
         formStartTime: sessionStartTime.value.toISOString(),
-        formEndTime: new Date().toISOString(),
+        formEndTime: savedAt.toISOString(),
       }
     }
 
