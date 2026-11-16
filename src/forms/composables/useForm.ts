@@ -11,6 +11,7 @@
 import { computed, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { FormData, FormSubmissionData } from '../types'
+import type { QuestionLifecycleEvent } from '../types'
 import type { ScoringData } from '@/types/backend/scoring'
 
 export interface UseFormOptions {
@@ -134,6 +135,14 @@ export function useForm(options: UseFormOptions) {
 
       // Recalculate scoring BEFORE emitting to ensure emission has fresh data
       recalculateScore()
+
+      const timestamp = new Date().toISOString()
+      const lifecycleBase: Omit<QuestionLifecycleEvent, 'event'> = {
+        questionKey: `${section}.${question}`,
+        timestamp,
+      }
+      emit('question-lifecycle', { ...lifecycleBase, event: 'answered' } as QuestionLifecycleEvent)
+      emit('question-lifecycle', { ...lifecycleBase, event: 'saved' } as QuestionLifecycleEvent)
 
       // Emit changes with fresh scoring data
       emit('update:modelValue', createSubmissionData())
