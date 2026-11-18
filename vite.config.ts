@@ -23,6 +23,15 @@ export default defineConfig(({ mode }) => {
   console.debug("Time on server:", new Date().toISOString())
 
   return {
+    optimizeDeps: {
+      include: [
+        'vuetify/components/VOverlay',
+        'vuetify/components/VDialog',
+        'vuetify/components/VMenu',
+        'vuetify/components/VSelect',
+        'vuetify/components/VTooltip',
+      ],
+    },
     plugins: [
       vue(),
       vueDevTools(),
@@ -43,10 +52,21 @@ export default defineConfig(({ mode }) => {
     build: {
       rollupOptions: {
         output: {
-          manualChunks: {
-            'vuetify': ['vuetify'],
-            'chart': ['chart.js', 'vue-chartjs', 'chartjs-adapter-date-fns', 'chartjs-plugin-annotation', 'chartjs-plugin-zoom'],
-            'vendor': ['vue', 'vue-router', 'pinia', 'vue-i18n'],
+          manualChunks(id) {
+            if (id.includes('/vuetify/')) return 'vuetify'
+            if (
+              id.includes('/chart.js/') ||
+              id.includes('/vue-chartjs/') ||
+              id.includes('/chartjs-adapter-date-fns/') ||
+              id.includes('/chartjs-plugin-annotation/') ||
+              id.includes('/chartjs-plugin-zoom/')
+            ) return 'chart'
+            if (
+              id.includes('/vue/') ||
+              id.includes('/vue-router/') ||
+              id.includes('/pinia/') ||
+              id.includes('/vue-i18n/')
+            ) return 'vendor'
           },
         },
       },

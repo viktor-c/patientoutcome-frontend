@@ -158,7 +158,7 @@ onMounted(() => {
   <div class="aofas-hindfoot-container">
     <h3 class="mb-4">{{ t('aofas.hindfoot.title.description') }}</h3>
 
-    <div class="mb-4 text-caption text-grey">
+    <div class="mb-4 text-body-small text-grey">
       <p>
         <strong>{{ t('aofas.hindfoot.instructions.title') }}:</strong>
         {{ t('aofas.hindfoot.instructions.description') }}

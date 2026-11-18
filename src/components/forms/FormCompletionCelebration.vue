@@ -70,7 +70,7 @@ onUnmounted(() => {
 <template>
   <v-card class="pa-6 text-center celebration-card">
     <div class="celebration-fireworks" aria-hidden="true">🎉 ✨ 🎉</div>
-    <h2 class="text-h5 font-weight-bold mb-3 celebration-title">
+    <h2 class="text-headline-small font-weight-bold mb-3 celebration-title">
       {{ t('flow.formProgressTitle', { current: props.current, total: props.total }) }}
     </h2>
     <p class="celebration-copy mb-2">
@@ -84,15 +84,14 @@ onUnmounted(() => {
     </p>
 
     <div class="countdown-panel mb-5">
-      <div class="countdown-label text-body-2 text-medium-emphasis mb-2">
+      <div class="countdown-label text-body-medium text-medium-emphasis mb-2">
         {{ countdownText }}
       </div>
       <v-progress-linear
-        :model-value="progressValue"
-        color="success"
-        height="8"
-        rounded
-      />
+                         :model-value="progressValue"
+                         color="success"
+                         height="8"
+                         rounded />
     </div>
 
     <v-btn color="primary" variant="elevated" size="large" @click="handleContinue">

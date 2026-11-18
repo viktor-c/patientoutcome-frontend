@@ -240,7 +240,7 @@ const deleteCredential = async (credential: GetAllCredentials200ResponseResponse
     <v-dialog v-model="showCredentialDialog" max-width="600px" persistent>
       <v-card>
         <v-card-title>
-          <span class="text-h5">{{ editingCredential ? 'Edit' : 'Add' }} Storage Credentials</span>
+          <span class="text-headline-small">{{ editingCredential ? 'Edit' : 'Add' }} Storage Credentials</span>
         </v-card-title>
         <v-card-text>
           <v-form>

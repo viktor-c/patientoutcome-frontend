@@ -105,7 +105,7 @@ onMounted(() => {
     <h3 class="mb-4">{{ t('vas.title.description') }}</h3>
 
     <!-- Instructions -->
-    <div class="mb-4 text-caption text-grey">
+    <div class="mb-4 text-body-small text-grey">
       <p>
         <strong>{{ t('vas.instructions.title') }}:</strong>
         {{ t('vas.instructions.description') }}

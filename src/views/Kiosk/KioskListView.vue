@@ -6,23 +6,22 @@
       </v-card-title>
       <v-card-text>
         <v-data-table
-          :headers="headers"
-          :items="kioskUsers"
-          :loading="loading"
-          :items-per-page="10"
-          class="elevation-1"
-        >
+                      :headers="headers"
+                      :items="kioskUsers"
+                      :loading="loading"
+                      :items-per-page="10"
+                      class="elevation-1">
           <template v-slot:[`item.username`]="{ item }">
             <div>
               <div class="font-weight-medium">{{ item.name }}</div>
-              <div class="text-caption text-medium-emphasis">{{ item.username }}</div>
+              <div class="text-body-small text-medium-emphasis">{{ item.username }}</div>
             </div>
           </template>
 
           <template v-slot:[`item.consultation`]="{ item }">
             <div v-if="item.consultationId && consultationCache[item.consultationId]">
               <div>{{ formatConsultationInfo(consultationCache[item.consultationId]) }}</div>
-              <div class="text-caption text-grey">
+              <div class="text-body-small text-grey">
                 {{ formatDate(consultationCache[item.consultationId]?.dateAndTime) }}
               </div>
             </div>
@@ -34,11 +33,10 @@
 
           <template v-slot:[`item.status`]="{ item }">
             <v-chip
-              v-if="item.consultationId && consultationCache[item.consultationId]"
-              :color="getStatusColor(consultationCache[item.consultationId])"
-              size="small"
-              variant="flat"
-            >
+                    v-if="item.consultationId && consultationCache[item.consultationId]"
+                    :color="getStatusColor(consultationCache[item.consultationId])"
+                    size="small"
+                    variant="flat">
               {{ getStatusText(consultationCache[item.consultationId]) }}
             </v-chip>
             <span v-else class="text-grey">-</span>
@@ -46,17 +44,16 @@
 
           <template v-slot:[`item.actions`]="{ item }">
             <v-btn
-              v-if="item.consultationId"
-              color="error"
-              size="small"
-              variant="text"
-              prepend-icon="mdi-delete"
-              :loading="revokingUserId === item.id"
-              @click="revokeKiosk(item)"
-            >
+                   v-if="item.consultationId"
+                   color="error"
+                   size="small"
+                   variant="text"
+                   prepend-icon="mdi-delete"
+                   :loading="revokingUserId === item.id"
+                   @click="revokeKiosk(item)">
               {{ t('kioskList.revoke') }}
             </v-btn>
-            <span v-else class="text-grey text-caption">{{ t('kioskList.notAssigned') }}</span>
+            <span v-else class="text-grey text-body-small">{{ t('kioskList.notAssigned') }}</span>
           </template>
         </v-data-table>
       </v-card-text>
@@ -200,7 +197,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.text-caption {
+.text-body-small {
   font-size: 0.75rem;
 }
 

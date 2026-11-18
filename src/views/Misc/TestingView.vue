@@ -259,7 +259,7 @@ const backendSeedingEndpoints = ref([
     <v-row>
       <v-col cols="12">
         <v-card class="mb-6">
-          <v-card-title class="text-h4 d-flex align-center">
+          <v-card-title class="text-headline-large d-flex align-center">
             <v-icon class="me-3" color="primary">mdi-test-tube</v-icon>
             {{ t('testing.title') }}
           </v-card-title>
@@ -274,7 +274,7 @@ const backendSeedingEndpoints = ref([
     <v-row>
       <v-col cols="12">
         <v-card class="mb-6">
-          <v-card-title class="text-h5 d-flex align-center">
+          <v-card-title class="text-headline-small d-flex align-center">
             <v-icon class="me-2" color="primary">mdi-sitemap</v-icon>
             {{ t('testing.sitemap.title') }}
           </v-card-title>
@@ -293,7 +293,7 @@ const backendSeedingEndpoints = ref([
                         class="h-100"
                         :class="`border-${category.color}`">
 
-                  <v-card-title class="text-h6 d-flex align-center">
+                  <v-card-title class="text-title-large d-flex align-center">
                     <v-icon
                             :color="category.color"
                             class="me-2"
@@ -318,7 +318,7 @@ const backendSeedingEndpoints = ref([
                           </v-icon>
                         </template>
 
-                        <v-list-item-title class="text-body-2">
+                        <v-list-item-title class="text-body-medium">
                           <router-link
                                        :to="route.path"
                                        :class="route.enabled === false ? 'disabled' : ''">
@@ -326,7 +326,7 @@ const backendSeedingEndpoints = ref([
                           </router-link>
                         </v-list-item-title>
 
-                        <v-list-item-subtitle class="text-caption">
+                        <v-list-item-subtitle class="text-body-small">
                           {{ route.description }}
                           <v-chip
                                   v-if="route.hasParams"
@@ -372,7 +372,7 @@ const backendSeedingEndpoints = ref([
     <v-row>
       <v-col cols="12" md="6">
         <v-card class="mb-6">
-          <v-card-title class="text-h6 d-flex align-center">
+          <v-card-title class="text-title-large d-flex align-center">
             <v-icon class="me-2" color="primary">mdi-web</v-icon>
             Frontend Quick Links
           </v-card-title>
@@ -449,7 +449,7 @@ const backendSeedingEndpoints = ref([
       <!-- Backend Seeding -->
       <v-col cols="12" md="6">
         <v-card class="mb-6">
-          <v-card-title class="text-h6 d-flex align-center">
+          <v-card-title class="text-title-large d-flex align-center">
             <v-icon class="me-2" color="secondary">mdi-database</v-icon>
             {{ t('testing.sitemap.backendSeeding') }}
           </v-card-title>
@@ -483,7 +483,7 @@ const backendSeedingEndpoints = ref([
     <v-row>
       <v-col cols="12">
         <v-card variant="outlined">
-          <v-card-title class="text-h6">
+          <v-card-title class="text-title-large">
             <v-icon class="me-2">mdi-information</v-icon>
             Legend
           </v-card-title>
@@ -493,28 +493,28 @@ const backendSeedingEndpoints = ref([
               <v-col cols="12" sm="6" md="3">
                 <div class="d-flex align-center mb-2">
                   <v-icon color="green" size="16" class="me-2">mdi-lock-open</v-icon>
-                  <span class="text-body-2">Public Access</span>
+                  <span class="text-body-medium">Public Access</span>
                 </div>
               </v-col>
 
               <v-col cols="12" sm="6" md="3">
                 <div class="d-flex align-center mb-2">
                   <v-icon color="orange" size="16" class="me-2">mdi-lock</v-icon>
-                  <span class="text-body-2">Requires Authentication</span>
+                  <span class="text-body-medium">Requires Authentication</span>
                 </div>
               </v-col>
 
               <v-col cols="12" sm="6" md="3">
                 <div class="d-flex align-center mb-2">
                   <v-chip size="x-small" color="info" class="me-2">Param</v-chip>
-                  <span class="text-body-2">{{ t('testing.sitemap.requiresParam') }}</span>
+                  <span class="text-body-medium">{{ t('testing.sitemap.requiresParam') }}</span>
                 </div>
               </v-col>
 
               <v-col cols="12" sm="6" md="3">
                 <div class="d-flex align-center mb-2">
                   <v-chip size="x-small" color="teal" class="me-2">Kiosk</v-chip>
-                  <span class="text-body-2">Kiosk Mode Only</span>
+                  <span class="text-body-medium">Kiosk Mode Only</span>
                 </div>
               </v-col>
             </v-row>

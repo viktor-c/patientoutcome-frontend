@@ -155,13 +155,13 @@ const goBackToKiosk = () => {
                            color="primary"
                            size="64"
                            class="mb-4" />
-      <div class="text-h6">{{ t('forms.loading') }}</div>
+      <div class="text-title-large">{{ t('forms.loading') }}</div>
     </v-card>
 
     <!-- Error state -->
     <v-card v-else-if="error" class="text-center pa-8" elevation="1">
       <v-icon icon="mdi-alert-circle" size="64" color="error" class="mb-4" />
-      <div class="text-h6 mb-4">{{ t('forms.error') }}</div>
+      <div class="text-title-large mb-4">{{ t('forms.error') }}</div>
       <v-btn @click="goBackToKiosk" color="primary">
         {{ t('buttons.back') }}
       </v-btn>

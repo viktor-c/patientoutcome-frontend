@@ -85,7 +85,7 @@ const confirmDelete = () => {
             max-width="520px"
             @update:model-value="emit('update:modelValue', $event)">
     <v-card>
-      <v-card-title class="text-h5" :class="step === 1 ? 'text-error' : ''">
+      <v-card-title class="text-headline-small" :class="step === 1 ? 'text-error' : ''">
         {{ step === 0 ? title : t('cascadeDeleteDialog.finalTitle') }}
       </v-card-title>
 
@@ -93,7 +93,7 @@ const confirmDelete = () => {
         <p class="mb-4">{{ warningText }}</p>
 
         <div v-if="hasOptions">
-          <p class="text-subtitle-2 mb-2">{{ t('cascadeDeleteDialog.alsoDeleteLabel') }}</p>
+          <p class="text-title-small mb-2">{{ t('cascadeDeleteDialog.alsoDeleteLabel') }}</p>
           <v-checkbox
                       v-for="option in options"
                       :key="option.key"

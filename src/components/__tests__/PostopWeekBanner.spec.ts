@@ -146,7 +146,7 @@ describe('PostopWeekBanner.vue', () => {
     it('should have the correct CSS classes', () => {
       const alert = wrapper.find('div[role="alert"]')
       expect(alert.classes()).toContain('mb-4')
-      expect(alert.classes()).toContain('text-h6')
+      expect(alert.classes()).toContain('text-title-large')
     })
   })
 

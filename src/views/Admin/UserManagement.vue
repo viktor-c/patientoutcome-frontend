@@ -305,7 +305,7 @@ watch(showEditDialog, (isShown) => {
     <v-row class="pa-0 ma-0">
       <v-col cols="12">
         <div class="d-flex justify-space-between align-center mb-2">
-          <h1 class="text-h4">User Management</h1>
+          <h1 class="text-headline-large">User Management</h1>
         </div>
         <v-card>
           <v-card-title>
@@ -393,7 +393,7 @@ watch(showEditDialog, (isShown) => {
     <!-- Add User Dialog -->
     <v-dialog v-model="showAddDialog" max-width="650">
       <v-card>
-        <v-card-title class="text-h5">
+        <v-card-title class="text-headline-small">
           {{ t('userManagement.addUser') }}
         </v-card-title>
         <v-card-text>
@@ -483,7 +483,7 @@ watch(showEditDialog, (isShown) => {
     <!-- Delete Confirmation Dialog -->
     <v-dialog v-model="showDeleteConfirm" max-width="500">
       <v-card>
-        <v-card-title class="text-h5">
+        <v-card-title class="text-headline-small">
           {{ t('userManagement.confirmDelete') }}
         </v-card-title>
         <v-card-text>

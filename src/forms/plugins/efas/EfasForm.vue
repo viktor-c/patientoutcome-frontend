@@ -382,7 +382,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
 
     <!-- Carousel View -->
     <div v-if="isCarouselMode" class="efas-carousel">
-      <v-card v-if="shouldShowInitialIntro" class="mb-4" elevation="2">
+      <v-card v-if="shouldShowInitialIntro" class="mb-4" elevation="1">
         <v-card-text class="pa-6">
           <FormIntroInfo
                          :title="t('efas.title.description')"
@@ -394,7 +394,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
         </v-card-text>
       </v-card>
 
-      <v-card v-else-if="shouldShowSportIntro" class="mb-4" elevation="2">
+      <v-card v-else-if="shouldShowSportIntro" class="mb-4" elevation="1">
         <v-card-text class="pa-6">
           <FormIntroInfo
                          :title="t('sportfragebogen.title')"
@@ -407,17 +407,17 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
       </v-card>
 
       <!-- Progress Header -->
-      <v-card v-if="shouldShowCarouselContent" class="mb-4" elevation="2">
+      <v-card v-if="shouldShowCarouselContent" class="mb-4" elevation="1">
         <v-card-text class="pa-3">
           <div class="d-flex align-center justify-space-between mb-2">
-            <span class="text-subtitle-2 font-weight-bold">
+            <span class="text-title-small font-weight-bold">
               {{ tGlobal('forms.carousel.questionProgress', {
                 current: currentQuestionIndex + 1,
                 total: totalQuestions,
               }) }}
             </span>
             <div class="d-flex align-center ga-2">
-              <span class="text-caption text-medium-emphasis">
+              <span class="text-body-small text-medium-emphasis">
                 {{ tGlobal('forms.carousel.answeredProgress', {
                   answered: answeredQuestions,
                   total: totalQuestions,
@@ -452,8 +452,8 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
 
       <!-- Carousel -->
       <div v-if="shouldShowCarouselContent && currentQuestion" class="form-carousel">
-        <v-card class="question-carousel-card" elevation="3">
-          <v-card-title class="text-h6 pa-4 bg-primary text-white">
+        <v-card class="question-carousel-card" elevation="1">
+          <v-card-title class="text-title-large pa-4 bg-primary text-white">
             <div class="d-flex align-center">
               <v-avatar size="32" color="white" class="text-primary mr-3 flex-shrink-0">
                 <span class="font-weight-bold">{{ currentQuestionIndex + 1 }}</span>
@@ -533,7 +533,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
         <v-card>
           <v-card-title>{{ tGlobal('forms.comments.dialogTitle') }}</v-card-title>
           <v-card-text>
-            <p class="text-body-2 mb-3">
+            <p class="text-body-medium mb-3">
               <strong>{{ tGlobal('forms.comments.question') }}:</strong>
               {{ currentQuestionKey || tGlobal('forms.comments.formLevel') }}
             </p>

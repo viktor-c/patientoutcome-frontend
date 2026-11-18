@@ -6,7 +6,7 @@
     </v-card-title>
 
     <v-card-text>
-      <p class="text-body-2 text-medium-emphasis mb-4">
+      <p class="text-body-medium text-medium-emphasis mb-4">
         {{ t('completionInfo.notificationPrompt')
           || 'Optional: enable browser notifications for reminders and updates about your forms.' }}
       </p>
@@ -54,7 +54,7 @@
 
       <!-- Active state -->
       <template v-if="supportStatus === 'supported'">
-        <p class="text-body-2 mb-4">
+        <p class="text-body-medium mb-4">
           {{
             subscribed
               ? ($t ? $t('notifications.activeDescription') : 'You will receive push notifications in this browser.')
@@ -76,7 +76,7 @@
                   @update:model-value="onToggle" />
 
         <div v-if="isDevMode && subscribed && permission === 'granted'" class="mt-4">
-          <p class="text-caption mb-2">
+          <p class="text-body-small mb-2">
             {{ $t ? $t('notifications.testDescription') : 'Send a development test push notification to this browser.'
             }}
           </p>
@@ -93,7 +93,7 @@
 
       <template v-if="caseAccessToken">
         <v-divider class="my-4" />
-        <p class="text-body-2 mb-2">
+        <p class="text-body-medium mb-2">
           {{ t('notifications.emailSectionTitle') }}
         </p>
         <v-text-field
@@ -129,7 +129,7 @@
             {{ t('notifications.removeEmailSubscription') }}
           </v-btn>
         </div>
-        <p v-if="contactStatusMessage" class="text-caption text-medium-emphasis mt-3 mb-0">
+        <p v-if="contactStatusMessage" class="text-body-small text-medium-emphasis mt-3 mb-0">
           {{ contactStatusMessage }}
         </p>
       </template>

@@ -255,7 +255,7 @@ defineExpose({ openDialog })
 
         <!-- Patient Results -->
         <v-card v-if="searchResultsPatients.length > 0" variant="outlined" class="mb-4">
-          <v-card-title class="text-subtitle-1 d-flex align-center">
+          <v-card-title class="text-body-large d-flex align-center">
             <v-icon icon="mdi-account" size="small" class="me-2"></v-icon>
             {{ t('dashboardSearch.patientsFound', { count: searchResultsPatients.length }) }}
           </v-card-title>
@@ -278,7 +278,7 @@ defineExpose({ openDialog })
 
         <!-- Patient Case Results -->
         <v-card v-if="searchResultsCases.length > 0" variant="outlined" class="mb-4">
-          <v-card-title class="text-subtitle-1 d-flex align-center">
+          <v-card-title class="text-body-large d-flex align-center">
             <v-icon icon="mdi-folder-account" size="small" class="me-2"></v-icon>
             {{ t('dashboardSearch.casesFound', { count: searchResultsCases.length }) }}
           </v-card-title>

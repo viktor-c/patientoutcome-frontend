@@ -127,7 +127,7 @@ function handleRenew() {
           {{ code }}
         </v-list-item-title>
         <v-list-item-subtitle>
-          <div class="text-caption d-flex align-center flex-wrap gap-2">
+          <div class="text-body-small d-flex align-center flex-wrap gap-2">
             <span>{{ t('consultationOverview.codeStatus') }}: {{ t('consultationOverview.active') }}</span>
             <v-chip
                     v-if="ignoreAccessWindow"

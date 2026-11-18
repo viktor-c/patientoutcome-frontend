@@ -146,11 +146,11 @@ defineExpose({
           <v-container v-else>
             <v-list-item-title>{{ note.note }}</v-list-item-title>
             <v-list-item-subtitle>
-              <p class="text-caption">
+              <p class="text-body-small">
                 {{ t('notes.createdOn') }}
                 {{ safeFormatDate(note.dateCreated) }}
               </p>
-              <p v-if="note.dateModified" class="text-caption">
+              <p v-if="note.dateModified" class="text-body-small">
                 {{ t('notes.modifiedOn') }}
                 {{ safeFormatDate(note.dateModified) }}
               </p>

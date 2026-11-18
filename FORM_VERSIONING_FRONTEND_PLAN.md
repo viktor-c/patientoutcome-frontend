@@ -86,7 +86,7 @@ Response: Updated form with incremented version
             </template>
 
             <v-card>
-              <v-card-title class="text-body-1">
+              <v-card-title class="text-body-large">
                 {{ formatDate(version.changedAt) }}
                 <v-chip v-if="version.isRestoration" size="small" class="ml-2">
                   Restored from v{{ version.restoredFromVersion }}
@@ -170,7 +170,7 @@ Response: Updated form with incremented version
         <v-row>
           <v-col cols="6">
             <h3>Version {{ version1 }}</h3>
-            <p class="text-caption">{{ v1Data.changedAt }} by {{ v1Data.changedBy }}</p>
+            <p class="text-body-small">{{ v1Data.changedAt }} by {{ v1Data.changedBy }}</p>
             <div class="form-data-display">
               <PluginFormRenderer
                 :template-id="templateId"
@@ -184,7 +184,7 @@ Response: Updated form with incremented version
 
           <v-col cols="6">
             <h3>Version {{ version2 }}</h3>
-            <p class="text-caption">{{ v2Data.changedAt }} by {{ v2Data.changedBy }}</p>
+            <p class="text-body-small">{{ v2Data.changedAt }} by {{ v2Data.changedBy }}</p>
             <div class="form-data-display">
               <PluginFormRenderer
                 :template-id="templateId"

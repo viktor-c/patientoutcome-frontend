@@ -29,7 +29,7 @@
         <div v-else-if="qrCodeDataUrl" class="qr-container">
           <img :src="qrCodeDataUrl" :alt="t('qrCode.altText')" class="qr-image" />
           <div class="mt-4">
-            <p class="text-body-2 text-medium-emphasis mb-2">{{ t('qrCode.instruction') }}</p>
+            <p class="text-body-medium text-medium-emphasis mb-2">{{ t('qrCode.instruction') }}</p>
             <v-text-field
                           :model-value="url"
                           readonly

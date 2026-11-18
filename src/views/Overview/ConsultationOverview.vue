@@ -985,17 +985,17 @@ const assignedConsultationAccessWindow = computed(() => {
       </v-card>
 
       <NotificationStatusPanel
-               :key="notificationStatusPanelKey"
-               :patient-id="patientRouteId as string"
-               :case-id="caseRouteId as string"
-               :consultation-id="consultation.id" />
+                               :key="notificationStatusPanelKey"
+                               :patient-id="patientRouteId as string"
+                               :case-id="caseRouteId as string"
+                               :consultation-id="consultation.id" />
 
       <CurrentConsultationFormsSection
-        :forms="activeConsultationForms"
-        :can-archive-form="canArchiveForm"
-        @open-form="openForm"
-        @open-feedback="openElsnerFeedbackDialog"
-        @archive-form="({ formId, formTitle }) => initiateArchiveForm(formId, formTitle)" />
+                                       :forms="activeConsultationForms"
+                                       :can-archive-form="canArchiveForm"
+                                       @open-form="openForm"
+                                       @open-feedback="openElsnerFeedbackDialog"
+                                       @archive-form="({ formId, formTitle }) => initiateArchiveForm(formId, formTitle)" />
 
       <!-- Notes -->
       <v-card class="mb-6">
@@ -1065,7 +1065,7 @@ const assignedConsultationAccessWindow = computed(() => {
               </div>
             </div>
           </v-list>
-          <p v-else class="text-body-2 text-medium-emphasis">{{ t('consultationOverview.noNotes') }}</p>
+          <p v-else class="text-body-medium text-medium-emphasis">{{ t('consultationOverview.noNotes') }}</p>
         </v-card-text>
       </v-card>
 
@@ -1091,10 +1091,10 @@ const assignedConsultationAccessWindow = computed(() => {
                   {{ kiosk.name }}
                 </v-list-item-title>
                 <v-list-item-subtitle>
-                  <div class="text-caption">
+                  <div class="text-body-small">
                     {{ t('consultationOverview.username') }}: {{ kiosk.username }}
                   </div>
-                  <div class="text-caption">
+                  <div class="text-body-small">
                     {{ t('consultationOverview.email') }}: {{ kiosk.email }}
                   </div>
                 </v-list-item-subtitle>
@@ -1114,7 +1114,7 @@ const assignedConsultationAccessWindow = computed(() => {
             <!-- Add another kiosk option -->
             <div class="mt-4">
               <h4 class="mb-3">{{ t('consultationOverview.assignAdditionalKiosk') }}</h4>
-              <p class="text-caption text-medium-emphasis mt-2">{{
+              <p class="text-body-small text-medium-emphasis mt-2">{{
                 t('consultationOverview.selectionAssignsImmediately')
                 }}</p>
               <v-row>
@@ -1131,8 +1131,8 @@ const assignedConsultationAccessWindow = computed(() => {
                                   clearable>
                     <template #item="{ props, item }">
                       <v-list-item v-bind="props">
-                        <v-list-item-title>{{ item.raw.username }}</v-list-item-title>
-                        <v-list-item-subtitle>{{ item.raw.email }}</v-list-item-subtitle>
+                        <v-list-item-title>{{ item.username }}</v-list-item-title>
+                        <v-list-item-subtitle>{{ item.email }}</v-list-item-subtitle>
                       </v-list-item>
                     </template>
                   </v-autocomplete>
@@ -1149,14 +1149,14 @@ const assignedConsultationAccessWindow = computed(() => {
           <div v-else>
             <!-- Show message when no kiosks are available -->
             <div v-if="kioskUsers.length === 0" class="text-center py-4">
-              <p class="text-body-2 text-medium-emphasis">
+              <p class="text-body-medium text-medium-emphasis">
                 {{ t('consultationOverview.noKiosksAvailable') }}
               </p>
             </div>
 
             <!-- Show dropdown and assign button when kiosks are available -->
             <div v-else>
-              <p class="text-body-2 text-medium-emphasis mb-4">
+              <p class="text-body-medium text-medium-emphasis mb-4">
                 {{ t('consultationOverview.noKiosksAssigned') }}
               </p>
               <v-row>
@@ -1173,12 +1173,12 @@ const assignedConsultationAccessWindow = computed(() => {
                                   clearable>
                     <template #item="{ props, item }">
                       <v-list-item v-bind="props">
-                        <v-list-item-title>{{ item.raw.username }}</v-list-item-title>
-                        <v-list-item-subtitle>{{ item.raw.email }}</v-list-item-subtitle>
+                        <v-list-item-title>{{ item.username }}</v-list-item-title>
+                        <v-list-item-subtitle>{{ item.email }}</v-list-item-subtitle>
                       </v-list-item>
                     </template>
                   </v-autocomplete>
-                  <p class="text-caption text-medium-emphasis mt-2">{{
+                  <p class="text-body-small text-medium-emphasis mt-2">{{
                     t('consultationOverview.selectionAssignsImmediately')
                     }}</p>
                 </v-col>
@@ -1233,10 +1233,10 @@ const assignedConsultationAccessWindow = computed(() => {
       </v-card>
 
       <PreviousConsultationsSection
-        :previous-consultations="previousConsultations"
-        @open-consultation="openConsultation"
-        @open-form="openForm"
-        @open-feedback="openElsnerFeedbackDialog" />
+                                    :previous-consultations="previousConsultations"
+                                    @open-consultation="openConsultation"
+                                    @open-form="openForm"
+                                    @open-feedback="openElsnerFeedbackDialog" />
     </div>
 
     <!-- Edit Consultation Modal Dialog -->
@@ -1280,7 +1280,7 @@ const assignedConsultationAccessWindow = computed(() => {
     <!-- Archive Form Confirmation Dialog -->
     <v-dialog v-model="archiveFormDialog" max-width="600">
       <v-card>
-        <v-card-title class="text-h5">
+        <v-card-title class="text-headline-small">
           <v-icon color="warning" class="me-2">mdi-archive</v-icon>
           {{ t('consultationOverview.archiveFormTitle') }}
         </v-card-title>

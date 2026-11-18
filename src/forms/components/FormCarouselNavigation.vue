@@ -118,13 +118,15 @@ const handleCommentPrompt = () => {
   <v-dialog v-model="showUnansweredNextDialog" max-width="420">
     <v-card>
       <v-card-title>
-        {{ hasExistingQuestionComment ? t('forms.comments.answerBetterThanNoAnswerTitle') : t('forms.comments.unansweredTitle') }}
+        {{ hasExistingQuestionComment ? t('forms.comments.answerBetterThanNoAnswerTitle') :
+          t('forms.comments.unansweredTitle') }}
       </v-card-title>
       <v-card-text>
         <p>
-          {{ hasExistingQuestionComment ? t('forms.comments.answerBetterThanNoAnswer') : t('forms.comments.unansweredPrompt') }}
+          {{ hasExistingQuestionComment ? t('forms.comments.answerBetterThanNoAnswer') :
+            t('forms.comments.unansweredPrompt') }}
         </p>
-        <p v-if="!hasExistingQuestionComment" class="text-body-2 mt-3 mb-0 text-medium-emphasis">
+        <p v-if="!hasExistingQuestionComment" class="text-body-medium mt-3 mb-0 text-medium-emphasis">
           {{ t('forms.comments.unansweredHelper') }}
         </p>
       </v-card-text>

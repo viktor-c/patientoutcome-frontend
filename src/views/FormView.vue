@@ -132,7 +132,7 @@ const handleSubmitAll = async () => {
   <v-container class="py-6">
     <v-row>
       <v-col cols="12">
-        <h1 class="mb-4 text-h4">{{ t('form.title', 'Forms') }}</h1>
+        <h1 class="mb-4 text-headline-large">{{ t('form.title', 'Forms') }}</h1>
 
         <!-- Loading indicator -->
         <v-progress-linear v-if="loading" indeterminate color="primary" />
@@ -145,10 +145,10 @@ const handleSubmitAll = async () => {
         <!-- Forms tabs -->
         <v-tabs v-if="!loading && forms.length > 0" v-model="tab" class="mb-4">
           <v-tab v-for="(form, index) in forms" :key="form._id || index" :value="String(index)">
-            <span class="text-caption">{{ form.title || `Form ${index + 1}` }}</span>
+            <span class="text-body-small">{{ form.title || `Form ${index + 1}` }}</span>
           </v-tab>
           <v-tab :value="String(forms.length)">
-            <span class="text-caption">{{ t('form.summary', 'Summary') }}</span>
+            <span class="text-body-small">{{ t('form.summary', 'Summary') }}</span>
           </v-tab>
         </v-tabs>
 
@@ -180,7 +180,7 @@ const handleSubmitAll = async () => {
           <!-- Summary tab -->
           <v-window-item :value="String(forms.length)">
             <v-card class="pa-6">
-              <h2 class="text-h5 mb-4">{{ t('form.reviewAnswers', 'Review Your Answers') }}</h2>
+              <h2 class="text-headline-small mb-4">{{ t('form.reviewAnswers', 'Review Your Answers') }}</h2>
 
               <!-- Show all form submissions -->
               <v-expansion-panels class="mb-4">

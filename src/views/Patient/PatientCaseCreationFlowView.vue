@@ -942,10 +942,10 @@ onMounted(async () => {
 
 <template>
   <v-container class="w-100" tabindex="0" @keydown.enter="handleEnter">
-    <v-row justify="center">
+    <v-row class="justify-center">
       <v-col cols="12" sm="12" md="12" lg="10" xl="10">
         <v-card>
-          <v-card-title class="text-h4">{{ t('creationFlow.title') }}</v-card-title>
+          <v-card-title class="text-headline-large">{{ t('creationFlow.title') }}</v-card-title>
 
           <!-- Stepper -->
           <v-stepper
@@ -990,7 +990,7 @@ onMounted(async () => {
 
                     <v-form>
                       <!-- External Patient IDs -->
-                      <v-row class="flex-wrap" align="center" dense>
+                      <v-row class="flex-wrap align-center" density="compact">
                         <v-col
                                v-for="(externalId, index) in patientData.externalPatientId || []"
                                :key="index"
@@ -1117,7 +1117,7 @@ onMounted(async () => {
                             </v-list-item-title>
 
                             <!-- the consultation only has form templates, but no proms yet -->
-                            <v-list-item-subtitle class="text-body-2 mb-2 d-block">
+                            <v-list-item-subtitle class="text-body-medium mb-2 d-block">
                               <strong>{{ t('creationFlow.consultationFormsLabel') }}:</strong>
                               <template v-if="getConsultationForms(consultation).length">
                                 <v-chip

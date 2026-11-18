@@ -1052,12 +1052,12 @@ onUnmounted(() => {
                 </h3>
                 <div v-if="!caseAccessCode" class="d-flex gap-2">
                   <v-btn
-                    color="primary"
-                    variant="tonal"
-                    size="small"
-                    :loading="loadingCaseCode"
-                    @click="createCaseAccessCodeForCase"
-                    prepend-icon="mdi-plus">
+                         color="primary"
+                         variant="tonal"
+                         size="small"
+                         :loading="loadingCaseCode"
+                         @click="createCaseAccessCodeForCase"
+                         prepend-icon="mdi-plus">
                     {{ t('patientCaseLanding.createCaseCode') }}
                   </v-btn>
                 </div>
@@ -1079,29 +1079,30 @@ onUnmounted(() => {
                   <div class="d-flex align-center">
                     <!-- <v-icon size="large" class="me-3">mdi-archive</v-icon> -->
                     <div class="text-left flex-grow-1">
-                      <div class="text-body-2 ">
+                      <div class="text-body-medium ">
                         Code: <strong>{{ caseAccessCode.code }}</strong>
                         {{ t('patientCaseLanding.codeArchived') }}.
-                        <span class="text-caption text-grey ml-2">{{ t('patientCaseLanding.archivedCodeNote') }}</span>
+                        <span class="text-body-small text-grey ml-2">{{ t('patientCaseLanding.archivedCodeNote')
+                          }}</span>
                       </div>
-                      <div class="text-caption text-grey mt-2 mb-3">
+                      <div class="text-body-small text-grey mt-2 mb-3">
                         {{ t('patientCaseLanding.archivedCodeHint') }}
                       </div>
                       <div class="d-flex gap-2">
                         <v-btn
-                          color="success"
-                          variant="text"
-                          size="small"
-                          @click="restoreCaseAccessCode"
-                          prepend-icon="mdi-restore">
+                               color="success"
+                               variant="text"
+                               size="small"
+                               @click="restoreCaseAccessCode"
+                               prepend-icon="mdi-restore">
                           {{ t('buttons.restore') }}
                         </v-btn>
                         <v-btn
-                          color="error"
-                          variant="text"
-                          size="small"
-                          @click="openDeleteCodeConfirmation"
-                          prepend-icon="mdi-trash-can">
+                               color="error"
+                               variant="text"
+                               size="small"
+                               @click="openDeleteCodeConfirmation"
+                               prepend-icon="mdi-trash-can">
                           {{ t('buttons.delete') }}
                         </v-btn>
                       </div>
@@ -1114,19 +1115,19 @@ onUnmounted(() => {
               <div v-else>
                 <div class="d-flex align-center gap-2">
                   <QRCodeDisplay
-                    v-if="buildCaseAccessCodeUrl()"
-                    :url="buildCaseAccessCodeUrl() || ''"
-                    :case-id="caseId"
-                    :expires-on="caseAccessCode.expiresOn"
-                    :code-created-at="caseCodeCreatedAt || undefined">
+                                 v-if="buildCaseAccessCodeUrl()"
+                                 :url="buildCaseAccessCodeUrl() || ''"
+                                 :case-id="caseId"
+                                 :expires-on="caseAccessCode.expiresOn"
+                                 :code-created-at="caseCodeCreatedAt || undefined">
                     <template #activator="{ props }">
                       <v-btn
-                        v-bind="props"
-                        variant="text"
-                        size="small"
-                        @click.stop
-                        :title="t('qrCode.showQRCode')"
-                        class="code-label-btn">
+                             v-bind="props"
+                             variant="text"
+                             size="small"
+                             @click.stop
+                             :title="t('qrCode.showQRCode')"
+                             class="code-label-btn">
                         <v-icon start>mdi-qrcode</v-icon>
                         {{ caseAccessCode.code }}
                       </v-btn>
@@ -1134,19 +1135,19 @@ onUnmounted(() => {
                   </QRCodeDisplay>
 
                   <v-chip
-                    v-if="caseAccessCode.expiresOn"
-                    size="small"
-                    color="warning"
-                    variant="tonal">
+                          v-if="caseAccessCode.expiresOn"
+                          size="small"
+                          color="warning"
+                          variant="tonal">
                     <v-icon start size="small">mdi-clock-alert-outline</v-icon>
                     {{ t('qrCode.expiresAt', { date: formatDateTimeForLocale(caseAccessCode.expiresOn) }) }}
                   </v-chip>
                   <v-btn
-                    color="warning"
-                    variant="text"
-                    size="small"
-                    @click="openArchiveConfirmation"
-                    prepend-icon="mdi-archive">
+                         color="warning"
+                         variant="text"
+                         size="small"
+                         @click="openArchiveConfirmation"
+                         prepend-icon="mdi-archive">
                     {{ t('buttons.archive') }}
                   </v-btn>
                 </div>
@@ -1178,12 +1179,12 @@ onUnmounted(() => {
         </v-card-title>
         <v-card-text>
           <NotesEditor
-                      ref="caseNotesEditorRef"
-                      :notes="caseNotes"
-                      @update:notes="handleCaseNotesUpdated"
-                      :title="'patientCaseLanding.caseNotes'"
-                      :add-button-text="'patientCaseLanding.addCaseNote'"
-                      :hide-add-button="true" />
+                       ref="caseNotesEditorRef"
+                       :notes="caseNotes"
+                       @update:notes="handleCaseNotesUpdated"
+                       :title="'patientCaseLanding.caseNotes'"
+                       :add-button-text="'patientCaseLanding.addCaseNote'"
+                       :hide-add-button="true" />
         </v-card-text>
       </v-card>
 
@@ -1323,17 +1324,17 @@ onUnmounted(() => {
                     {{ getConsultationStatusText(consultation) }}
                   </v-chip>
                   <v-chip
-                    v-if="consultation.reasonForConsultation?.length"
-                    size="small"
-                    color="secondary"
-                    variant="tonal">
+                          v-if="consultation.reasonForConsultation?.length"
+                          size="small"
+                          color="secondary"
+                          variant="tonal">
                     {{ consultation.reasonForConsultation.join(', ') }}
                   </v-chip>
                   <v-chip
-                    v-if="consultation.proms?.length"
-                    size="small"
-                    color="info"
-                    variant="tonal">
+                          v-if="consultation.proms?.length"
+                          size="small"
+                          color="info"
+                          variant="tonal">
                     {{ consultation.proms.length }} {{ t('patientCaseLanding.forms') }}
                   </v-chip>
                 </div>
@@ -1342,13 +1343,13 @@ onUnmounted(() => {
               <template #append>
                 <template v-if="buildConsultationFlowUrl(consultation) && consultationCodeLabel(consultation)">
                   <QRCodeDisplay
-                    :url="buildConsultationFlowUrl(consultation) || ''"
-                    :access-window="consultationAccessWindow(consultation)"
-                    :case-id="caseId"
-                    :code-created-at="consultationCodeCreatedAt(consultation) || undefined"
-                  >
+                                 :url="buildConsultationFlowUrl(consultation) || ''"
+                                 :access-window="consultationAccessWindow(consultation)"
+                                 :case-id="caseId"
+                                 :code-created-at="consultationCodeCreatedAt(consultation) || undefined">
                     <template #activator="{ props }">
-                      <v-btn v-bind="props" variant="text" size="small" @click.stop :title="t('qrCode.showQRCode')" class="code-label-btn">
+                      <v-btn v-bind="props" variant="text" size="small" @click.stop :title="t('qrCode.showQRCode')"
+                             class="code-label-btn">
                         <v-icon start>mdi-qrcode</v-icon>
                         {{ consultationCodeLabel(consultation) }}
                       </v-btn>
@@ -1459,17 +1460,17 @@ onUnmounted(() => {
                     {{ getConsultationStatusText(consultation) }}
                   </v-chip>
                   <v-chip
-                    v-if="consultation.reasonForConsultation?.length"
-                    size="small"
-                    color="secondary"
-                    variant="tonal">
+                          v-if="consultation.reasonForConsultation?.length"
+                          size="small"
+                          color="secondary"
+                          variant="tonal">
                     {{ consultation.reasonForConsultation.join(', ') }}
                   </v-chip>
                   <v-chip
-                    v-if="consultation.proms?.length"
-                    size="small"
-                    color="info"
-                    variant="tonal">
+                          v-if="consultation.proms?.length"
+                          size="small"
+                          color="info"
+                          variant="tonal">
                     {{ consultation.proms.length }} {{ t('patientCaseLanding.forms') }}
                   </v-chip>
                 </div>
@@ -1478,13 +1479,13 @@ onUnmounted(() => {
               <template #append>
                 <template v-if="buildConsultationFlowUrl(consultation) && consultationCodeLabel(consultation)">
                   <QRCodeDisplay
-                    :url="buildConsultationFlowUrl(consultation) || ''"
-                    :access-window="consultationAccessWindow(consultation)"
-                    :case-id="caseId"
-                    :code-created-at="consultationCodeCreatedAt(consultation) || undefined"
-                  >
+                                 :url="buildConsultationFlowUrl(consultation) || ''"
+                                 :access-window="consultationAccessWindow(consultation)"
+                                 :case-id="caseId"
+                                 :code-created-at="consultationCodeCreatedAt(consultation) || undefined">
                     <template #activator="{ props }">
-                      <v-btn v-bind="props" variant="text" size="small" @click.stop :title="t('qrCode.showQRCode')" class="code-label-btn">
+                      <v-btn v-bind="props" variant="text" size="small" @click.stop :title="t('qrCode.showQRCode')"
+                             class="code-label-btn">
                         <v-icon start>mdi-qrcode</v-icon>
                         {{ consultationCodeLabel(consultation) }}
                       </v-btn>
@@ -1758,7 +1759,7 @@ onUnmounted(() => {
           <p class="text-grey text-sm font-weight-bold">
             {{ caseAccessCode?.code }}
           </p>
-          <p class="text-body-2 mt-4">
+          <p class="text-body-medium mt-4">
             {{ t('patientCaseLanding.deleteCodeHint') }}
           </p>
         </v-card-text>

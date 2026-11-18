@@ -10,12 +10,12 @@
                 class="compact-notification"
                 id="app-notification-snackbar">
       <div class="d-flex align-center justify-space-between" style="width:100%">
-        <div class="text-caption">
+        <div class="text-body-small">
           +{{ hiddenCount }} more notification{{ hiddenCount > 1 ? 's' : '' }}
         </div>
       </div>
     </v-snackbar>
-    
+
     <!-- Show only the most recent 3 notifications -->
     <v-snackbar
                 v-for="notification in visibleNotifications"
@@ -31,15 +31,16 @@
       <div class="d-flex align-center justify-space-between" style="width:100%">
         <div class="notification-text">
           {{ notification.message }}
-          <v-chip v-if="notification.count > 1" 
-                  size="x-small" 
+          <v-chip v-if="notification.count > 1"
+                  size="x-small"
                   class="ml-2"
                   :color="notification.type"
                   variant="elevated">
             {{ notification.count }}x
           </v-chip>
         </div>
-        <v-btn icon="mdi-close" size="small" variant="text" density="compact" aria-label="Close notification" @click="removeNotification(notification.id)" />
+        <v-btn icon="mdi-close" size="small" variant="text" density="compact" aria-label="Close notification"
+               @click="removeNotification(notification.id)" />
       </div>
     </v-snackbar>
   </div>
@@ -57,12 +58,12 @@ const activeNotifications = computed(() => notifierStore.activeNotifications)
 const MAX_VISIBLE = 3
 
 // Only show the most recent MAX_VISIBLE notifications
-const visibleNotifications = computed(() => 
+const visibleNotifications = computed(() =>
   activeNotifications.value.slice(0, MAX_VISIBLE)
 )
 
 // Count of hidden notifications
-const hiddenCount = computed(() => 
+const hiddenCount = computed(() =>
   Math.max(0, activeNotifications.value.length - MAX_VISIBLE)
 )
 

@@ -81,22 +81,21 @@ const cancel = () => {
           <v-icon class="mr-2" color="warning">mdi-alert-circle</v-icon>
           {{ t('patientCaseLanding.selectCodeDialog.title') }}
         </v-card-title>
-        
+
         <v-card-text>
           <v-alert type="info" variant="tonal" class="mb-4">
             {{ t('patientCaseLanding.selectCodeDialog.description') }}
           </v-alert>
 
           <v-select
-            v-model="selectedCode"
-            :items="codeItems"
-            :label="t('patientCaseLanding.selectCodeDialog.selectLabel')"
-            :no-data-text="t('patientCaseLanding.noAvailableCodes')"
-            :disabled="loading || codeItems.length === 0"
-            variant="outlined"
-            density="comfortable"
-            prepend-inner-icon="mdi-qrcode"
-          />
+                    v-model="selectedCode"
+                    :items="codeItems"
+                    :label="t('patientCaseLanding.selectCodeDialog.selectLabel')"
+                    :no-data-text="t('patientCaseLanding.noAvailableCodes')"
+                    :disabled="loading || codeItems.length === 0"
+                    variant="outlined"
+                    density="comfortable"
+                    prepend-inner-icon="mdi-qrcode" />
 
           <v-alert v-if="codeItems.length === 0" type="warning" variant="tonal" class="mt-2">
             {{ t('patientCaseLanding.noAvailableCodes') }}
@@ -108,11 +107,10 @@ const cancel = () => {
           <v-btn variant="text" @click="cancel" :disabled="loading">
             {{ t('buttons.cancel') }}
           </v-btn>
-          <v-btn 
-            color="primary" 
-            @click="proceedToStep2" 
-            :disabled="!canProceedToStep2 || loading"
-          >
+          <v-btn
+                 color="primary"
+                 @click="proceedToStep2"
+                 :disabled="!canProceedToStep2 || loading">
             {{ t('buttons.continue') }}
           </v-btn>
         </v-card-actions>
@@ -124,19 +122,19 @@ const cancel = () => {
           <v-icon class="mr-2" color="error">mdi-alert</v-icon>
           {{ t('patientCaseLanding.selectCodeDialog.confirmTitle') }}
         </v-card-title>
-        
+
         <v-card-text>
           <v-alert type="warning" variant="tonal" prominent class="mb-4">
-            <div class="text-h6 mb-2">
+            <div class="text-title-large mb-2">
               {{ t('patientCaseLanding.selectCodeDialog.confirmStep2') }}
             </div>
-            <div class="text-body-2">
+            <div class="text-body-medium">
               {{ t('patientCaseLanding.selectCodeDialog.confirmStep2Description', { code: selectedCode }) }}
             </div>
           </v-alert>
 
-          <div class="text-body-1 font-weight-medium mb-2">
-            {{ t('patientCaseLanding.selectCodeDialog.selectedCode') }}: 
+          <div class="text-body-large font-weight-medium mb-2">
+            {{ t('patientCaseLanding.selectCodeDialog.selectedCode') }}:
             <v-chip color="primary" size="small" class="ml-2">{{ selectedCode }}</v-chip>
           </div>
         </v-card-text>
@@ -149,11 +147,10 @@ const cancel = () => {
           <v-btn variant="text" @click="cancel" :disabled="loading">
             {{ t('buttons.cancel') }}
           </v-btn>
-          <v-btn 
-            color="error" 
-            @click="confirmSelection" 
-            :loading="loading"
-          >
+          <v-btn
+                 color="error"
+                 @click="confirmSelection"
+                 :loading="loading">
             {{ t('buttons.confirm') }}
           </v-btn>
         </v-card-actions>

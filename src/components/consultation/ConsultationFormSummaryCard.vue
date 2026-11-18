@@ -423,7 +423,7 @@ const archiveForm = () => {
     <v-card-text v-if="compact" class="py-2">
       <div class="d-flex align-center justify-space-between">
         <div class="flex-grow-1 me-3">
-          <p class="text-body-2 font-weight-medium mb-1">
+          <p class="text-body-medium font-weight-medium mb-1">
             {{ form.title || t('forms.consultation.untitledForm') }}
           </p>
           <div class="d-flex align-center gap-2 mb-2">
@@ -433,7 +433,7 @@ const archiveForm = () => {
             <v-chip :color="getAccessLevelColor(getFormAccessLevel(form))" size="x-small" variant="tonal">
               {{ getFormAccessLevel(form) }}
             </v-chip>
-            <span class="text-caption">
+            <span class="text-body-small">
               <template v-if="isElsnerFeedbackForm">
                 <v-btn variant="text" size="x-small" class="px-1" @click.stop="openFeedback">
                   {{ t('consultationOverview.openFeedbackChart') }}
@@ -445,7 +445,8 @@ const archiveForm = () => {
             </span>
           </div>
           <div v-if="!isElsnerFeedbackForm && form.patientFormData?.totalScore && form.formTemplateId" class="mt-2">
-            <ScoreScale :scale-info="generateScaleInfo(form.patientFormData.totalScore, form.formTemplateId)" :height="6" />
+            <ScoreScale :scale-info="generateScaleInfo(form.patientFormData.totalScore, form.formTemplateId)"
+                        :height="6" />
           </div>
         </div>
         <v-btn color="primary" variant="text" size="small" @click="openForm">
@@ -455,7 +456,7 @@ const archiveForm = () => {
     </v-card-text>
 
     <template v-else>
-      <v-card-title class="text-subtitle-1">
+      <v-card-title class="text-body-large">
         {{ form.title || t('forms.consultation.untitledForm') }}
         <v-chip :color="getFormStatusColor(getFormDisplayStatus(form))" size="small" class="mb-2">
           {{ getFormDisplayStatus(form) }}
@@ -466,32 +467,32 @@ const archiveForm = () => {
         <v-menu v-if="showComments && commentCount > 0" open-on-hover location="bottom">
           <template #activator="{ props: menuProps }">
             <v-chip
-              v-bind="menuProps"
-              color="warning"
-              size="small"
-              class="mb-2 ml-2"
-              variant="tonal"
-              prepend-icon="mdi-comment-text-multiple-outline">
+                    v-bind="menuProps"
+                    color="warning"
+                    size="small"
+                    class="mb-2 ml-2"
+                    variant="tonal"
+                    prepend-icon="mdi-comment-text-multiple-outline">
               {{ commentCount }}
             </v-chip>
           </template>
           <v-card min-width="420" max-width="680">
-            <v-card-title class="text-subtitle-2">{{ t('consultationOverview.comments') }}</v-card-title>
+            <v-card-title class="text-title-small">{{ t('consultationOverview.comments') }}</v-card-title>
             <v-card-text class="py-2">
               <v-list density="compact" class="py-0">
                 <v-list-item
-                  v-for="(comment, commentIndex) in comments"
-                  :key="`${normalizedFormId}-comment-${commentIndex}`"
-                  class="px-0">
-                  <div class="text-caption text-medium-emphasis mb-1">
+                             v-for="(comment, commentIndex) in comments"
+                             :key="`${normalizedFormId}-comment-${commentIndex}`"
+                             class="px-0">
+                  <div class="text-body-small text-medium-emphasis mb-1">
                     {{ t('consultationOverview.commentTimestamp') }}:
                     {{ safeFormatDate(String(comment.createdAt), 'DD.MM.YYYY HH:mm') }}
                   </div>
-                  <div class="text-caption mb-1">
+                  <div class="text-body-small mb-1">
                     <strong>{{ t('consultationOverview.commentQuestion') }}:</strong>
                     {{ comment.questionLabel || comment.questionKey || t('forms.comments.formLevel') }}
                   </div>
-                  <div class="text-body-2">
+                  <div class="text-body-medium">
                     <strong>{{ t('consultationOverview.commentText') }}:</strong> {{ comment.content }}
                   </div>
                 </v-list-item>
@@ -501,7 +502,7 @@ const archiveForm = () => {
         </v-menu>
       </v-card-title>
       <v-card-text>
-        <p class="text-body-2 mb-2">
+        <p class="text-body-medium mb-2">
           <template v-if="isElsnerFeedbackForm">
             <strong>{{ t('consultationOverview.feedbackTrend') }}:</strong>
             <v-btn variant="text" size="small" class="px-1" @click="openFeedback">
@@ -515,34 +516,37 @@ const archiveForm = () => {
         <div v-if="!isElsnerFeedbackForm && form.patientFormData?.totalScore && form.formTemplateId" class="mb-3">
           <ScoreScale :scale-info="generateScaleInfo(form.patientFormData.totalScore, form.formTemplateId)" />
         </div>
-        <p class="text-body-2 mb-2" v-if="getFormStartTime(form)">
+        <p class="text-body-medium mb-2" v-if="getFormStartTime(form)">
           <strong>{{ t('consultationOverview.formStartTime') }}:</strong>
           {{ safeFormatDate(getFormStartTime(form), 'DD.MM.YYYY HH:mm:ss') }}
         </p>
-        <p class="text-body-2 mb-2" v-if="getFormStartTime(form) && hasFormCompletionInfo(form)">
+        <p class="text-body-medium mb-2" v-if="getFormStartTime(form) && hasFormCompletionInfo(form)">
           <strong>{{ t('consultationOverview.formDuration') }}:</strong>
           <v-dialog v-model="showTimingDetails" max-width="1200">
             <template #activator="{ props: dialogProps }">
-              <v-btn v-bind="dialogProps" variant="text" density="comfortable" class="px-1 py-0 text-body-2" @click.stop>
+              <v-btn v-bind="dialogProps" variant="text" density="comfortable" class="px-1 py-0 text-body-medium"
+                     @click.stop>
                 {{ calculateFormDuration(form) }}
               </v-btn>
             </template>
             <v-card>
-              <v-card-title class="text-subtitle-1">Form timing — {{ getFormFillDate(form) }}</v-card-title>
+              <v-card-title class="text-body-large">Form timing — {{ getFormFillDate(form) }}</v-card-title>
               <v-card-text>
                 <template v-if="questionTimingRows.length > 0">
-                  <div class="text-caption mb-3">
-                    Time to answer mean: {{ formatSeconds(meanAnswerSeconds) }} s (SD {{ formatSeconds(answerStdDevSeconds) }} s) |
-                    Time to next mean: {{ formatSeconds(meanNextSeconds) }} s (SD {{ formatSeconds(nextStdDevSeconds) }} s)
+                  <div class="text-body-small mb-3">
+                    Time to answer mean: {{ formatSeconds(meanAnswerSeconds) }} s (SD {{
+                      formatSeconds(answerStdDevSeconds) }} s) |
+                    Time to next mean: {{ formatSeconds(meanNextSeconds) }} s (SD {{ formatSeconds(nextStdDevSeconds) }}
+                    s)
                   </div>
                   <v-data-table
-                    :headers="timingTableHeaders"
-                    :items="questionTimingRows"
-                    :items-per-page="-1"
-                    hide-default-footer
-                    fixed-header
-                    height="460"
-                    class="elevation-0 timing-table">
+                                :headers="timingTableHeaders"
+                                :items="questionTimingRows"
+                                :items-per-page="-1"
+                                hide-default-footer
+                                fixed-header
+                                height="460"
+                                class="elevation-0 timing-table">
                     <template #item.number="{ item }">
                       <div class="timing-number-cell">{{ item.number }}</div>
                     </template>
@@ -556,13 +560,16 @@ const archiveForm = () => {
                             {{ formatSeconds(item.timeToAnswerSeconds) }}
                           </span>
                         </template>
-                        <span>{{ getTimeDiffTooltip(item.openedAtRaw, item.answeredAtRaw, item.timeToAnswerSeconds) }}</span>
+                        <span>{{ getTimeDiffTooltip(item.openedAtRaw, item.answeredAtRaw, item.timeToAnswerSeconds)
+                        }}</span>
                       </v-tooltip>
                     </template>
                     <template #item.answerDeviationSeconds="{ item }">
                       <v-tooltip location="top">
                         <template #activator="{ props: tooltipProps }">
-                          <v-chip v-bind="tooltipProps" :color="getDeviationColor(item.answerDeviationSeconds, answerStdDevSeconds)" size="small" variant="tonal">
+                          <v-chip v-bind="tooltipProps"
+                                  :color="getDeviationColor(item.answerDeviationSeconds, answerStdDevSeconds)"
+                                  size="small" variant="tonal">
                             {{ formatStdDeviationDistance(item.answerDeviationSeconds, answerStdDevSeconds) }}
                           </v-chip>
                         </template>
@@ -582,7 +589,9 @@ const archiveForm = () => {
                     <template #item.nextDeviationSeconds="{ item }">
                       <v-tooltip location="top">
                         <template #activator="{ props: tooltipProps }">
-                          <v-chip v-bind="tooltipProps" :color="getDeviationColor(item.nextDeviationSeconds, nextStdDevSeconds)" size="small" variant="tonal">
+                          <v-chip v-bind="tooltipProps"
+                                  :color="getDeviationColor(item.nextDeviationSeconds, nextStdDevSeconds)" size="small"
+                                  variant="tonal">
                             {{ formatStdDeviationDistance(item.nextDeviationSeconds, nextStdDevSeconds) }}
                           </v-chip>
                         </template>
@@ -592,8 +601,10 @@ const archiveForm = () => {
                   </v-data-table>
                 </template>
                 <v-list v-else density="compact" class="py-0">
-                  <v-list-item v-for="(entry, index) in fallbackTimingEntries" :key="`${normalizedFormId}-timing-${index}`" class="px-0">
-                    <div class="text-caption text-medium-emphasis d-block">{{ entry.label }}</div>
+                  <v-list-item v-for="(entry, index) in fallbackTimingEntries"
+                               :key="`${normalizedFormId}-timing-${index}`"
+                               class="px-0">
+                    <div class="text-body-small text-medium-emphasis d-block">{{ entry.label }}</div>
                     <div>{{ entry.value }}</div>
                   </v-list-item>
                 </v-list>
@@ -601,11 +612,11 @@ const archiveForm = () => {
             </v-card>
           </v-dialog>
         </p>
-        <p class="text-body-2 mb-2" v-if="form.patientFormData?.completedAt">
+        <p class="text-body-medium mb-2" v-if="form.patientFormData?.completedAt">
           <strong>{{ t('consultationOverview.completedAt') }}:</strong>
           {{ safeFormatDate(form.patientFormData?.completedAt, 'DD.MM.YYYY HH:mm:ss') }}
         </p>
-        <p class="text-body-2 mb-2" v-if="form.updatedAt">
+        <p class="text-body-medium mb-2" v-if="form.updatedAt">
           <strong>{{ t('consultationOverview.lastUpdated') }}:</strong>
           {{ safeFormatDate(form.updatedAt, 'DD.MM.YYYY HH:mm:ss') }}
         </p>
@@ -618,12 +629,12 @@ const archiveForm = () => {
         <v-tooltip v-if="canArchive" location="top">
           <template #activator="{ props: tooltipProps }">
             <v-btn
-              v-bind="tooltipProps"
-              color="warning"
-              variant="text"
-              icon="mdi-archive"
-              @click="archiveForm"
-              :disabled="!normalizedFormId">
+                   v-bind="tooltipProps"
+                   color="warning"
+                   variant="text"
+                   icon="mdi-archive"
+                   @click="archiveForm"
+                   :disabled="!normalizedFormId">
             </v-btn>
           </template>
           <span>{{ t('consultationOverview.archiveFormTooltip') }}</span>

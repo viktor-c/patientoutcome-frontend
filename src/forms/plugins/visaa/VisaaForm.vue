@@ -391,7 +391,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
       <h3 class="mb-4">{{ t('visaa.title.description') }}</h3>
 
       <!-- Instructions -->
-      <div class="mb-4 text-caption text-grey">
+      <div class="mb-4 text-body-small text-grey">
         <p>
           <strong>{{ t('visaa.instructions.title') }}:</strong>
           {{ t('visaa.instructions.description') }}
@@ -401,7 +401,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
 
     <!-- Carousel View -->
     <div v-if="isCarouselMode" class="visaa-carousel">
-      <v-card v-if="shouldShowCarouselIntro" class="mb-4" elevation="2">
+      <v-card v-if="shouldShowCarouselIntro" class="mb-4" elevation="1">
         <v-card-text class="pa-6">
           <FormIntroInfo
                          :title="t('visaa.title.description')"
@@ -413,17 +413,17 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
         </v-card-text>
       </v-card>
 
-      <v-card v-if="shouldShowCarouselContent" class="mb-4" elevation="2">
+      <v-card v-if="shouldShowCarouselContent" class="mb-4" elevation="1">
         <v-card-text class="pa-3">
           <div class="d-flex align-center justify-space-between mb-2">
-            <span class="text-subtitle-2 font-weight-bold">
+            <span class="text-title-small font-weight-bold">
               {{ tGlobal('forms.carousel.questionProgress', {
                 current: currentQuestionIndex + 1,
                 total: totalQuestions,
               }) }}
             </span>
             <div class="d-flex align-center ga-2">
-              <span class="text-caption text-medium-emphasis">
+              <span class="text-body-small text-medium-emphasis">
                 {{ tGlobal('forms.carousel.answeredProgress', {
                   answered: answeredQuestions,
                   total: totalQuestions,
@@ -457,8 +457,8 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
 
       <v-window v-model="carouselModel" class="form-carousel" touch v-if="shouldShowCarouselContent && currentQuestion">
         <v-window-item :value="currentQuestionIndex">
-          <v-card class="question-carousel-card" elevation="3">
-            <v-card-title class="text-h6 pa-4 bg-primary text-white">
+          <v-card class="question-carousel-card" elevation="1">
+            <v-card-title class="text-title-large pa-4 bg-primary text-white">
               <div class="d-flex align-center">
                 <v-avatar size="32" color="white" class="text-primary mr-3 flex-shrink-0">
                   <span class="font-weight-bold">{{ currentQuestionIndex + 1 }}</span>
@@ -489,7 +489,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
                            class="carousel-radio mb-3">
                     <template #label>
                       <div class="carousel-option-label">
-                        <div class="text-body-1 font-weight-medium">
+                        <div class="text-body-large font-weight-medium">
                           {{ option.label }}
                         </div>
                         <v-chip
@@ -554,7 +554,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
         <v-card>
           <v-card-title>{{ tGlobal('forms.comments.dialogTitle') }}</v-card-title>
           <v-card-text>
-            <p class="text-body-2 mb-3">
+            <p class="text-body-medium mb-3">
               <strong>{{ tGlobal('forms.comments.question') }}:</strong>
               {{ currentQuestionKey || tGlobal('forms.comments.formLevel') }}
             </p>
@@ -830,7 +830,7 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
         </v-card>
 
         <!-- Q8 Conditional (a/b/c based on type) -->
-        <v-card v-if="conditionalQ8" class="question-card conditional-card" elevation="2">
+        <v-card v-if="conditionalQ8" class="question-card conditional-card" elevation="1">
           <v-card-title class="card-header">
             <span class="card-number">8{{ conditionalQ8?.key.slice(-1).toUpperCase() }}</span>
             <div class="card-title-text">{{ conditionalQ8?.label }}</div>

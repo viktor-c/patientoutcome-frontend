@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import VueDatePicker from '@vuepic/vue-datepicker'
+import { VueDatePicker } from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
 import type { ApiCode } from '@/types'
 import { useDateFormat } from '@/composables/useDateFormat'
@@ -158,13 +158,13 @@ const isFormValid = computed(() => {
       </v-card-title>
 
       <v-card-text>
-        <p class="text-body-2 text-medium-emphasis mb-4">
+        <p class="text-body-medium text-medium-emphasis mb-4">
           {{ t('admin.formAccessCodes.editTimeWindowDescription') }}
         </p>
 
         <!-- Start Date Section -->
         <div class="mb-4">
-          <div class="mb-2 text-subtitle-1 font-weight-medium">
+          <div class="mb-2 text-body-large font-weight-medium">
             {{ t('admin.formAccessCodes.table.activatedOn') }}
           </div>
           <VueDatePicker
@@ -174,7 +174,7 @@ const isFormValid = computed(() => {
                          :format="formatLocalizedDate"
                          auto-apply />
           <div class="mt-3">
-            <div class="mb-2 text-caption text-medium-emphasis">
+            <div class="mb-2 text-body-small text-medium-emphasis">
               {{ t('admin.formAccessCodes.quickAdjustStart') }}
             </div>
             <div class="d-flex flex-wrap gap-2">
@@ -250,7 +250,7 @@ const isFormValid = computed(() => {
 
         <!-- End Date Section -->
         <div class="mb-4">
-          <div class="mb-2 text-subtitle-1 font-weight-medium">
+          <div class="mb-2 text-body-large font-weight-medium">
             {{ t('admin.formAccessCodes.table.expiresOn') }}
           </div>
           <VueDatePicker
@@ -260,7 +260,7 @@ const isFormValid = computed(() => {
                          :format="formatLocalizedDate"
                          auto-apply />
           <div class="mt-3">
-            <div class="mb-2 text-caption text-medium-emphasis">
+            <div class="mb-2 text-body-small text-medium-emphasis">
               {{ t('admin.formAccessCodes.quickAdjustEnd') }}
             </div>
             <div class="d-flex flex-wrap gap-2">

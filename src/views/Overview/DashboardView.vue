@@ -371,7 +371,7 @@ onUnmounted(() => {
           <RouterLink
                       @click.stop
                       :to="{ name: 'patientcaselanding', params: { caseId: getCaseIdFromPatientCase(item.patientCaseId) || item.patientCaseId } }"
-                      class="text-caption">
+                      class="text-body-small">
 
             {{ getPatientCaseExternalIds(item) || (getCaseIdFromPatientCase(item.patientCaseId) || item.patientCaseId)
             }}
@@ -386,14 +386,14 @@ onUnmounted(() => {
       <template v-slot:[`item.accessInfo`]="{ item }">
         <div v-if="getAccessInfo(item).code || getAccessInfo(item).kioskNumber"
              class="d-flex flex-column gap-1 align-center">
-          <div v-if="getAccessInfo(item).code" class="text-caption font-weight-bold">
+          <div v-if="getAccessInfo(item).code" class="text-body-small font-weight-bold">
             Code: {{ getAccessInfo(item).code }}
           </div>
-          <div v-if="getAccessInfo(item).kioskNumber" class="text-caption">
+          <div v-if="getAccessInfo(item).kioskNumber" class="text-body-small">
             Kiosk #{{ getAccessInfo(item).kioskNumber }}
           </div>
         </div>
-        <span v-else class="text-caption text-disabled">-</span>
+        <span v-else class="text-body-small text-disabled">-</span>
       </template>
 
       <template v-slot:[`item.actions`]="{ item }">

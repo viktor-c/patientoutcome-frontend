@@ -29,7 +29,7 @@ const shouldShow = computed(() => userStore.postopWeek && userStore.isKioskUser(
     type="info"
     variant="tonal"
     prominent
-    class="mb-4 text-h6"
+    class="mb-4 text-title-large"
     icon="mdi-calendar-clock"
   >
     {{ displayText }}
@@ -39,7 +39,7 @@ const shouldShow = computed(() => userStore.postopWeek && userStore.isKioskUser(
 <style scoped>
 /* Ensure text is readable on mobile */
 @media (max-width: 480px) {
-  .text-h6 {
+  .text-title-large {
     font-size: 1rem !important;
   }
 }

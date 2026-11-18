@@ -768,9 +768,9 @@ defineExpose({
               <template #chip="{ item, props: chipProps }">
                 <v-chip
                         v-bind="chipProps"
-                        :color="getAccessLevelColor(getTemplateAccess(item.raw))"
+                        :color="getAccessLevelColor(getTemplateAccess(item))"
                         closable>
-                  <span>{{ getTemplateTitle(item.raw) }}</span>
+                  <span>{{ getTemplateTitle(item) }}</span>
                 </v-chip>
               </template>
 
@@ -779,9 +779,9 @@ defineExpose({
                 <v-list-item v-bind="itemProps">
                   <v-chip
                           size="x-small"
-                          :color="getAccessLevelColor(getTemplateAccess(item.raw))"
+                          :color="getAccessLevelColor(getTemplateAccess(item))"
                           class="ml-2">
-                    {{ getAccessLevelDescription(getTemplateAccess(item.raw)) }}
+                    {{ getAccessLevelDescription(getTemplateAccess(item)) }}
                   </v-chip>
 
                 </v-list-item>

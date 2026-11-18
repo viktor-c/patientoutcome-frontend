@@ -551,11 +551,11 @@ const copySelectedItems = async () => {
           {{ t('reviewForm.title') }}
           <v-spacer></v-spacer>
           <v-btn
-                  v-if="hasChanges || saving"
-                  color="green darken-1"
-                  :loading="saving"
-                  @click="saveChanges">
-              {{ t('buttons.saveChanges') }}
+                 v-if="hasChanges || saving"
+                 color="green darken-1"
+                 :loading="saving"
+                 @click="saveChanges">
+            {{ t('buttons.saveChanges') }}
           </v-btn>
           <v-chip
                   :color="reviewFormChipColor"
@@ -565,15 +565,15 @@ const copySelectedItems = async () => {
         </v-card-title>
 
         <v-card-text class="py-2 px-3">
-          <v-row dense>
+          <v-row density="compact">
             <v-col cols="12" md="4" class="py-1">
               <v-list-item class="px-0 py-0">
-                  <template #prepend>
-                    <v-icon size="small">mdi-calendar</v-icon>
-                  </template>
-                  <v-list-item-title>{{ t('reviewForm.consultationDate') }}</v-list-item-title>
-                  <v-list-item-subtitle>{{ consultationDate }}</v-list-item-subtitle>
-                </v-list-item>
+                <template #prepend>
+                  <v-icon size="small">mdi-calendar</v-icon>
+                </template>
+                <v-list-item-title>{{ t('reviewForm.consultationDate') }}</v-list-item-title>
+                <v-list-item-subtitle>{{ consultationDate }}</v-list-item-subtitle>
+              </v-list-item>
               <v-list density="compact" class="metadata-list">
                 <v-list-item class="px-0 py-0">
                   <template #prepend>
@@ -615,7 +615,7 @@ const copySelectedItems = async () => {
 
             <v-col cols="12" md="4" class="py-1">
               <v-list density="compact" class="metadata-list">
-                 <v-list-item v-if="form.patientFormData?.beginFill || (form as any)?.formStartTime" class="px-0 py-0">
+                <v-list-item v-if="form.patientFormData?.beginFill || (form as any)?.formStartTime" class="px-0 py-0">
                   <template #prepend>
                     <v-icon size="small">mdi-play-circle</v-icon>
                   </template>
@@ -623,8 +623,8 @@ const copySelectedItems = async () => {
                   <v-list-item-subtitle>{{ formStartTime }}</v-list-item-subtitle>
                 </v-list-item>
                 <v-list-item
-                  v-if="(form.patientFormData?.beginFill || (form as any)?.formStartTime) && (form.patientFormData?.completedAt || (form as any)?.completionTimeSeconds)"
-                  class="px-0 py-0">
+                             v-if="(form.patientFormData?.beginFill || (form as any)?.formStartTime) && (form.patientFormData?.completedAt || (form as any)?.completionTimeSeconds)"
+                             class="px-0 py-0">
                   <template #prepend>
                     <v-icon size="small">mdi-timer</v-icon>
                   </template>
@@ -664,25 +664,25 @@ const copySelectedItems = async () => {
         <v-divider />
 
         <v-card-text class="px-4 py-4">
-          <h3 class="text-subtitle-1 mb-3">{{ t('reviewForm.comments') }}</h3>
+          <h3 class="text-body-large mb-3">{{ t('reviewForm.comments') }}</h3>
 
           <v-expansion-panels v-if="reviewComments.length > 0" variant="accordion" class="mb-4">
             <v-expansion-panel v-for="(comment, index) in reviewComments" :key="`review-comment-${index}`">
               <v-expansion-panel-title>
                 <div class="d-flex align-center ga-2">
-                  <span class="text-caption font-weight-bold">{{ comment.questionKey || t('forms.comments.formLevel')
+                  <span class="text-body-small font-weight-bold">{{ comment.questionKey || t('forms.comments.formLevel')
                     }}</span>
-                  <span class="text-caption text-medium-emphasis">{{
+                  <span class="text-body-small text-medium-emphasis">{{
                     formatLocalizedCustomDate(String(comment.createdAt),
-                    'DD.MM.YYYY HH:mm') }}</span>
+                      'DD.MM.YYYY HH:mm') }}</span>
                 </div>
               </v-expansion-panel-title>
               <v-expansion-panel-text>
-                <div class="text-body-2">{{ comment.content }}</div>
+                <div class="text-body-medium">{{ comment.content }}</div>
               </v-expansion-panel-text>
             </v-expansion-panel>
           </v-expansion-panels>
-          <p v-else class="text-body-2 text-medium-emphasis mb-4">{{ t('reviewForm.noComments') }}</p>
+          <p v-else class="text-body-medium text-medium-emphasis mb-4">{{ t('reviewForm.noComments') }}</p>
 
           <v-row>
             <v-col cols="12" md="4">
@@ -713,47 +713,47 @@ const copySelectedItems = async () => {
         <!-- Raw form data viewer -->
         <v-card-text class="px-4 py-4">
           <div class="d-flex align-center justify-space-between mb-4">
-            <h3 class="text-subtitle-1">{{ t('reviewForm.rawData') }}</h3>
+            <h3 class="text-body-large">{{ t('reviewForm.rawData') }}</h3>
             <div class="d-flex gap-2">
               <v-btn
-                v-if="getPatientFormDataKeys().length > 0"
-                size="small"
-                variant="tonal"
-                prepend-icon="mdi-download-multiple"
-                @click="downloadAllItems">
+                     v-if="getPatientFormDataKeys().length > 0"
+                     size="small"
+                     variant="tonal"
+                     prepend-icon="mdi-download-multiple"
+                     @click="downloadAllItems">
                 {{ t('buttons.downloadAll') }}
               </v-btn>
               <v-btn
-                v-if="getPatientFormDataKeys().length > 0"
-                size="small"
-                variant="tonal"
-                prepend-icon="mdi-content-copy"
-                @click="copyAllItems">
+                     v-if="getPatientFormDataKeys().length > 0"
+                     size="small"
+                     variant="tonal"
+                     prepend-icon="mdi-content-copy"
+                     @click="copyAllItems">
                 {{ t('buttons.copyAll') }}
               </v-btn>
               <v-btn
-                v-if="selectedKeys.size > 0"
-                size="small"
-                variant="tonal"
-                color="success"
-                prepend-icon="mdi-download"
-                @click="downloadSelectedItems">
+                     v-if="selectedKeys.size > 0"
+                     size="small"
+                     variant="tonal"
+                     color="success"
+                     prepend-icon="mdi-download"
+                     @click="downloadSelectedItems">
                 {{ t('buttons.downloadSelected') }}
               </v-btn>
               <v-btn
-                v-if="selectedKeys.size > 0"
-                size="small"
-                variant="tonal"
-                color="success"
-                prepend-icon="mdi-content-copy"
-                @click="copySelectedItems">
+                     v-if="selectedKeys.size > 0"
+                     size="small"
+                     variant="tonal"
+                     color="success"
+                     prepend-icon="mdi-content-copy"
+                     @click="copySelectedItems">
                 {{ t('buttons.copySelected') }}
               </v-btn>
               <v-btn
-                variant="tonal"
-                size="small"
-                @click="showRawData = !showRawData"
-                :prepend-icon="showRawData ? 'mdi-chevron-up' : 'mdi-chevron-down'">
+                     variant="tonal"
+                     size="small"
+                     @click="showRawData = !showRawData"
+                     :prepend-icon="showRawData ? 'mdi-chevron-up' : 'mdi-chevron-down'">
                 {{ showRawData ? t('buttons.hide') : t('buttons.show') }}
               </v-btn>
             </div>
@@ -763,32 +763,33 @@ const copySelectedItems = async () => {
             <div v-if="showRawData">
               <div v-if="getPatientFormDataKeys().length > 0" class="mb-4">
                 <div v-for="key in getPatientFormDataKeys()" :key="key" class="mb-3">
-                  <v-card variant="outlined" class="bg-surface" :class="{ 'border-success': selectedKeys.has(key) }" style="border-width: 2px;">
-                    <v-card-title class="text-subtitle-2 d-flex align-center justify-space-between">
+                  <v-card variant="outlined" class="bg-surface" :class="{ 'border-success': selectedKeys.has(key) }"
+                          style="border-width: 2px;">
+                    <v-card-title class="text-title-small d-flex align-center justify-space-between">
                       <div class="d-flex align-center gap-2 flex-grow-1">
                         <v-checkbox
-                          size="small"
-                          :model-value="selectedKeys.has(key)"
-                          @update:model-value="toggleSelection(key)"
-                          hide-details />
+                                    size="small"
+                                    :model-value="selectedKeys.has(key)"
+                                    @update:model-value="toggleSelection(key)"
+                                    hide-details />
                         <span>{{ key }}</span>
                       </div>
                       <div class="d-flex gap-1">
                         <v-btn
-                          size="x-small"
-                          icon="mdi-content-copy"
-                          variant="text"
-                          @click="copyIndividualItem(key)"
-                          :title="t('buttons.copy')" />
+                               size="x-small"
+                               icon="mdi-content-copy"
+                               variant="text"
+                               @click="copyIndividualItem(key)"
+                               :title="t('buttons.copy')" />
                         <v-btn
-                          size="x-small"
-                          icon="mdi-download"
-                          variant="text"
-                          @click="downloadIndividualItem(key)"
-                          :title="t('buttons.download')" />
+                               size="x-small"
+                               icon="mdi-download"
+                               variant="text"
+                               @click="downloadIndividualItem(key)"
+                               :title="t('buttons.download')" />
                       </div>
                     </v-card-title>
-                    <v-card-text class="font-monospace text-caption" style="overflow-x: auto;">
+                    <v-card-text class="font-monospace text-body-small" style="overflow-x: auto;">
                       <pre>{{ JSON.stringify((form?.patientFormData as any)?.[key], null, 2) }}</pre>
                     </v-card-text>
                   </v-card>
@@ -827,18 +828,18 @@ const copySelectedItems = async () => {
 
     <v-dialog v-model="showLeaveDialog" width="auto" persistent>
       <v-card>
-        <v-card-title class="text-h6">{{ t('reviewForm.unsavedChangesTitle', 'Unsaved changes') }}</v-card-title>
+        <v-card-title class="text-title-large">{{ t('reviewForm.unsavedChangesTitle', 'Unsaved changes') }}</v-card-title>
         <v-card-text>{{ t('reviewForm.unsavedChangesWarning') }}</v-card-text>
         <v-card-actions class="justify-end flex-wrap ga-2">
           <v-btn size="small" variant="text"
-                  @click="showLeaveDialog = false">
-                  {{ t('buttons.cancel') }}</v-btn>
+                 @click="showLeaveDialog = false">
+            {{ t('buttons.cancel') }}</v-btn>
           <v-btn size="small" variant="tonal" color="red"
-                  @click="handleLeaveDialogDiscard">
-                  {{ t('reviewForm.discardChanges', 'Discard changes') }}</v-btn>
+                 @click="handleLeaveDialogDiscard">
+            {{ t('reviewForm.discardChanges', 'Discard changes') }}</v-btn>
           <v-btn size="small" variant="flat" color="green"
-                  @click="handleLeaveDialogSave" :loading="saving">
-                  {{ t('buttons.saveChanges') }}</v-btn>
+                 @click="handleLeaveDialogSave" :loading="saving">
+            {{ t('buttons.saveChanges') }}</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>

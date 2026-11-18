@@ -631,7 +631,7 @@ onMounted(() => {
              v-if="!readonly && !isViewingOldVersion"
              class="renderer-label d-flex align-center flex-shrink-0">
           <v-icon class="mr-2" size="small">mdi-view-dashboard</v-icon>
-          <span class="text-subtitle-2">{{ t('forms.viewMode.label') }}</span>
+          <span class="text-title-small">{{ t('forms.viewMode.label') }}</span>
         </div>
 
         <div class="renderer-toolbar d-flex align-center ml-auto">
@@ -662,10 +662,10 @@ onMounted(() => {
     <v-card
             v-if="showVersionControls && canViewVersions && formId"
             class="mb-4"
-            elevation="2">
+            elevation="1">
       <v-card-title class="d-flex align-center py-2 bg-grey-lighten-5">
         <v-icon class="mr-2" size="small">mdi-file-document-multiple</v-icon>
-        <span class="text-subtitle-1">Form Version</span>
+        <span class="text-body-large">Form Version</span>
         <v-spacer />
         <v-chip
                 size="small"
@@ -691,7 +691,7 @@ onMounted(() => {
                density="compact">
         <div class="d-flex align-center">
           <v-icon class="mr-2" size="small">mdi-history</v-icon>
-          <span class="text-body-2">
+          <span class="text-body-medium">
             Viewing version {{ activeViewingVersion }} (current is {{ currentVersion }})
           </span>
           <v-spacer />
@@ -716,9 +716,9 @@ onMounted(() => {
              type="error"
              variant="tonal"
              class="mb-4">
-      <div class="text-h6">Form Not Available</div>
+      <div class="text-title-large">Form Not Available</div>
       <div>{{ errorMessage }}</div>
-      <div class="text-caption mt-2">
+      <div class="text-body-small mt-2">
         Please contact support if this problem persists.
       </div>
     </v-alert>
@@ -760,7 +760,7 @@ onMounted(() => {
     <!-- Fallback: loading state (shouldn't happen with eager loading) -->
     <!-- <div v-else class="text-center pa-4">
       <v-progress-circular indeterminate color="primary" />
-      <div class="mt-2 text-caption">Loading form...</div>
+      <div class="mt-2 text-body-small">Loading form...</div>
     </div> -->
 
     <!-- Version Diff Dialog -->

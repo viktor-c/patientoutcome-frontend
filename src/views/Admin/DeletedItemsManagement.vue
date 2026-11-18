@@ -276,16 +276,16 @@ watch(activeTab, (newTab) => {
 <template>
   <v-container class="w-100">
     <v-card>
-      <v-card-title class="text-h5">
+      <v-card-title class="text-headline-small">
         {{ t('admin.deletedItemsManagement.title') }}
       </v-card-title>
 
       <v-tabs v-model="activeTab" bg-color="primary">
         <v-tab value="deletedPatients">{{ t('admin.deletedItemsManagement.deletedPatients') }}</v-tab>
         <v-tab value="deletedCases" @click="fetchDeletedCases">{{ t('admin.deletedItemsManagement.deletedCases')
-          }}</v-tab>
+        }}</v-tab>
         <v-tab value="deletedForms" @click="fetchDeletedForms">{{ t('admin.deletedItemsManagement.deletedForms')
-          }}</v-tab>
+        }}</v-tab>
       </v-tabs>
 
       <v-card-text>
@@ -344,7 +344,7 @@ watch(activeTab, (newTab) => {
                                 :total-visible="7"
                                 @update:modelValue="fetchDeletedPatients">
                   </v-pagination>
-                  <span class="ml-4 text-caption">
+                  <span class="ml-4 text-body-small">
                     {{ t('pagination.showing', {
                       start: (patientsPage - 1) * patientsLimit + 1,
                       end: Math.min(patientsPage * patientsLimit, patientsTotal),
@@ -410,7 +410,7 @@ watch(activeTab, (newTab) => {
                                 :total-visible="7"
                                 @update:modelValue="fetchDeletedCases">
                   </v-pagination>
-                  <span class="ml-4 text-caption">
+                  <span class="ml-4 text-body-small">
                     {{ t('pagination.showing', {
                       start: (casesPage - 1) * casesLimit + 1,
                       end: Math.min(casesPage * casesLimit, casesTotal),
@@ -493,7 +493,7 @@ watch(activeTab, (newTab) => {
                                 :total-visible="7"
                                 @update:modelValue="fetchDeletedForms">
                   </v-pagination>
-                  <span class="ml-4 text-caption">
+                  <span class="ml-4 text-body-small">
                     {{ t('pagination.showing', {
                       start: (formsPage - 1) * formsLimit + 1,
                       end: Math.min(formsPage * formsLimit, formsTotal),

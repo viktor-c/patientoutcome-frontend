@@ -15,18 +15,16 @@
         <v-row class="mb-4">
           <v-col>
             <v-btn
-              color="primary"
-              @click="openCreateDialog"
-              prepend-icon="mdi-plus"
-              class="mr-2"
-            >
+                   color="primary"
+                   @click="openCreateDialog"
+                   prepend-icon="mdi-plus"
+                   class="mr-2">
               {{ t('caseBlueprints.addBlueprint') }}
             </v-btn>
             <v-btn
-              :color="showArchived ? 'secondary' : 'default'"
-              @click="toggleShowArchived"
-              :prepend-icon="showArchived ? 'mdi-eye-off' : 'mdi-eye'"
-            >
+                   :color="showArchived ? 'secondary' : 'default'"
+                   @click="toggleShowArchived"
+                   :prepend-icon="showArchived ? 'mdi-eye-off' : 'mdi-eye'">
               {{ showArchived ? t('caseBlueprints.hideArchived') : t('caseBlueprints.showArchived') }}
             </v-btn>
           </v-col>
@@ -34,23 +32,21 @@
 
         <!-- Blueprints Table -->
         <v-data-table
-          :headers="headers"
-          :items="filteredBlueprints"
-          :loading="loading"
-          :items-per-page="10"
-          class="elevation-1"
-          @click:row="handleRowClick"
-          hover
-        >
+                      :headers="headers"
+                      :items="filteredBlueprints"
+                      :loading="loading"
+                      :items-per-page="10"
+                      class="elevation-1"
+                      @click:row="handleRowClick"
+                      hover>
           <template #[`item.title`]="{ item }">
             <div>
               <strong>{{ item.title }}</strong>
               <v-chip
-                v-if="item.isArchived"
-                size="x-small"
-                color="grey"
-                class="ml-2"
-              >
+                      v-if="item.isArchived"
+                      size="x-small"
+                      color="grey"
+                      class="ml-2">
                 {{ t('caseBlueprints.archived') }}
               </v-chip>
             </div>
@@ -59,15 +55,14 @@
           <template #[`item.mainDiagnosis`]="{ item }">
             <div class="d-flex flex-wrap gap-1">
               <v-chip
-                v-for="(diagnosis, index) in (item.content?.mainDiagnosis || [])"
-                :key="index"
-                size="small"
-                color="info"
-                variant="tonal"
-              >
+                      v-for="(diagnosis, index) in (item.content?.mainDiagnosis || [])"
+                      :key="index"
+                      size="small"
+                      color="info"
+                      variant="tonal">
                 {{ diagnosis }}
               </v-chip>
-              <span v-if="!item.content?.mainDiagnosis?.length" class="text-caption text-grey">
+              <span v-if="!item.content?.mainDiagnosis?.length" class="text-body-small text-grey">
                 {{ t('caseBlueprints.noDiagnosis') }}
               </span>
             </div>
@@ -75,14 +70,13 @@
 
           <template #[`item.surgeryBlueprint`]="{ item }">
             <v-chip
-              v-if="item.content?.surgeries?.[0]"
-              size="small"
-              color="secondary"
-              variant="tonal"
-            >
+                    v-if="item.content?.surgeries?.[0]"
+                    size="small"
+                    color="secondary"
+                    variant="tonal">
               {{ getSurgeryBlueprintName(item.content.surgeries[0]) }}
             </v-chip>
-            <span v-else class="text-caption text-grey">
+            <span v-else class="text-body-small text-grey">
               {{ t('caseBlueprints.noSurgery') }}
             </span>
           </template>
@@ -90,15 +84,14 @@
           <template #[`item.consultationBlueprints`]="{ item }">
             <div class="d-flex flex-wrap gap-1">
               <v-chip
-                v-for="consultationId in (item.content?.consultations || [])"
-                :key="consultationId"
-                size="small"
-                color="primary"
-                variant="tonal"
-              >
+                      v-for="consultationId in (item.content?.consultations || [])"
+                      :key="consultationId"
+                      size="small"
+                      color="primary"
+                      variant="tonal">
                 {{ getConsultationBlueprintName(consultationId) }}
               </v-chip>
-              <span v-if="!item.content?.consultations?.length" class="text-caption text-grey">
+              <span v-if="!item.content?.consultations?.length" class="text-body-small text-grey">
                 {{ t('caseBlueprints.noConsultations') }}
               </span>
             </div>
@@ -106,28 +99,25 @@
 
           <template #[`item.actions`]="{ item }">
             <v-btn
-              v-if="!item.isArchived"
-              icon="mdi-pencil"
-              size="small"
-              variant="text"
-              @click.stop="openEditDialog(item)"
-            />
+                   v-if="!item.isArchived"
+                   icon="mdi-pencil"
+                   size="small"
+                   variant="text"
+                   @click.stop="openEditDialog(item)" />
             <v-btn
-              v-if="item.isArchived"
-              icon="mdi-restore"
-              size="small"
-              variant="text"
-              color="success"
-              @click.stop="unarchiveBlueprint(item)"
-            />
+                   v-if="item.isArchived"
+                   icon="mdi-restore"
+                   size="small"
+                   variant="text"
+                   color="success"
+                   @click.stop="unarchiveBlueprint(item)" />
             <v-btn
-              v-if="!item.isArchived"
-              icon="mdi-archive"
-              size="small"
-              variant="text"
-              color="warning"
-              @click.stop="confirmArchive(item)"
-            />
+                   v-if="!item.isArchived"
+                   icon="mdi-archive"
+                   size="small"
+                   variant="text"
+                   color="warning"
+                   @click.stop="confirmArchive(item)" />
           </template>
         </v-data-table>
       </v-card-text>
@@ -137,16 +127,15 @@
     <v-dialog v-model="dialog" max-width="1000px" persistent>
       <v-card>
         <v-card-title>
-          <span class="text-h5">{{ dialogTitle }}</span>
+          <span class="text-headline-small">{{ dialogTitle }}</span>
         </v-card-title>
 
         <v-card-text>
           <v-alert
-            type="info"
-            variant="tonal"
-            class="mb-4"
-            icon="mdi-information"
-          >
+                   type="info"
+                   variant="tonal"
+                   class="mb-4"
+                   icon="mdi-information">
             {{ t('caseBlueprints.editWarning') }}
           </v-alert>
 
@@ -154,88 +143,80 @@
             <v-row>
               <v-col cols="12">
                 <v-text-field
-                  v-model="editedBlueprint.title"
-                  :label="t('caseBlueprints.fields.name')"
-                  :rules="[rules.required]"
-                  required
-                />
+                              v-model="editedBlueprint.title"
+                              :label="t('caseBlueprints.fields.name')"
+                              :rules="[rules.required]"
+                              required />
               </v-col>
 
               <v-col cols="12">
                 <v-textarea
-                  v-model="editedBlueprint.description"
-                  :label="t('caseBlueprints.fields.description')"
-                  :rules="[rules.required]"
-                  rows="3"
-                  required
-                />
+                            v-model="editedBlueprint.description"
+                            :label="t('caseBlueprints.fields.description')"
+                            :rules="[rules.required]"
+                            rows="3"
+                            required />
               </v-col>
 
               <v-col cols="12" md="6">
                 <v-combobox
-                  v-model="editedBlueprint.mainDiagnosis"
-                  :label="t('caseBlueprints.fields.mainDiagnosis')"
-                  multiple
-                  chips
-                  closable-chips
-                  :rules="[rules.required]"
-                  required
-                />
+                            v-model="editedBlueprint.mainDiagnosis"
+                            :label="t('caseBlueprints.fields.mainDiagnosis')"
+                            multiple
+                            chips
+                            closable-chips
+                            :rules="[rules.required]"
+                            required />
               </v-col>
 
               <v-col cols="12" md="6">
                 <IcdOpsSearchField
-                  type="icd"
-                  v-model="editedBlueprint.mainDiagnosisICD10"
-                  :label="t('caseBlueprints.fields.mainDiagnosisICD10')"
-                  multiple
-                  chips
-                  closable-chips
-                />
+                                   type="icd"
+                                   v-model="editedBlueprint.mainDiagnosisICD10"
+                                   :label="t('caseBlueprints.fields.mainDiagnosisICD10')"
+                                   multiple
+                                   chips
+                                   closable-chips />
               </v-col>
 
               <v-col cols="12" md="6">
                 <v-combobox
-                  v-model="editedBlueprint.otherDiagnosis"
-                  :label="t('caseBlueprints.fields.otherDiagnosis')"
-                  multiple
-                  chips
-                  closable-chips
-                />
+                            v-model="editedBlueprint.otherDiagnosis"
+                            :label="t('caseBlueprints.fields.otherDiagnosis')"
+                            multiple
+                            chips
+                            closable-chips />
               </v-col>
 
               <v-col cols="12" md="6">
                 <IcdOpsSearchField
-                  type="icd"
-                  v-model="editedBlueprint.otherDiagnosisICD10"
-                  :label="t('caseBlueprints.fields.otherDiagnosisICD10')"
-                  multiple
-                  chips
-                  closable-chips
-                />
+                                   type="icd"
+                                   v-model="editedBlueprint.otherDiagnosisICD10"
+                                   :label="t('caseBlueprints.fields.otherDiagnosisICD10')"
+                                   multiple
+                                   chips
+                                   closable-chips />
               </v-col>
 
               <v-col cols="12">
                 <v-autocomplete
-                  v-model="selectedSurgeryBlueprint"
-                  :items="surgeryBlueprints"
-                  :label="t('caseBlueprints.fields.surgeryBlueprint')"
-                  :loading="loadingSurgeryBlueprints"
-                  item-title="title"
-                  item-value="id"
-                  clearable
-                >
+                                v-model="selectedSurgeryBlueprint"
+                                :items="surgeryBlueprints"
+                                :label="t('caseBlueprints.fields.surgeryBlueprint')"
+                                :loading="loadingSurgeryBlueprints"
+                                item-title="title"
+                                item-value="id"
+                                clearable>
                   <template #prepend-item>
                     <v-text-field
-                      v-model="surgeryBlueprintSearch"
-                      :placeholder="t('caseBlueprints.searchSurgery')"
-                      prepend-inner-icon="mdi-magnify"
-                      variant="outlined"
-                      density="compact"
-                      class="ma-2"
-                      hide-details
-                      clearable
-                    />
+                                  v-model="surgeryBlueprintSearch"
+                                  :placeholder="t('caseBlueprints.searchSurgery')"
+                                  prepend-inner-icon="mdi-magnify"
+                                  variant="outlined"
+                                  density="compact"
+                                  class="ma-2"
+                                  hide-details
+                                  clearable />
                     <v-divider />
                   </template>
                 </v-autocomplete>
@@ -243,27 +224,25 @@
 
               <v-col cols="12">
                 <v-autocomplete
-                  v-model="selectedConsultationBlueprints"
-                  :items="consultationBlueprints"
-                  :label="t('caseBlueprints.fields.consultationBlueprints')"
-                  :loading="loadingConsultationBlueprints"
-                  item-title="title"
-                  item-value="id"
-                  multiple
-                  chips
-                  closable-chips
-                >
+                                v-model="selectedConsultationBlueprints"
+                                :items="consultationBlueprints"
+                                :label="t('caseBlueprints.fields.consultationBlueprints')"
+                                :loading="loadingConsultationBlueprints"
+                                item-title="title"
+                                item-value="id"
+                                multiple
+                                chips
+                                closable-chips>
                   <template #prepend-item>
                     <v-text-field
-                      v-model="consultationBlueprintSearch"
-                      :placeholder="t('caseBlueprints.searchConsultations')"
-                      prepend-inner-icon="mdi-magnify"
-                      variant="outlined"
-                      density="compact"
-                      class="ma-2"
-                      hide-details
-                      clearable
-                    />
+                                  v-model="consultationBlueprintSearch"
+                                  :placeholder="t('caseBlueprints.searchConsultations')"
+                                  prepend-inner-icon="mdi-magnify"
+                                  variant="outlined"
+                                  density="compact"
+                                  class="ma-2"
+                                  hide-details
+                                  clearable />
                     <v-divider />
                   </template>
                 </v-autocomplete>
@@ -271,22 +250,20 @@
 
               <v-col cols="12">
                 <v-textarea
-                  v-model="editedBlueprint.medicalHistory"
-                  :label="t('caseBlueprints.fields.medicalHistory')"
-                  :hint="t('caseBlueprints.fields.medicalHistoryHint')"
-                  persistent-hint
-                  rows="3"
-                />
+                            v-model="editedBlueprint.medicalHistory"
+                            :label="t('caseBlueprints.fields.medicalHistory')"
+                            :hint="t('caseBlueprints.fields.medicalHistoryHint')"
+                            persistent-hint
+                            rows="3" />
               </v-col>
 
               <v-col cols="12">
                 <v-textarea
-                  v-model="editedBlueprint.notes"
-                  :label="t('caseBlueprints.fields.notes')"
-                  :hint="t('caseBlueprints.fields.notesHint')"
-                  persistent-hint
-                  rows="2"
-                />
+                            v-model="editedBlueprint.notes"
+                            :label="t('caseBlueprints.fields.notes')"
+                            :hint="t('caseBlueprints.fields.notesHint')"
+                            persistent-hint
+                            rows="2" />
               </v-col>
             </v-row>
           </v-form>
@@ -298,10 +275,9 @@
             {{ t('common.cancel') }}
           </v-btn>
           <v-btn
-            color="primary"
-            @click="saveBlueprint"
-            :loading="saving"
-          >
+                 color="primary"
+                 @click="saveBlueprint"
+                 :loading="saving">
             {{ t('common.save') }}
           </v-btn>
         </v-card-actions>
@@ -311,7 +287,7 @@
     <!-- Archive Confirmation Dialog -->
     <v-dialog v-model="archiveDialog" max-width="500px">
       <v-card>
-        <v-card-title class="text-h5">
+        <v-card-title class="text-headline-small">
           {{ t('caseBlueprints.confirmArchive') }}
         </v-card-title>
         <v-card-text>
@@ -323,9 +299,8 @@
             {{ t('common.cancel') }}
           </v-btn>
           <v-btn
-            color="warning"
-            @click="showFinalArchiveConfirmation"
-          >
+                 color="warning"
+                 @click="showFinalArchiveConfirmation">
             {{ t('common.continue') }}
           </v-btn>
         </v-card-actions>
@@ -335,7 +310,7 @@
     <!-- Final Archive Confirmation Dialog -->
     <v-dialog v-model="archiveDialogSecond" max-width="500px">
       <v-card>
-        <v-card-title class="text-h5">
+        <v-card-title class="text-headline-small">
           {{ t('caseBlueprints.finalConfirmation') }}
         </v-card-title>
         <v-card-text>
@@ -347,10 +322,9 @@
             {{ t('common.cancel') }}
           </v-btn>
           <v-btn
-            color="warning"
-            @click="archiveBlueprint"
-            :loading="deleting"
-          >
+                 color="warning"
+                 @click="archiveBlueprint"
+                 :loading="deleting">
             {{ t('caseBlueprints.archiveNow') }}
           </v-btn>
         </v-card-actions>
@@ -493,7 +467,7 @@ const fetchBlueprints = async () => {
       blueprintFor: 'case',
       limit: '100'
     })
-    
+
     if (response.responseObject) {
       blueprints.value = response.responseObject.blueprints.map((blueprint) => {
         const content = blueprint.content as CaseBlueprintContent
@@ -744,7 +718,7 @@ const unarchiveBlueprint = async (item: BlueprintItem) => {
   try {
     const currentTags = item.tags || []
     const newTags = currentTags.filter(tag => tag !== 'archived')
-    
+
     await blueprintApi.updateBlueprint({
       id: item.id,
       updateBlueprintRequest: {

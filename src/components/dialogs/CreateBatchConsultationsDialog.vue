@@ -493,11 +493,11 @@ onMounted(async () => {
                         return-object>
           <template v-slot:item="{ props: itemProps, item }">
             <v-list-item v-bind="itemProps">
-              <v-list-item-title>{{ item.raw.title }}</v-list-item-title>
+              <v-list-item-title>{{ item.title }}</v-list-item-title>
               <v-list-item-subtitle>
-                {{ item.raw.description }}
-                <span v-if="item.raw.timeDelta" class="ml-2 text-info">
-                  ({{ item.raw.timeDelta }})
+                {{ item.description }}
+                <span v-if="item.timeDelta" class="ml-2 text-info">
+                  ({{ item.timeDelta }})
                 </span>
               </v-list-item-subtitle>
             </v-list-item>

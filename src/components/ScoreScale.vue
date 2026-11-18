@@ -17,12 +17,12 @@ const props = withDefaults(defineProps<Props>(), {
 const markerPosition = computed(() => {
   if (!props.scaleInfo) return '0%'
   let position = props.scaleInfo.normalizedValue
-  
+
   // Invert position for lower-is-better scales so good scores appear on right
   if (props.scaleInfo.polarity === 'lower-is-better') {
     position = 100 - position
   }
-  
+
   return `${Math.max(0, Math.min(100, position))}%`
 })
 
@@ -43,15 +43,15 @@ const rightLabel = computed(() => {
 // Invert min/max values for lower-is-better scales to match inverted display
 const leftValue = computed(() => {
   if (!props.scaleInfo) return ''
-  return props.scaleInfo.polarity === 'lower-is-better' 
-    ? props.scaleInfo.max 
+  return props.scaleInfo.polarity === 'lower-is-better'
+    ? props.scaleInfo.max
     : props.scaleInfo.min
 })
 
 const rightValue = computed(() => {
   if (!props.scaleInfo) return ''
-  return props.scaleInfo.polarity === 'lower-is-better' 
-    ? props.scaleInfo.min 
+  return props.scaleInfo.polarity === 'lower-is-better'
+    ? props.scaleInfo.min
     : props.scaleInfo.max
 })
 </script>
@@ -60,32 +60,30 @@ const rightValue = computed(() => {
   <div v-if="scaleInfo" class="score-scale">
     <!-- Labels -->
     <div class="scale-labels mb-1">
-      <span class="text-caption text-medium-emphasis">{{ leftLabel }}</span>
-      <span class="text-caption text-medium-emphasis">{{ rightLabel }}</span>
+      <span class="text-body-small text-medium-emphasis">{{ leftLabel }}</span>
+      <span class="text-body-small text-medium-emphasis">{{ rightLabel }}</span>
     </div>
-    
+
     <!-- Scale bar -->
-    <div 
-      class="scale-bar" 
-      :style="{ 
-        height: `${height}px`,
-        background: `linear-gradient(${gradientDirection})`
-      }"
-    >
+    <div
+         class="scale-bar"
+         :style="{
+          height: `${height}px`,
+          background: `linear-gradient(${gradientDirection})`
+        }">
       <!-- Marker -->
-      <div 
-        class="scale-marker"
-        :style="{ left: markerPosition }"
-      >
+      <div
+           class="scale-marker"
+           :style="{ left: markerPosition }">
         <div class="marker-dot"></div>
         <div class="marker-line"></div>
       </div>
     </div>
-    
+
     <!-- Min/Max labels -->
     <div class="scale-values mt-1">
-      <span class="text-caption">{{ leftValue }}</span>
-      <span class="text-caption">{{ rightValue }}</span>
+      <span class="text-body-small">{{ leftValue }}</span>
+      <span class="text-body-small">{{ rightValue }}</span>
     </div>
   </div>
 </template>

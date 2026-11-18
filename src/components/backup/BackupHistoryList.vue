@@ -295,7 +295,7 @@ const getRestoreStatusDisplay = (backup: ApiBackupHistoryEntry): string => {
     <!-- Delete Confirmation Dialog - Step 1 -->
     <v-dialog v-model="deleteDialog" max-width="500px" persistent>
       <v-card>
-        <v-card-title class="text-h5 text-error">
+        <v-card-title class="text-headline-small text-error">
           <v-icon color="error" class="mr-2">mdi-alert-circle</v-icon>
           Delete Backup?
         </v-card-title>
@@ -326,18 +326,18 @@ const getRestoreStatusDisplay = (backup: ApiBackupHistoryEntry): string => {
     <!-- Delete Confirmation Dialog - Step 2 -->
     <v-dialog v-model="deleteConfirmDialog" max-width="500px" persistent>
       <v-card>
-        <v-card-title class="text-h5 text-error">
+        <v-card-title class="text-headline-small text-error">
           <v-icon color="error" class="mr-2">mdi-alert-octagon</v-icon>
           Final Confirmation Required
         </v-card-title>
         <v-card-text>
           <v-alert type="error" variant="tonal" prominent class="mb-4">
-            <div class="font-weight-bold text-h6">⚠️ FINAL WARNING!</div>
+            <div class="font-weight-bold text-title-large">⚠️ FINAL WARNING!</div>
             <div class="mt-2">This backup will be permanently deleted and CANNOT be recovered.</div>
           </v-alert>
           <div class="mt-4 mb-4">
             <p class="font-weight-bold">To confirm deletion, please type the word:</p>
-            <p class="text-h5 text-center text-error my-3">"{{ requiredConfirmationWord }}"</p>
+            <p class="text-headline-small text-center text-error my-3">"{{ requiredConfirmationWord }}"</p>
           </div>
           <v-text-field
                         v-model="deleteConfirmationWord"

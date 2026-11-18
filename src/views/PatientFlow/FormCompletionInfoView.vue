@@ -20,7 +20,7 @@ const caseAccessToken = computed(() => {
 
 <template>
   <v-container class="completion-info-container">
-    <v-row justify="center" class="mt-4 mt-md-12">
+    <v-row class="justify-center mt-4 mt-md-12">
       <v-col cols="12" md="10" lg="8">
         <v-card class="pa-4 pa-sm-6 pa-md-8 completion-card">
           <!-- <v-alert type="success" variant="tonal" prominent class="mb-6">
@@ -31,7 +31,7 @@ const caseAccessToken = computed(() => {
           <div class="text-center mb-6 mb-md-8">
             <v-icon :size="$vuetify.display.smAndDown ? 60 : 80" color="success"
                     class="mb-3 mb-md-4">mdi-check-circle</v-icon>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-success">
+            <h1 class="text-headline-small text-md-h4 font-weight-bold text-success">
               {{ t('completionInfo.title') || 'Form Submission Successful!' }}
             </h1>
           </div>
@@ -40,19 +40,19 @@ const caseAccessToken = computed(() => {
           <v-divider class="my-4 my-md-6"></v-divider>
 
           <div class="privacy-section">
-            <h2 class="text-subtitle-1 text-md-h6 font-weight-bold mb-3 mb-md-4">
+            <h2 class="text-body-large text-md-h6 font-weight-bold mb-3 mb-md-4">
               {{ t('completionInfo.privacyTitle') || 'Your Privacy & Data Protection' }}
             </h2>
 
             <div class="privacy-content">
               <!-- Data Collection -->
               <div class="mb-4 mb-md-6">
-                <h3 class="text-subtitle-2 text-md-subtitle-1 font-weight-semibold mb-2 text-primary">
+                <h3 class="text-title-small text-md-subtitle-1 font-weight-semibold mb-2 text-primary">
                   {{ t('completionInfo.dataCollectionTitle') || 'What We Collect' }}
                 </h3>
                 <v-list class="transparent-list" density="compact">
                   <v-list-item class="px-0">
-                    <v-list-item-title class="text-body-2 text-wrap">
+                    <v-list-item-title class="text-body-medium text-wrap">
                       {{ t('completionInfo.collectAnswers') || 'Only the answers you provide in this form' }}
                     </v-list-item-title>
                   </v-list-item>
@@ -61,7 +61,7 @@ const caseAccessToken = computed(() => {
 
               <!-- What We Do NOT Collect -->
               <div class="mb-4 mb-md-6">
-                <h3 class="text-subtitle-2 text-md-subtitle-1 font-weight-semibold mb-2 text-error">
+                <h3 class="text-title-small text-md-subtitle-1 font-weight-semibold mb-2 text-error">
                   {{ t('completionInfo.noCollectionTitle') || 'What We Do NOT Collect' }}
                 </h3>
                 <v-list class="transparent-list" density="compact">
@@ -69,7 +69,7 @@ const caseAccessToken = computed(() => {
                     <template #prepend>
                       <v-icon color="error" size="small">mdi-close</v-icon>
                     </template>
-                    <v-list-item-title class="text-body-2 text-wrap">
+                    <v-list-item-title class="text-body-medium text-wrap">
                       {{ t('completionInfo.noPersonalName') || 'Your name or personal identification' }}
                     </v-list-item-title>
                   </v-list-item>
@@ -77,7 +77,7 @@ const caseAccessToken = computed(() => {
                     <template #prepend>
                       <v-icon color="error" size="small">mdi-close</v-icon>
                     </template>
-                    <v-list-item-title class="text-body-2 text-wrap">
+                    <v-list-item-title class="text-body-medium text-wrap">
                       {{ t('completionInfo.noPhoneNumber') || 'Your phone number or contact details' }}
                     </v-list-item-title>
                   </v-list-item>
@@ -85,7 +85,7 @@ const caseAccessToken = computed(() => {
                     <template #prepend>
                       <v-icon color="error" size="small">mdi-close</v-icon>
                     </template>
-                    <v-list-item-title class="text-body-2 text-wrap">
+                    <v-list-item-title class="text-body-medium text-wrap">
                       {{ t('completionInfo.noIPAddress') || 'Your IP address or location data' }}
                     </v-list-item-title>
                   </v-list-item>
@@ -93,7 +93,7 @@ const caseAccessToken = computed(() => {
                     <template #prepend>
                       <v-icon color="error" size="small">mdi-close</v-icon>
                     </template>
-                    <v-list-item-title class="text-body-2 text-wrap">
+                    <v-list-item-title class="text-body-medium text-wrap">
                       {{ t('completionInfo.noBrowserData') || 'Browser cookies or tracking information' }}
                     </v-list-item-title>
                   </v-list-item>
@@ -102,10 +102,10 @@ const caseAccessToken = computed(() => {
 
               <!-- Anonymity -->
               <div class="mb-4 mb-md-6 pa-3 pa-md-4 bg-success-light rounded">
-                <h3 class="text-subtitle-2 text-md-subtitle-1 font-weight-semibold mb-2 text-success">
+                <h3 class="text-title-small text-md-subtitle-1 font-weight-semibold mb-2 text-success">
                   {{ t('completionInfo.anonymityTitle') || 'Complete Anonymity' }}
                 </h3>
-                <p class="text-body-2 mb-0">
+                <p class="text-body-medium mb-0">
                   {{ t('completionInfo.anonymityDescription') ||
                     `Your responses are completely anonymous. We cannot trace this form back to you in any way.Your
                   data is safe and your privacy is fully protected.` }}
@@ -114,10 +114,10 @@ const caseAccessToken = computed(() => {
 
               <!-- Purpose Section -->
               <div class="mb-4 mb-md-6 pa-3 pa-md-4 bg-info-light rounded">
-                <h3 class="text-subtitle-2 text-md-subtitle-1 font-weight-semibold mb-2 text-info">
+                <h3 class="text-title-small text-md-subtitle-1 font-weight-semibold mb-2 text-info">
                   {{ t('completionInfo.purposeTitle') || 'Why We Collect This Information' }}
                 </h3>
-                <p class="text-body-2 mb-0">
+                <p class="text-body-medium mb-0">
                   {{ t('completionInfo.purposeDescription') || `This information helps us understand patient outcomes
                   and improve healthcare services.Your feedback is invaluable and will be used only for medical research
                   and quality improvement purposes.` }}
@@ -132,10 +132,10 @@ const caseAccessToken = computed(() => {
           <v-divider class="my-4 my-md-6"></v-divider>
 
           <div class="text-center">
-            <p class="text-body-1 font-weight-semibold mb-2 text-success">
+            <p class="text-body-large font-weight-semibold mb-2 text-success">
               {{ t('completionInfo.allDone') || '✓ All Done!' }}
             </p>
-            <p class="text-body-2 text-grey">
+            <p class="text-body-medium text-grey">
               {{ t('completionInfo.closePageMessage') || 'You can now safely close this page.' }}
             </p>
           </div>

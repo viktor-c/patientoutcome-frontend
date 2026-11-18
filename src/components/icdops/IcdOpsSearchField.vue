@@ -1,7 +1,7 @@
 <template>
   <!-- ── Trigger ─────────────────────────────────────────────── -->
   <div class="icd-ops-search-field">
-    <v-label v-if="label" class="icd-ops-field-label text-caption mb-1 d-block">
+    <v-label v-if="label" class="icd-ops-field-label text-body-small mb-1 d-block">
       {{ label }}
     </v-label>
 
@@ -38,7 +38,7 @@
 
           <!-- Single selection -->
           <template v-else-if="!multiple && selectedValue !== null && selectedValue !== undefined">
-            <span class="text-body-2">
+            <span class="text-body-medium">
               <strong>{{
                 typeof selectedValue === 'object' && selectedValue !== null
                   ? (selectedValue as IcdOpsEntry).code
@@ -51,7 +51,7 @@
           </template>
 
           <!-- Placeholder -->
-          <span v-else class="text-grey text-body-2">
+          <span v-else class="text-grey text-body-medium">
             {{ placeholder || `${type === 'icd' ? 'ICD-10' : 'OPS'}-Code auswählen…` }}
           </span>
 
@@ -129,7 +129,7 @@
             </v-icon>
             {{ searchMode === 'code-prefix' ? 'Code-Navigation' : 'Textsuche' }}
           </v-chip>
-          <span class="text-caption text-grey">
+          <span class="text-body-small text-grey">
             <template v-if="searchInput && searchMode === 'code-prefix' && isGroupNav">
               Klicken Sie einen Code an, um die Suche zu verfeinern
             </template>
@@ -165,8 +165,8 @@
                   class="font-weight-bold flex-shrink-0">
             {{ contextEntry.code }}
           </v-chip>
-          <span class="text-caption font-weight-medium text-truncate">{{ contextEntry.label }}</span>
-          <v-chip size="x-small" color="primary" variant="text" class="flex-shrink-0 text-caption">
+          <span class="text-body-small font-weight-medium text-truncate">{{ contextEntry.label }}</span>
+          <v-chip size="x-small" color="primary" variant="text" class="flex-shrink-0 text-body-small">
             {{ kindLabel(contextEntry.kind) }}
           </v-chip>
         </div>
@@ -191,8 +191,8 @@
               </v-chip>
             </template>
 
-            <v-list-item-title class="text-body-2">{{ item.label }}</v-list-item-title>
-            <v-list-item-subtitle class="text-caption">
+            <v-list-item-title class="text-body-medium">{{ item.label }}</v-list-item-title>
+            <v-list-item-subtitle class="text-body-small">
               {{ kindLabel(item.kind) }}
               <span v-if="searchMode === 'code-prefix' && (isGroupNav || shouldDrillDeeper(item))"
                     class="ml-1 text-grey">
@@ -217,7 +217,7 @@
                v-intersect="onIntersect"
                class="d-flex justify-center pa-3">
             <v-progress-circular v-if="loading" indeterminate size="24" />
-            <span v-else class="text-caption text-grey">Scrollen für mehr Ergebnisse…</span>
+            <span v-else class="text-body-small text-grey">Scrollen für mehr Ergebnisse…</span>
           </div>
         </v-list>
 
@@ -231,8 +231,8 @@
              v-else-if="searchInput && searchInput.length >= minChars && !loading"
              class="d-flex flex-column align-center justify-center pa-10 text-grey">
           <v-icon size="48" class="mb-2">mdi-magnify-off</v-icon>
-          <span class="text-body-2">Keine Ergebnisse gefunden</span>
-          <span v-if="searchMode === 'code-prefix'" class="text-caption mt-1">
+          <span class="text-body-medium">Keine Ergebnisse gefunden</span>
+          <span v-if="searchMode === 'code-prefix'" class="text-body-small mt-1">
             Geben Sie mehr Zeichen ein oder versuchen Sie Textsuche
           </span>
         </div>
@@ -242,9 +242,9 @@
           <v-icon size="52" class="mb-3">
             {{ type === 'icd' ? 'mdi-hospital-box-outline' : 'mdi-needle' }}
           </v-icon>
-          <span class="text-body-2 font-weight-medium mb-1">{{ searchPlaceholder }}</span>
-          <span class="text-caption">{{ hintText }}</span>
-          <div class="mt-3 text-caption text-center" style="max-width: 320px">
+          <span class="text-body-medium font-weight-medium mb-1">{{ searchPlaceholder }}</span>
+          <span class="text-body-small">{{ hintText }}</span>
+          <div class="mt-3 text-body-small text-center" style="max-width: 320px">
             <span v-if="type === 'icd'">
               <strong>Code-Navigation:</strong> Beginnen Sie mit einem Buchstaben (z.B. M, A, K)<br>
               <strong>Textsuche:</strong> Geben Sie eine Beschreibung ein
@@ -261,7 +261,7 @@
       <v-divider
                  v-if="items.length > 0 || (multiple && Array.isArray(selectedValue) && (selectedValue as Array<any>).length > 0)" />
       <v-card-actions class="px-4 py-2 d-flex align-center">
-        <span class="text-caption text-grey">
+        <span class="text-body-small text-grey">
           <template v-if="totalResults > 0">
             {{ items.length }} von {{ totalResults }} Ergebnissen
           </template>
@@ -288,8 +288,8 @@
             </template>
 
             <!-- Popup list of selected codes -->
-            <v-card elevation="4" rounded="lg">
-              <v-card-title class="text-caption text-grey px-3 pt-2 pb-0">
+            <v-card elevation="1" rounded="lg">
+              <v-card-title class="text-body-small text-grey px-3 pt-2 pb-0">
                 Ausgewählte Codes
               </v-card-title>
               <v-list density="compact" class="pa-1" style="max-height: 240px; overflow-y: auto">
@@ -312,7 +312,7 @@
                     </v-chip>
                   </template>
 
-                  <v-list-item-title class="text-caption text-truncate">
+                  <v-list-item-title class="text-body-small text-truncate">
                     {{ typeof val === 'object' ? (val as IcdOpsEntry).label : '' }}
                   </v-list-item-title>
 

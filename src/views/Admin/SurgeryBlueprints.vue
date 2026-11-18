@@ -62,7 +62,7 @@
                       variant="tonal">
                 {{ getConsultationBlueprintName(consultationId) }}
               </v-chip>
-              <span v-if="!item.content?.consultations?.length" class="text-caption text-grey">
+              <span v-if="!item.content?.consultations?.length" class="text-body-small text-grey">
                 {{ t('surgeryBlueprints.noConsultations') }}
               </span>
             </div>
@@ -98,7 +98,7 @@
     <v-dialog v-model="dialog" max-width="900px" persistent>
       <v-card>
         <v-card-title>
-          <span class="text-h5">{{ dialogTitle }}</span>
+          <span class="text-headline-small">{{ dialogTitle }}</span>
         </v-card-title>
 
         <v-card-text>
@@ -140,20 +140,20 @@
                         required />
 
             <IcdOpsSearchField
-                        type="icd"
-                        v-model="editedBlueprint.diagnosisICD10"
-                        :label="t('surgeryBlueprints.fields.diagnosisICD10')"
-                        multiple
-                        chips
-                        closable-chips />
+                               type="icd"
+                               v-model="editedBlueprint.diagnosisICD10"
+                               :label="t('surgeryBlueprints.fields.diagnosisICD10')"
+                               multiple
+                               chips
+                               closable-chips />
 
             <IcdOpsSearchField
-                        type="ops"
-                        v-model="editedBlueprint.opsCodes"
-                        :label="t('surgeryBlueprints.fields.opsCodes')"
-                        multiple
-                        chips
-                        closable-chips />
+                               type="ops"
+                               v-model="editedBlueprint.opsCodes"
+                               :label="t('surgeryBlueprints.fields.opsCodes')"
+                               multiple
+                               chips
+                               closable-chips />
 
             <v-autocomplete
                             v-model="selectedConsultationBlueprints"
@@ -206,7 +206,7 @@
     <!-- Archive Confirmation Dialog -->
     <v-dialog v-model="archiveDialog" max-width="500px">
       <v-card>
-        <v-card-title class="text-h5">
+        <v-card-title class="text-headline-small">
           {{ t('surgeryBlueprints.confirmArchive') }}
         </v-card-title>
         <v-card-text>
@@ -229,7 +229,7 @@
     <!-- Final Archive Confirmation Dialog -->
     <v-dialog v-model="archiveDialogSecond" max-width="500px">
       <v-card>
-        <v-card-title class="text-h5">
+        <v-card-title class="text-headline-small">
           {{ t('surgeryBlueprints.finalConfirmation') }}
         </v-card-title>
         <v-card-text>

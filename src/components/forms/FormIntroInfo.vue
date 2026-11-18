@@ -68,8 +68,8 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="form-intro-info">
-    <h2 class="text-h5 mb-4">{{ title }}</h2>
-    <p v-if="description" class="text-body-1 text-medium-emphasis mb-6">
+    <h2 class="text-headline-small mb-4">{{ title }}</h2>
+    <p v-if="description" class="text-body-large text-medium-emphasis mb-6">
       <template v-if="descriptionTitle">
         <strong>{{ descriptionTitle }}:</strong>
         {{ ` ${description}` }}
@@ -83,7 +83,7 @@ onBeforeUnmount(() => {
       <v-btn color="primary" size="large" @click="startNow">
         {{ actionLabel || t('forms.intro.startButton') }}
       </v-btn>
-      <p class="text-caption text-medium-emphasis mb-0">
+      <p class="text-body-small text-medium-emphasis mb-0">
         {{ t('forms.intro.autoStartIn', { seconds: secondsLeft }) }}
       </p>
     </div>

@@ -53,7 +53,7 @@ function handleNavigate(index: number) {
 
   <!-- List variant (Desktop Sidebar) -->
   <v-card v-else-if="variant === 'list'" class="d-none d-md-block mt-4" elevation="1">
-    <v-card-title v-if="title" class="text-subtitle-1 py-2 bg-grey-lighten-4">
+    <v-card-title v-if="title" class="text-body-large py-2 bg-grey-lighten-4">
       {{ title }}
     </v-card-title>
     <v-list density="compact">
@@ -74,7 +74,7 @@ function handleNavigate(index: number) {
         </template>
         <v-list-item-title
                            v-if="showTitles && question.title"
-                           class="text-body-2"
+                           class="text-body-medium"
                            style="white-space: normal; line-height: 1.3;">
           {{ question.title }}
         </v-list-item-title>

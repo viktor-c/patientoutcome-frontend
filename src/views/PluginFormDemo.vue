@@ -103,7 +103,7 @@ if (selectedPluginId.value) {
     <v-row>
       <v-col cols="12">
         <h1>Form Plugin System Demo</h1>
-        <p class="text-subtitle-1">
+        <p class="text-body-large">
           Test and demonstrate the new plugin-based form architecture
         </p>
       </v-col>
@@ -125,8 +125,8 @@ if (selectedPluginId.value) {
                       @update:model-value="handlePluginChange">
               <template #item="{ props, item }">
                 <v-list-item v-bind="props">
-                  <v-list-item-title>{{ item.raw.metadata.name }}</v-list-item-title>
-                  <v-list-item-subtitle>{{ item.raw.metadata.description }}</v-list-item-subtitle>
+                  <v-list-item-title>{{ item.metadata.name }}</v-list-item-title>
+                  <v-list-item-subtitle>{{ item.metadata.description }}</v-list-item-subtitle>
                 </v-list-item>
               </template>
             </v-select>
@@ -173,7 +173,7 @@ if (selectedPluginId.value) {
             <v-list density="compact">
               <v-list-item>
                 <v-list-item-title>Plugin ID</v-list-item-title>
-                <v-list-item-subtitle class="text-caption font-mono">
+                <v-list-item-subtitle class="text-body-small font-mono">
                   {{ selectedPlugin.metadata.id }}
                 </v-list-item-subtitle>
               </v-list-item>
@@ -238,8 +238,8 @@ if (selectedPluginId.value) {
                 <v-col cols="6" md="3">
                   <v-card variant="outlined">
                     <v-card-text>
-                      <div class="text-caption">Raw Score</div>
-                      <div class="text-h5">
+                      <div class="text-body-small">Raw Score</div>
+                      <div class="text-headline-small">
                         {{ scoring.totalScore.rawScore }} / {{ scoring.totalScore.maxScore }}
                       </div>
                     </v-card-text>
@@ -248,8 +248,8 @@ if (selectedPluginId.value) {
                 <v-col cols="6" md="3">
                   <v-card variant="outlined">
                     <v-card-text>
-                      <div class="text-caption">Normalized (0-100)</div>
-                      <div class="text-h5">
+                      <div class="text-body-small">Normalized (0-100)</div>
+                      <div class="text-headline-small">
                         {{ formatScore(scoring.totalScore.normalizedScore) }}
                       </div>
                     </v-card-text>
@@ -258,8 +258,8 @@ if (selectedPluginId.value) {
                 <v-col cols="6" md="3">
                   <v-card variant="outlined">
                     <v-card-text>
-                      <div class="text-caption">Completion</div>
-                      <div class="text-h5">
+                      <div class="text-body-small">Completion</div>
+                      <div class="text-headline-small">
                         {{ formatScore(scoring.totalScore.completionPercentage) }}%
                       </div>
                     </v-card-text>
@@ -268,8 +268,8 @@ if (selectedPluginId.value) {
                 <v-col cols="6" md="3">
                   <v-card variant="outlined">
                     <v-card-text>
-                      <div class="text-caption">Status</div>
-                      <div class="text-h6">
+                      <div class="text-body-small">Status</div>
+                      <div class="text-title-large">
                         <v-chip
                                 :color="scoring.totalScore.isComplete ? 'success' : 'warning'"
                                 size="small">
@@ -292,11 +292,11 @@ if (selectedPluginId.value) {
                        cols="12"
                        md="4">
                   <v-card variant="outlined" v-if="subscale">
-                    <v-card-title class="text-subtitle-1">
+                    <v-card-title class="text-body-large">
                       {{ subscale.name }}
                     </v-card-title>
                     <v-card-text>
-                      <div v-if="subscale.description" class="text-caption mb-2">
+                      <div v-if="subscale.description" class="text-body-small mb-2">
                         {{ subscale.description }}
                       </div>
                       <div class="d-flex justify-space-between">

@@ -5,9 +5,9 @@ import { useUserStore } from '@/stores/userStore';
 import { useI18n } from 'vue-i18n';
 import { settingsApi, userDepartmentApi, updateDepartmentConsultationAccessWindow } from '@/api';
 import NotificationPreferences from '@/components/NotificationPreferences.vue';
-import type { 
+import type {
   GetSettings200ResponseResponseObject,
-  GetSettings200ResponseResponseObjectSettingsValueFieldsValue 
+  GetSettings200ResponseResponseObjectSettingsValueFieldsValue
 } from '@/api';
 
 type SettingField = GetSettings200ResponseResponseObjectSettingsValueFieldsValue;
@@ -111,7 +111,7 @@ const resetChanges = () => {
 // Check if there are unsaved changes
 const hasChanges = computed(() => {
   if (!settings.value) return false;
-  
+
   for (const [categoryKey, category] of Object.entries(settings.value.settings)) {
     for (const [fieldKey, field] of Object.entries(category.fields)) {
       if (editedValues.value[categoryKey]?.[fieldKey] !== getFieldValue(field)) {
@@ -147,9 +147,9 @@ const sortedCategories = computed(() => {
 // Validate field
 const validateField = (field: SettingField, value: string | number | boolean): string | null => {
   if (field.required && (value === '' || value === null || value === undefined)) {
-    return getLocalizedText({ 
-      en: 'This field is required', 
-      de: 'Dieses Feld ist erforderlich' 
+    return getLocalizedText({
+      en: 'This field is required',
+      de: 'Dieses Feld ist erforderlich'
     });
   }
 
@@ -158,8 +158,8 @@ const validateField = (field: SettingField, value: string | number | boolean): s
     const enumValues =
       validation && typeof validation === 'object' && Array.isArray((validation as Record<string, unknown>).enum)
         ? ((validation as Record<string, unknown>).enum as unknown[]).filter(
-            (entry): entry is string => typeof entry === 'string',
-          )
+          (entry): entry is string => typeof entry === 'string',
+        )
         : [];
     if (enumValues.length > 0 && value && !enumValues.includes(value)) {
       return getLocalizedText({
@@ -329,22 +329,20 @@ const saveDepartmentConsultationAccessWindow = async () => {
         {{ t('settings.title') }}
         <v-spacer></v-spacer>
         <v-btn
-          v-if="hasChanges"
-          color="warning"
-          variant="text"
-          @click="resetChanges"
-          :disabled="saving"
-          class="mr-2"
-        >
+               v-if="hasChanges"
+               color="warning"
+               variant="text"
+               @click="resetChanges"
+               :disabled="saving"
+               class="mr-2">
           <v-icon left>mdi-undo</v-icon>
           {{ t('settings.reset') }}
         </v-btn>
         <v-btn
-          color="primary"
-          @click="saveSettings"
-          :disabled="!hasChanges || saving"
-          :loading="saving"
-        >
+               color="primary"
+               @click="saveSettings"
+               :disabled="!hasChanges || saving"
+               :loading="saving">
           <v-icon left>mdi-content-save</v-icon>
           {{ t('settings.save') }}
         </v-btn>
@@ -361,10 +359,9 @@ const saveDepartmentConsultationAccessWindow = async () => {
 
         <v-expansion-panels v-if="settings" v-model="expandedPanels" multiple>
           <v-expansion-panel
-            v-for="category in sortedCategories"
-            :key="category.key"
-            :value="category.key"
-          >
+                             v-for="category in sortedCategories"
+                             :key="category.key"
+                             :value="category.key">
             <v-expansion-panel-title>
               <div class="d-flex align-center">
                 <v-icon class="mr-2">
@@ -377,140 +374,131 @@ const saveDepartmentConsultationAccessWindow = async () => {
             <v-expansion-panel-text>
               <v-row>
                 <v-col
-                  v-for="(field, fieldKey) in category.fields"
-                  :key="fieldKey"
-                  cols="12"
-                  md="6"
-                >
+                       v-for="(field, fieldKey) in category.fields"
+                       :key="fieldKey"
+                       cols="12"
+                       md="6">
                   <v-select
-                    v-if="shouldUseSelect(category.key, field)"
-                    :model-value="getSelectModelValue(category.key, String(fieldKey))"
-                    @update:model-value="setSelectModelValue(category.key, String(fieldKey), $event)"
-                    :items="getSelectItems(category.key, field)"
-                    :label="getLocalizedText(field.description)"
-                    :hint="getLocalizedText(field.helpText)"
-                    :rules="getFieldRules(field)"
-                    :required="field.required"
-                    persistent-hint
-                    variant="outlined"
-                    density="comfortable"
-                    :menu-props="{ maxHeight: 280 }"
-                    :clearable="false"
-                  ></v-select>
+                            v-if="shouldUseSelect(category.key, field)"
+                            :model-value="getSelectModelValue(category.key, String(fieldKey))"
+                            @update:model-value="setSelectModelValue(category.key, String(fieldKey), $event)"
+                            :items="getSelectItems(category.key, field)"
+                            :label="getLocalizedText(field.description)"
+                            :hint="getLocalizedText(field.helpText)"
+                            :rules="getFieldRules(field)"
+                            :required="field.required"
+                            persistent-hint
+                            variant="outlined"
+                            density="comfortable"
+                            :menu-props="{ maxHeight: 280 }"
+                            :clearable="false"></v-select>
 
                   <v-text-field
-                    v-else-if="field.type === 'string'"
-                    v-model="editedValues[category.key][fieldKey]"
-                    :label="getLocalizedText(field.description)"
-                    :hint="getLocalizedText(field.helpText)"
-                    :type="field.sensitive ? 'password' : 'text'"
-                    :rules="getFieldRules(field)"
-                    :required="field.required"
-                    persistent-hint
-                    variant="outlined"
-                    density="comfortable"
-                  >
+                                v-else-if="field.type === 'string'"
+                                v-model="editedValues[category.key][fieldKey]"
+                                :label="getLocalizedText(field.description)"
+                                :hint="getLocalizedText(field.helpText)"
+                                :type="field.sensitive ? 'password' : 'text'"
+                                :rules="getFieldRules(field)"
+                                :required="field.required"
+                                persistent-hint
+                                variant="outlined"
+                                density="comfortable">
                     <template v-if="field.sensitive" v-slot:append-inner>
                       <v-icon size="small" color="warning">mdi-lock</v-icon>
                     </template>
                   </v-text-field>
 
                   <v-text-field
-                    v-else-if="field.type === 'number'"
-                    v-model.number="editedValues[category.key][fieldKey]"
-                    :label="getLocalizedText(field.description)"
-                    :hint="getLocalizedText(field.helpText)"
-                    type="number"
-                    :rules="getFieldRules(field)"
-                    :required="field.required"
-                    persistent-hint
-                    variant="outlined"
-                    density="comfortable"
-                  ></v-text-field>
+                                v-else-if="field.type === 'number'"
+                                v-model.number="editedValues[category.key][fieldKey]"
+                                :label="getLocalizedText(field.description)"
+                                :hint="getLocalizedText(field.helpText)"
+                                type="number"
+                                :rules="getFieldRules(field)"
+                                :required="field.required"
+                                persistent-hint
+                                variant="outlined"
+                                density="comfortable"></v-text-field>
 
                   <v-checkbox
-                    v-else-if="field.type === 'boolean'"
-                    v-model="editedValues[category.key][fieldKey]"
-                    :label="getLocalizedText(field.description)"
-                    :hint="getLocalizedText(field.helpText)"
-                    persistent-hint
-                    density="comfortable"
-                  ></v-checkbox>
+                              v-else-if="field.type === 'boolean'"
+                              v-model="editedValues[category.key][fieldKey]"
+                              :label="getLocalizedText(field.description)"
+                              :hint="getLocalizedText(field.helpText)"
+                              persistent-hint
+                              density="comfortable"></v-checkbox>
                 </v-col>
               </v-row>
             </v-expansion-panel-text>
           </v-expansion-panel>
           <v-expansion-panel v-if="isDoctorOrAbove && deptId" :value="'department-consultation-access'">
-        <v-expansion-panel-title>
-          <div class="d-flex align-center">
-            <v-icon class="mr-2">mdi-clock-edit-outline</v-icon>
-            <strong>{{ t('departmentCodeSettings.title') }}</strong>
-          </div>
-        </v-expansion-panel-title>
+            <v-expansion-panel-title>
+              <div class="d-flex align-center">
+                <v-icon class="mr-2">mdi-clock-edit-outline</v-icon>
+                <strong>{{ t('departmentCodeSettings.title') }}</strong>
+              </div>
+            </v-expansion-panel-title>
 
-        <v-expansion-panel-text>
-          <v-card flat>
-            <v-card-text>
-              <p class="text-body-2 text-medium-emphasis mb-4">
-                {{ t('departmentCodeSettings.subtitle') }}
-                <span v-if="deptName" class="font-weight-medium"> ({{ deptName }})</span>
-              </p>
-              <v-alert v-if="consultationAccessWindowError" type="error" variant="tonal" class="mb-4">
-                {{ consultationAccessWindowError }}
-              </v-alert>
-              <v-row>
-                <v-col cols="12" md="4">
-                  <v-text-field
-                    v-model.number="consultationAccessDaysBefore"
-                    type="number"
-                    :label="t('departmentCodeSettings.daysBeforeLabel')"
-                    :hint="t('departmentCodeSettings.daysBeforeHint')"
-                    :min="MIN_ACCESS_DAYS"
-                    :max="MAX_ACCESS_DAYS"
-                    persistent-hint
-                    variant="outlined"
-                    density="comfortable"
-                    @input="consultationAccessWindowError = null"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12" md="4">
-                  <v-text-field
-                    v-model.number="consultationAccessDaysAfter"
-                    type="number"
-                    :label="t('departmentCodeSettings.daysAfterLabel')"
-                    :hint="t('departmentCodeSettings.daysAfterHint')"
-                    :min="MIN_ACCESS_DAYS"
-                    :max="MAX_ACCESS_DAYS"
-                    persistent-hint
-                    variant="outlined"
-                    density="comfortable"
-                    @input="consultationAccessWindowError = null"
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-            </v-card-text>
+            <v-expansion-panel-text>
+              <v-card flat>
+                <v-card-text>
+                  <p class="text-body-medium text-medium-emphasis mb-4">
+                    {{ t('departmentCodeSettings.subtitle') }}
+                    <span v-if="deptName" class="font-weight-medium"> ({{ deptName }})</span>
+                  </p>
+                  <v-alert v-if="consultationAccessWindowError" type="error" variant="tonal" class="mb-4">
+                    {{ consultationAccessWindowError }}
+                  </v-alert>
+                  <v-row>
+                    <v-col cols="12" md="4">
+                      <v-text-field
+                                    v-model.number="consultationAccessDaysBefore"
+                                    type="number"
+                                    :label="t('departmentCodeSettings.daysBeforeLabel')"
+                                    :hint="t('departmentCodeSettings.daysBeforeHint')"
+                                    :min="MIN_ACCESS_DAYS"
+                                    :max="MAX_ACCESS_DAYS"
+                                    persistent-hint
+                                    variant="outlined"
+                                    density="comfortable"
+                                    @input="consultationAccessWindowError = null"></v-text-field>
+                    </v-col>
+                    <v-col cols="12" md="4">
+                      <v-text-field
+                                    v-model.number="consultationAccessDaysAfter"
+                                    type="number"
+                                    :label="t('departmentCodeSettings.daysAfterLabel')"
+                                    :hint="t('departmentCodeSettings.daysAfterHint')"
+                                    :min="MIN_ACCESS_DAYS"
+                                    :max="MAX_ACCESS_DAYS"
+                                    persistent-hint
+                                    variant="outlined"
+                                    density="comfortable"
+                                    @input="consultationAccessWindowError = null"></v-text-field>
+                    </v-col>
+                  </v-row>
+                </v-card-text>
 
-            <v-card-actions>
-              <v-btn
-                color="primary"
-                :loading="savingConsultationAccessWindow"
-                :disabled="!hasConsultationAccessWindowChanges || savingConsultationAccessWindow"
-                @click="saveDepartmentConsultationAccessWindow"
-              >
-                <v-icon start>mdi-content-save</v-icon>
-                {{ t('settings.save') }}
-              </v-btn>
-              <v-btn
-                variant="text"
-                :disabled="!hasConsultationAccessWindowChanges || savingConsultationAccessWindow"
-                @click="consultationAccessDaysBefore = originalConsultationAccessDaysBefore; consultationAccessDaysAfter = originalConsultationAccessDaysAfter; consultationAccessWindowError = null"
-              >
-                {{ t('settings.reset') }}
-              </v-btn>
-            </v-card-actions>
-          </v-card>
-        </v-expansion-panel-text>
-      </v-expansion-panel>
+                <v-card-actions>
+                  <v-btn
+                         color="primary"
+                         :loading="savingConsultationAccessWindow"
+                         :disabled="!hasConsultationAccessWindowChanges || savingConsultationAccessWindow"
+                         @click="saveDepartmentConsultationAccessWindow">
+                    <v-icon start>mdi-content-save</v-icon>
+                    {{ t('settings.save') }}
+                  </v-btn>
+                  <v-btn
+                         variant="text"
+                         :disabled="!hasConsultationAccessWindowChanges || savingConsultationAccessWindow"
+                         @click="consultationAccessDaysBefore = originalConsultationAccessDaysBefore; consultationAccessDaysAfter = originalConsultationAccessDaysAfter; consultationAccessWindowError = null">
+                    {{ t('settings.reset') }}
+                  </v-btn>
+                </v-card-actions>
+              </v-card>
+            </v-expansion-panel-text>
+          </v-expansion-panel>
         </v-expansion-panels>
 
         <!-- Notification Preferences -->
@@ -525,7 +513,7 @@ const saveDepartmentConsultationAccessWindow = async () => {
       </v-card-text>
     </v-card>
 
-    
+
   </v-container>
 </template>
 

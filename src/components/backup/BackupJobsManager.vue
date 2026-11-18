@@ -363,7 +363,7 @@ defineExpose({
                   size="small">
             {{ item.lastRunStatus }}
           </v-chip>
-          <span v-else class="text-caption">Not run yet</span>
+          <span v-else class="text-body-small">Not run yet</span>
         </template>
         <template v-slot:[`item.actions`]="{ item }">
           <v-btn
@@ -394,7 +394,7 @@ defineExpose({
     <v-dialog v-model="showJobDialog" max-width="800px" persistent>
       <v-card>
         <v-card-title>
-          <span class="text-h5">{{ editingJob ? 'Edit' : 'Create' }} Backup Job</span>
+          <span class="text-headline-small">{{ editingJob ? 'Edit' : 'Create' }} Backup Job</span>
         </v-card-title>
         <v-card-text>
           <v-form>
@@ -435,7 +435,7 @@ defineExpose({
                        type="time"
                        class="time-input mt-2"
                        step="60" />
-                <div v-if="newJob.frequency !== 'custom'" class="text-caption text-medium-emphasis mt-1">
+                <div v-if="newJob.frequency !== 'custom'" class="text-body-small text-medium-emphasis mt-1">
                   Time in 24-hour format (HH:MM)
                 </div>
                 <v-text-field

@@ -1,83 +1,68 @@
 {
-  "cookies": [
-    {
-      "name": "connect.sid",
-      "value": "s%3A-IQQ5xvGoqP5naCOJp7tvQiOiGCTw3cI.nDOWuW0b2Iut2uAz9IT%2FCc6TDOWqJPbbAnRl%2FHICuAI",
-      "domain": "localhost",
-      "path": "/",
-      "expires": 1790935454.765056,
-      "httpOnly": true,
-      "secure": false,
-      "sameSite": "Lax"
-    }
-  ],
+  "cookies": [],
   "origins": [
     {
       "origin": "http://localhost:5173",
       "localStorage": [
         {
-          "name": "lastActivityAt",
-          "value": "1790805854768"
-        },
-        {
           "name": "name",
-          "value": "Emma Wilson"
+          "value": ""
         },
         {
           "name": "belongsToCenter",
-          "value": "[\"675000000000000000000005\"]"
+          "value": "[]"
+        },
+        {
+          "name": "email",
+          "value": ""
         },
         {
           "name": "__vue-devtools-theme__",
           "value": "auto"
         },
         {
-          "name": "department",
-          "value": "675000000000000000000002"
+          "name": "roles",
+          "value": "[]"
+        },
+        {
+          "name": "consultationAccessDaysBefore",
+          "value": "0"
+        },
+        {
+          "name": "username",
+          "value": ""
+        },
+        {
+          "name": "app_logs",
+          "value": "[{\"timestamp\":\"2026-11-18T21:16:06.202Z\",\"level\":\"INFO\",\"message\":\"Application started\",\"data\":{\"environment\":\"development\",\"apiUrl\":\"http://localhost:40001\",\"timestamp\":\"2026-11-18T21:16:06.202Z\"},\"url\":\"http://localhost:5173/logout\",\"userAgent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0\"}]"
+        },
+        {
+          "name": "permissions",
+          "value": "[]"
+        },
+        {
+          "name": "postLoginRedirectPath",
+          "value": "/logout"
+        },
+        {
+          "name": "consultationAccessDaysAfter",
+          "value": "0"
         },
         {
           "name": "__VUE_DEVTOOLS_NEXT_PLUGIN_SETTINGS__dev.esm.pinia__",
           "value": "{\"logStoreChanges\":true}"
         },
         {
-          "name": "sessionExpiresAt",
-          "value": "2026-10-02T10:04:14.768Z"
-        },
-        {
-          "name": "email",
-          "value": "ewilson@example.com"
-        },
-        {
-          "name": "username",
-          "value": "ewilson"
-        },
-        {
-          "name": "roles",
-          "value": "[\"admin\"]"
+          "name": "department",
+          "value": ""
         },
         {
           "name": "daysBeforeConsultations",
-          "value": "7"
-        },
-        {
-          "name": "consultationAccessDaysBefore",
-          "value": "3"
-        },
-        {
-          "name": "consultationAccessDaysAfter",
-          "value": "30"
-        },
-        {
-          "name": "app_logs",
-          "value": "[{\"timestamp\":\"2026-09-30T22:04:14.370Z\",\"level\":\"INFO\",\"message\":\"Application started\",\"data\":{\"environment\":\"development\",\"apiUrl\":\"http://192.168.170.127:40001\",\"timestamp\":\"2026-09-30T22:04:14.368Z\"},\"url\":\"http://localhost:5173/\",\"userAgent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.7390.37 Safari/537.36\"}]"
+          "value": "0"
         },
         {
           "name": "__vue-devtools-frame-state__",
           "value": "{\"width\":80,\"height\":60,\"top\":0,\"left\":50,\"open\":false,\"route\":\"/\",\"position\":\"bottom\",\"isFirstVisit\":true,\"closeOnOutsideClick\":false,\"minimizePanelInactive\":5000,\"preferShowFloatingPanel\":true,\"reduceMotion\":false}"
-        },
-        {
-          "name": "permissions",
-          "value": "[\"form:archive\",\"consultation:delete\",\"user:delete\"]"
         }
       ]
     }

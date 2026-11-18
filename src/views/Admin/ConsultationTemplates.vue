@@ -68,11 +68,11 @@
                       variant="tonal">
                 {{ getFormTemplateName(formTemplateId) }}
               </v-chip>
-              <span v-if="!item.content?.formTemplates?.length" class="text-caption text-grey">
+              <span v-if="!item.content?.formTemplates?.length" class="text-body-small text-grey">
                 {{ t('consultationTemplates.noForms') }}
               </span>
             </div>
-              </template>
+          </template>
 
           <template #[`item.actions`]="{ item }">
             <v-btn
@@ -110,7 +110,7 @@
     <v-dialog v-model="dialog" max-width="800px">
       <v-card>
         <v-card-title>
-          <span class="text-h5">{{ dialogTitle }}</span>
+          <span class="text-headline-small">{{ dialogTitle }}</span>
         </v-card-title>
 
         <v-card-text>
@@ -160,9 +160,9 @@
               <template #chip="{ item, props: chipProps }">
                 <v-chip
                         v-bind="chipProps"
-                        :color="getAccessLevelColor((item.raw as any).accessLevel || 'patient')"
+                        :color="getAccessLevelColor((item as any).accessLevel || 'patient')"
                         closable>
-                  {{ (item.raw as any).title }}
+                  {{ (item as any).title }}
                 </v-chip>
               </template>
 
@@ -171,15 +171,15 @@
                   <template #prepend>
                     <v-chip
                             size="x-small"
-                            :color="getAccessLevelColor((item.raw as any).accessLevel || 'patient')"
+                            :color="getAccessLevelColor((item as any).accessLevel || 'patient')"
                             class="mr-2"
                             variant="tonal">
-                      {{ ((item.raw as any).accessLevel || 'patient').toUpperCase() }}
+                      {{ ((item as any).accessLevel || 'patient').toUpperCase() }}
                     </v-chip>
                   </template>
-                  <v-list-item-title>{{ (item.raw as any).title }}</v-list-item-title>
-                  <v-list-item-subtitle class="text-caption">
-                    {{ getAccessLevelDescription((item.raw as any).accessLevel || 'patient') }}
+                  <v-list-item-title>{{ (item as any).title }}</v-list-item-title>
+                  <v-list-item-subtitle class="text-body-small">
+                    {{ getAccessLevelDescription((item as any).accessLevel || 'patient') }}
                   </v-list-item-subtitle>
                 </v-list-item>
               </template>
@@ -224,7 +224,7 @@
     <!-- Archive Confirmation Dialog -->
     <v-dialog v-model="archiveDialog" max-width="500px">
       <v-card>
-        <v-card-title class="text-h5">
+        <v-card-title class="text-headline-small">
           {{ t('consultationTemplates.confirmArchive') }}
         </v-card-title>
         <v-card-text>
@@ -247,7 +247,7 @@
     <!-- Second Archive Confirmation Dialog -->
     <v-dialog v-model="archiveDialogSecond" max-width="500px">
       <v-card>
-        <v-card-title class="text-h5 text-error">
+        <v-card-title class="text-headline-small text-error">
           {{ t('consultationTemplates.finalConfirmation') }}
         </v-card-title>
         <v-card-text>

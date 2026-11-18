@@ -56,7 +56,7 @@ const showScoring = computed(() => {
 
 <template>
   <v-card v-if="showScoring" class="mt-6" variant="outlined">
-    <v-card-title class="text-h6 bg-blue-grey-50">
+    <v-card-title class="text-title-large bg-blue-grey-50">
       <v-icon start color="primary">mdi-calculator</v-icon>
       {{ title }}
     </v-card-title>
@@ -65,7 +65,7 @@ const showScoring = computed(() => {
       <!-- Overall Progress -->
       <div class="mb-4">
         <div class="d-flex justify-space-between align-center mb-2">
-          <span class="text-subtitle-1 font-weight-medium">{{ t('forms.subscales.overallProgress') }}</span>
+          <span class="text-body-large font-weight-medium">{{ t('forms.subscales.overallProgress') }}</span>
           <v-chip
                   :color="isComplete ? 'success' : 'warning'"
                   size="small"
@@ -83,7 +83,7 @@ const showScoring = computed(() => {
 
       <!-- Subscale Scores (if available and complete) -->
       <div v-if="isComplete && scoring!.subscales">
-        <h4 class="text-subtitle-1 mb-3">{{ t('forms.subscales.subscaleScores') }}</h4>
+        <h4 class="text-body-large mb-3">{{ t('forms.subscales.subscaleScores') }}</h4>
 
         <v-row>
           <v-col
@@ -93,8 +93,8 @@ const showScoring = computed(() => {
                  :md="Object.keys(scoring!.subscales).length <= 3 ? 4 : 6">
             <v-card v-if="subscale" variant="outlined" class="h-100">
               <v-card-text class="text-center">
-                <div class="text-h6 font-weight-bold mb-1">{{ t(`forms.subscales.subscales.${key}`) }}</div>
-                <div class="text-h4 font-weight-bold mb-2"
+                <div class="text-title-large font-weight-bold mb-1">{{ t(`forms.subscales.subscales.${key}`) }}</div>
+                <div class="text-headline-large font-weight-bold mb-2"
                      :class="`text-${getScoreInterpretation(subscale.normalizedScore ?? null)?.color}`">
                   {{ subscale.normalizedScore }}
                 </div>
@@ -104,7 +104,7 @@ const showScoring = computed(() => {
                         variant="flat">
                   {{ getScoreInterpretation(subscale.normalizedScore ?? null)?.text }}
                 </v-chip>
-                <div class="text-caption text-grey mt-2">
+                <div class="text-body-small text-grey mt-2">
                   {{ t('forms.subscales.rawScore') }}: {{ subscale.rawScore }}/{{ subscale.maxScore }}
                 </div>
                 <!-- Visual scale for subscale -->
@@ -122,8 +122,8 @@ const showScoring = computed(() => {
         <v-col cols="12">
           <v-card variant="outlined" color="primary">
             <v-card-text class="text-center">
-              <div class="text-h6 font-weight-bold mb-2 text-white">{{ t('forms.subscales.totalScore') }}</div>
-              <div class="text-h3 font-weight-bold mb-2 text-white">
+              <div class="text-title-large font-weight-bold mb-2 text-white">{{ t('forms.subscales.totalScore') }}</div>
+              <div class="text-display-medium font-weight-bold mb-2 text-white">
                 {{ scoring!.totalScore.normalizedScore }}
               </div>
               <v-chip
@@ -137,8 +137,9 @@ const showScoring = computed(() => {
               <div v-if="formTemplateId" class="mt-4 px-4">
                 <ScoreScale :scale-info="generateScaleInfo(scoring!.totalScore, formTemplateId)" :height="8" />
               </div>
-              <div class="text-caption text-blue-grey-100 mt-3">
-                {{ t('forms.subscales.rawScore') }}: {{ scoring!.totalScore.rawScore }}/{{ scoring!.totalScore.maxScore }}
+              <div class="text-body-small text-blue-grey-100 mt-3">
+                {{ t('forms.subscales.rawScore') }}: {{ scoring!.totalScore.rawScore }}/{{ scoring!.totalScore.maxScore
+                }}
               </div>
             </v-card-text>
           </v-card>
@@ -165,7 +166,8 @@ const showScoring = computed(() => {
         <div class="d-flex align-center justify-space-between" style="width:100%">
           <div>
             <strong>{{ t('forms.subscales.completeAllQuestions') }}</strong><br>
-            {{ scoring!.totalScore?.answeredQuestions }} {{ t('forms.subscales.of') }} {{ scoring!.totalScore?.totalQuestions }} {{
+            {{ scoring!.totalScore?.answeredQuestions }} {{ t('forms.subscales.of') }} {{
+              scoring!.totalScore?.totalQuestions }} {{
               t('forms.subscales.questionsAnswered') }}.
           </div>
           <v-btn icon variant="text" aria-label="Close notification" @click="showIncomplete = false">

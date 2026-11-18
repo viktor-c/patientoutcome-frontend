@@ -785,7 +785,7 @@ defineExpose({
                       variant="underlined"
                       @update:model-value="(blueprint) => blueprint && applyBlueprint(blueprint)">
         <template v-slot:item="{ props, item }">
-          <v-list-item v-bind="props" :title="item.raw.title" :subtitle="item.raw.description">
+          <v-list-item v-bind="props" :title="item.title" :subtitle="item.description">
           </v-list-item>
         </template>
       </v-autocomplete>

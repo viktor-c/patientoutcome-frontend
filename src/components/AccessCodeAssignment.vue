@@ -44,7 +44,7 @@ function handleCodeSelected(code: string) {
 
 <template>
   <div>
-    <p class="text-body-2 text-medium-emphasis mb-3">
+    <p class="text-body-medium text-medium-emphasis mb-3">
       {{ t('consultationOverview.noCodesAssigned') }}
     </p>
 
@@ -63,7 +63,7 @@ function handleCodeSelected(code: string) {
                         :disabled="disabled"
                         @code-selected="handleCodeSelected" />
 
-    <p class="text-caption text-medium-emphasis mt-2">
+    <p class="text-body-small text-medium-emphasis mt-2">
       {{ t('consultationOverview.selectionAssignsImmediately') }}
     </p>
   </div>

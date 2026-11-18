@@ -2,7 +2,7 @@
   <v-container fluid class="activity-log-dashboard pa-4">
     <v-row>
       <v-col cols="12">
-        <v-card class="elevation-3">
+        <v-card class="elevation-1">
           <v-card-title class="d-flex justify-space-between align-center bg-primary">
             <div>
               <v-icon icon="mdi-monitor-dashboard" class="mr-2"></v-icon>
@@ -94,14 +94,14 @@
                     </v-list-item-title>
 
                     <v-list-item-subtitle>
-                      <div class="text-body-2">{{ item.action }}</div>
-                      <div v-if="item.details" class="text-caption text-grey mt-1">
+                      <div class="text-body-medium">{{ item.action }}</div>
+                      <div v-if="item.details" class="text-body-small text-grey mt-1">
                         {{ item.details }}
                       </div>
                     </v-list-item-subtitle>
 
                     <template v-slot:append>
-                      <div class="text-caption text-grey">
+                      <div class="text-body-small text-grey">
                         {{ formatTime(item.timestamp) }}
                       </div>
                     </template>

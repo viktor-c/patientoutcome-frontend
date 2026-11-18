@@ -9,7 +9,7 @@
     dark
   >
     <v-container fluid class="pa-0 px-4">
-      <v-row align="center" justify="space-between" no-gutters>
+      <v-row class="align-center justify-space-between" no-gutters>
         <v-col cols="auto" md="4" class="text-start">
           <router-link :to="{ name: 'about' }" class="footer-copyright-link">
             <span class="d-none d-md-inline">{{ t('footer.copyright', { year: currentYear }) }}</span>

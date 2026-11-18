@@ -169,7 +169,7 @@ async function seedStarter() {
   seedingStarterData.value = true
   try {
     const response = await setupApi.seedStarterData()
-    
+
     if (response.success) {
       notifierStore.notify(t('setup.step4.starterDataSeeded'), 'success')
       await fetchDatabaseStats()
@@ -205,9 +205,9 @@ function prevStep() {
   <v-app>
     <v-main>
       <v-container fluid class="fill-height" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-        <v-row justify="center" align="center">
+        <v-row class="justify-center align-center">
           <v-col cols="12" sm="10" md="8" lg="6">
-            <v-card elevation="12" class="rounded-lg">
+            <v-card elevation="1" class="rounded-lg">
               <!-- Language selector in top right -->
               <div class="d-flex justify-end pa-2" style="position: absolute; top: 0; right: 0; z-index: 1;">
                 <v-menu>
@@ -234,7 +234,7 @@ function prevStep() {
                 </v-menu>
               </div>
 
-              <v-card-title class="text-h4 text-center py-6 primary white--text"
+              <v-card-title class="text-headline-large text-center py-6 primary white--text"
                             style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); position: relative;">
                 <v-icon size="48" class="mr-3" color="white">mdi-cog-outline</v-icon>
                 <span class="text-white">{{ t('setup.title') }}</span>
@@ -244,7 +244,7 @@ function prevStep() {
               <template v-if="isLoading">
                 <v-card-text class="text-center py-12">
                   <v-progress-circular indeterminate size="64" color="primary" />
-                  <div class="mt-4 text-h6">{{ t('setup.checkingStatus') }}</div>
+                  <div class="mt-4 text-title-large">{{ t('setup.checkingStatus') }}</div>
                 </v-card-text>
               </template>
 
@@ -264,7 +264,7 @@ function prevStep() {
                     <!-- Step 1: Connection Status -->
                     <v-stepper-window-item :value="1">
                       <v-card-text class="px-6 py-4">
-                        <h3 class="text-h5 mb-4">{{ t('setup.step1.title') }}</h3>
+                        <h3 class="text-headline-small mb-4">{{ t('setup.step1.title') }}</h3>
 
                         <v-list>
                           <v-list-item>
@@ -317,8 +317,8 @@ function prevStep() {
                     <!-- Step 2: Create Admin User -->
                     <v-stepper-window-item :value="2">
                       <v-card-text class="px-6 py-4">
-                        <h3 class="text-h5 mb-4">{{ t('setup.step2.title') }}</h3>
-                        <p class="text-body-2 mb-4">{{ t('setup.step2.description') }}</p>
+                        <h3 class="text-headline-small mb-4">{{ t('setup.step2.title') }}</h3>
+                        <p class="text-body-medium mb-4">{{ t('setup.step2.description') }}</p>
 
                         <v-form v-model="formValid" @submit.prevent="createAdmin"
                                 @keyup.enter="canProceed && createAdmin()">
@@ -399,11 +399,11 @@ function prevStep() {
                                             maxlength="500"
                                             variant="outlined" />
                             </v-col>
-                            
+
                             <!-- Center Information -->
                             <v-col cols="12">
                               <v-divider class="my-2" />
-                              <p class="text-subtitle-2 mt-4 mb-2">{{ t('setup.step2.centerInformation') || 'Center Information' }}</p>
+                              <p class="text-title-small mt-4 mb-2">{{ t('setup.step2.centerInformation') || 'Center Information' }}</p>
                             </v-col>
                             <v-col cols="12" md="6">
                               <v-text-field
@@ -446,8 +446,8 @@ function prevStep() {
                     <v-stepper-window-item :value="3">
                       <v-card-text class="text-center px-6 py-8">
                         <v-icon size="96" color="success" class="mb-4">mdi-check-circle</v-icon>
-                        <h3 class="text-h4 mb-4">{{ t('setup.step4.title') }}</h3>
-                        <p class="text-body-1 mb-6">
+                        <h3 class="text-headline-large mb-4">{{ t('setup.step4.title') }}</h3>
+                        <p class="text-body-large mb-6">
                           {{ t('setup.step4.description') }}
                         </p>
 
@@ -458,17 +458,16 @@ function prevStep() {
                             {{ t('setup.step4.starterDataTitle') }}
                           </v-card-title>
                           <v-card-text>
-                            <p class="text-body-2 mb-3">{{ t('setup.step4.starterDataDescription') }}</p>
+                            <p class="text-body-medium mb-3">{{ t('setup.step4.starterDataDescription') }}</p>
                             <v-alert type="info" variant="tonal" density="compact" class="mb-3">
                               {{ t('setup.step4.starterDataInfo') }}
                             </v-alert>
                             <v-btn
-                              color="primary"
-                              variant="outlined"
-                              :loading="seedingStarterData"
-                              @click="seedStarter"
-                              block
-                            >
+                                   color="primary"
+                                   variant="outlined"
+                                   :loading="seedingStarterData"
+                                   @click="seedStarter"
+                                   block>
                               <v-icon start>mdi-database-plus</v-icon>
                               {{ t('setup.step4.seedStarterData') }}
                             </v-btn>

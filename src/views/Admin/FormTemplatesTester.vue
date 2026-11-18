@@ -167,8 +167,8 @@ const handleTemplateChange = () => {
 <template>
   <div class="form-templates-tester pa-6">
     <div class="mb-6">
-      <h1 class="text-h3 mb-2">Form Templates Tester</h1>
-      <p class="text-subtitle-1 text-grey">Test and preview all available form templates with empty data</p>
+      <h1 class="text-display-medium mb-2">Form Templates Tester</h1>
+      <p class="text-body-large text-grey">Test and preview all available form templates with empty data</p>
     </div>
 
     <v-row class="mb-6">
@@ -199,21 +199,21 @@ const handleTemplateChange = () => {
                       dense
                       @update:model-value="handleTemplateChange">
               <template #item="{ item, props }">
-                <v-list-item v-bind="props" :title="item.raw.title" :subtitle="item.raw.description">
+                <v-list-item v-bind="props" :title="item.title" :subtitle="item.description">
                   <template #append>
                     <v-chip
                             size="x-small"
-                            :color="getAccessLevelColor(item.raw.accessLevel)"
+                            :color="getAccessLevelColor(item.accessLevel)"
                             variant="tonal">
-                      {{ item.raw.accessLevel }}
+                      {{ item.accessLevel }}
                     </v-chip>
                   </template>
                 </v-list-item>
               </template>
               <template #selection="{ item }">
                 <div>
-                  <div class="font-weight-medium">{{ item.raw.title }}</div>
-                  <div class="text-caption text-grey">{{ item.raw.description }}</div>
+                  <div class="font-weight-medium">{{ item.title }}</div>
+                  <div class="text-body-small text-grey">{{ item.description }}</div>
                 </div>
               </template>
             </v-select>
@@ -240,7 +240,7 @@ const handleTemplateChange = () => {
               </template>
             </v-select>
 
-            <div class="text-caption text-medium-emphasis mb-3" v-if="selectedTemplate">
+            <div class="text-body-small text-medium-emphasis mb-3" v-if="selectedTemplate">
               {{ getAccessLevelDescription(editableAccessLevel) }}
             </div>
 
@@ -291,7 +291,7 @@ const handleTemplateChange = () => {
               {{ redeployStatus.message }}
             </v-alert>
 
-            <div class="text-body-2 text-medium-emphasis mb-3">
+            <div class="text-body-medium text-medium-emphasis mb-3">
               Use this only when backend template or mapping changes must be applied to an existing deployment.
             </div>
 
@@ -350,8 +350,8 @@ const handleTemplateChange = () => {
                      sm="6"
                      md="3">
                 <v-card v-if="subscale" variant="tonal" color="primary" class="pa-4 h-100">
-                  <div class="text-subtitle-2 font-weight-medium mb-1">{{ subscale.name }}</div>
-                  <div class="text-h5 font-weight-bold mb-2">
+                  <div class="text-title-small font-weight-medium mb-1">{{ subscale.name }}</div>
+                  <div class="text-headline-small font-weight-bold mb-2">
                     {{ subscale.rawScore }}/{{ subscale.maxScore }}
                   </div>
                   <v-progress-linear
@@ -360,7 +360,7 @@ const handleTemplateChange = () => {
                                      rounded
                                      color="white"
                                      class="mb-2"></v-progress-linear>
-                  <div class="text-caption">
+                  <div class="text-body-small">
                     {{ subscale.completionPercentage }}% Complete
                   </div>
                 </v-card>
@@ -370,8 +370,8 @@ const handleTemplateChange = () => {
             <!-- Total Score -->
             <v-divider class="my-4"></v-divider>
             <v-card v-if="formData?.totalScore" variant="tonal" color="success" class="pa-6">
-              <div class="text-h6 mb-2">Total Score</div>
-              <div class="text-h3 font-weight-bold mb-2">
+              <div class="text-title-large mb-2">Total Score</div>
+              <div class="text-display-medium font-weight-bold mb-2">
                 {{ formData.totalScore.rawScore }}/{{ formData.totalScore.maxScore }}
               </div>
               <v-progress-linear
@@ -382,7 +382,7 @@ const handleTemplateChange = () => {
                                  color="white"
                                  class="mb-4"></v-progress-linear>
               <div class="text-body2">{{ formData.totalScore.description }}</div>
-              <div class="text-caption mt-2">
+              <div class="text-body-small mt-2">
                 {{ formData.totalScore.completionPercentage }}% Complete ({{ formData.totalScore.answeredQuestions }}/{{
                   formData.totalScore.totalQuestions }} questions)
               </div>
@@ -402,18 +402,18 @@ const handleTemplateChange = () => {
               <v-expansion-panel>
                 <v-expansion-panel-title>View Raw Data</v-expansion-panel-title>
                 <v-expansion-panel-text>
-                  <pre class="text-caption" style="overflow: auto;">{{ JSON.stringify(formData?.rawFormData, null, 2) }}
+                  <pre class="text-body-small" style="overflow: auto;">{{ JSON.stringify(formData?.rawFormData, null, 2) }}
               </pre>
                 </v-expansion-panel-text>
               </v-expansion-panel>
               <v-expansion-panel>
                 <v-expansion-panel-title>View Form Metadata</v-expansion-panel-title>
                 <v-expansion-panel-text>
-                  <pre class="text-caption" style="overflow: auto;">{{ JSON.stringify(formData ? {
+                  <pre class="text-body-small" style="overflow: auto;">{{ JSON.stringify(formData ? {
                     fillStatus:
                       formData.fillStatus, completedAt: formData.completedAt, beginFill: formData.beginFill
                   } : null, null, 2)
-                }}</pre>
+                  }}</pre>
                 </v-expansion-panel-text>
               </v-expansion-panel>
             </v-expansion-panels>

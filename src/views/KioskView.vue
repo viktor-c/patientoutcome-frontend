@@ -137,15 +137,15 @@ onMounted(() => {
 
 <template>
   <v-container class="pa-6 kiosk-container">
-    <v-row justify="center">
+    <v-row class="justify-center">
       <v-col cols="12" md="10" lg="8">
         <!-- Postop Week Banner -->
         <PostopWeekBanner />
 
         <!-- Header -->
-        <v-card class="mb-6" elevation="2">
+        <v-card class="mb-6" elevation="1">
           <v-card-title
-                        class="text-h4 text-center bg-primary text-white pa-4 d-flex justify-space-between align-center">
+                        class="text-headline-large text-center bg-primary text-white pa-4 d-flex justify-space-between align-center">
             <div></div> <!-- Spacer for centering -->
             <div>{{ t('kiosk.title') }}</div>
             <LanguageSelector color="white" />
@@ -157,7 +157,7 @@ onMounted(() => {
                    size="small">
             </v-btn>
           </v-card-title>
-          <v-card-subtitle class="text-center text-h6 pa-4">
+          <v-card-subtitle class="text-center text-title-large pa-4">
             {{ t('kiosk.welcome') }}
           </v-card-subtitle>
         </v-card>
@@ -169,13 +169,13 @@ onMounted(() => {
                                color="primary"
                                size="64"
                                class="mb-4" />
-          <div class="text-h6">{{ t('kiosk.loading') }}</div>
+          <div class="text-title-large">{{ t('kiosk.loading') }}</div>
         </v-card>
 
         <!-- Error state -->
         <v-card v-else-if="error" class="text-center pa-8" elevation="1">
           <v-icon icon="mdi-alert-circle" size="64" color="error" class="mb-4" />
-          <div class="text-h6 mb-4">{{ t('kiosk.error') }}</div>
+          <div class="text-title-large mb-4">{{ t('kiosk.error') }}</div>
           <v-btn @click="refresh" color="primary" prepend-icon="mdi-refresh">
             {{ t('kiosk.refreshButton') }}
           </v-btn>
@@ -184,7 +184,7 @@ onMounted(() => {
         <!-- No consultation state -->
         <v-card v-else-if="!consultation?.responseObject" class="text-center pa-8" elevation="1">
           <v-icon icon="mdi-calendar-remove" size="64" color="grey" class="mb-4" />
-          <div class="text-h6 mb-4">{{ t('kiosk.noConsultation') }}</div>
+          <div class="text-title-large mb-4">{{ t('kiosk.noConsultation') }}</div>
           <v-btn @click="refresh" color="primary" prepend-icon="mdi-refresh">
             {{ t('kiosk.refreshButton') }}
           </v-btn>
@@ -193,7 +193,7 @@ onMounted(() => {
         <!-- Consultation information -->
         <div v-else>
           <!-- Consultation Info Card -->
-          <v-card class="mb-6" elevation="2">
+          <v-card class="mb-6" elevation="1">
             <v-card-title class="bg-primary text-white">
               <v-icon icon="mdi-calendar-check" class="me-2" />
               {{ t('kiosk.consultationInfo') }}
@@ -201,19 +201,19 @@ onMounted(() => {
             <v-card-text class="pa-4">
               <v-row>
                 <v-col cols="12" sm="6">
-                  <div class="text-subtitle-1 font-weight-bold mb-1">
+                  <div class="text-body-large font-weight-bold mb-1">
                     {{ t('kiosk.patientCode') }}:
                   </div>
-                  <div class="text-h6 text-primary">
+                  <div class="text-title-large text-primary">
                     {{ getConsultationAccessCode(consultation.responseObject.formAccessCode) ??
                       consultation.responseObject.formAccessCode ?? t('common.notAvailable') }}
                   </div>
                 </v-col>
                 <v-col cols="12" sm="6">
-                  <div class="text-subtitle-1 font-weight-bold mb-1">
+                  <div class="text-body-large font-weight-bold mb-1">
                     {{ t('kiosk.consultationDate') }}:
                   </div>
-                  <div class="text-h6">
+                  <div class="text-title-large">
                     {{ consultation.responseObject.dateAndTime ?
                       formatLocalizedDate(consultation.responseObject.dateAndTime) :
                       'N/A' }}
@@ -222,10 +222,10 @@ onMounted(() => {
               </v-row>
               <v-row v-if="consultation.responseObject.reasonForConsultation">
                 <v-col cols="12">
-                  <div class="text-subtitle-1 font-weight-bold mb-1">
+                  <div class="text-body-large font-weight-bold mb-1">
                     {{ t('consultation.reasonForConsultation') }}:
                   </div>
-                  <div class="text-body-1">
+                  <div class="text-body-large">
                     <template v-if="Array.isArray(consultation.responseObject.reasonForConsultation)">
                       <ul>
                         <li v-for="(r, idx) in consultation.responseObject.reasonForConsultation" :key="idx">
@@ -243,7 +243,7 @@ onMounted(() => {
           </v-card>
 
           <!-- Forms Section -->
-          <v-card elevation="2">
+          <v-card elevation="1">
             <v-card-title class="bg-secondary text-white d-flex align-center forms-card-title">
               <div class="d-flex align-center w-100">
                 <v-icon icon="mdi-file-document-multiple" class="me-2" />
@@ -255,7 +255,7 @@ onMounted(() => {
               <div v-if="allForms.length === 0"
                    class="text-center pa-8">
                 <v-icon icon="mdi-file-document-outline" size="64" color="grey" class="mb-4" />
-                <div class="text-h6 text-grey">{{ t('kiosk.noForms') }}</div>
+                <div class="text-title-large text-grey">{{ t('kiosk.noForms') }}</div>
               </div>
 
               <!-- Forms list -->

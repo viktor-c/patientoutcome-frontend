@@ -139,7 +139,7 @@ onMounted(async () => {
 
         <v-row>
           <v-col cols="12" md="6">
-            <h3 class="text-subtitle-1 mb-1">{{ t('notifications.emailRecipientsTitle') }}</h3>
+            <h3 class="text-body-large mb-1">{{ t('notifications.emailRecipientsTitle') }}</h3>
             <v-list density="compact" lines="two">
               <v-list-item
                            v-for="contact in status.emailContacts"
@@ -160,12 +160,12 @@ onMounted(async () => {
           </v-col>
 
           <v-col cols="12" md="6">
-            <h3 class="text-subtitle-1 mb-1">{{ t('notifications.pushSubscriptionsTitle') }}</h3>
+            <h3 class="text-body-large mb-1">{{ t('notifications.pushSubscriptionsTitle') }}</h3>
             <v-list density="compact" lines="two">
               <v-list-item
                            v-for="subscription in status.pushSubscriptions"
                            :key="subscription.endpoint">
-                <v-list-item-title class="text-body-2 notification-endpoint">
+                <v-list-item-title class="text-body-medium notification-endpoint">
                   {{ subscription.userAgent || subscription.endpoint }}
                 </v-list-item-title>
                 <v-list-item-subtitle>
@@ -181,7 +181,7 @@ onMounted(async () => {
 
         <v-divider class="my-1" />
 
-        <h3 class="text-subtitle-1 mb-1">{{ t('notifications.upcomingTitle') }}</h3>
+        <h3 class="text-body-large mb-1">{{ t('notifications.upcomingTitle') }}</h3>
         <v-list density="compact" lines="three">
           <v-list-item
                        v-for="item in status.upcomingNotifications"
@@ -214,7 +214,7 @@ onMounted(async () => {
 
         <v-divider class="my-1" />
 
-        <h3 class="text-subtitle-1 mb-1">{{ t('notifications.recentTitle') }}</h3>
+        <h3 class="text-body-large mb-1">{{ t('notifications.recentTitle') }}</h3>
         <v-list density="compact" lines="three">
           <v-list-item
                        v-for="item in status.recentNotifications"

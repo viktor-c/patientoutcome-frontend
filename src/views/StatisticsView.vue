@@ -24,13 +24,13 @@
                 <v-icon start>mdi-hospital-box</v-icon>
                 <strong>{{ t('statistics.surgeryDate') }}:</strong> {{ new Date((statistics as
                   any).surgeryDate).toLocaleDateString(currentLocale) }}
-                <span class="ml-2 text-caption">({{ t('statistics.timelineRelativeToSurgery') }})</span>
+                <span class="ml-2 text-body-small">({{ t('statistics.timelineRelativeToSurgery') }})</span>
               </template>
               <template v-else-if="(statistics as any).caseCreatedAt">
                 <v-icon start>mdi-folder-clock</v-icon>
                 <strong>{{ t('statistics.caseCreatedAt') }}:</strong> {{ new Date((statistics as
                   any).caseCreatedAt).toLocaleDateString(currentLocale) }}
-                <span class="ml-2 text-caption">({{ t('statistics.timelineRelativeToCase') }})</span>
+                <span class="ml-2 text-body-small">({{ t('statistics.timelineRelativeToCase') }})</span>
               </template>
             </v-alert>
           </v-col>
@@ -82,21 +82,20 @@
           </v-col>
           <v-col v-if="elsnerAggregatedPoints.length > 0" cols="12" md="4" lg="6">
             <v-card variant="outlined" class="elsner-chart-card">
-              <v-card-title class="text-subtitle-1 font-weight-medium">
+              <v-card-title class="text-body-large font-weight-medium">
                 {{ elsnerChartTitle }}
               </v-card-title>
               <v-card-text class="elsner-chart-card-body">
                 <ElsnerFeedbackChart
-                  :points="elsnerAggregatedPoints"
-                  :show-trend-line="true"
-                  :interactive="false"
-                  :x-axis-label="elsnerXAxisLabel"
-                  :y-axis-label="elsnerYAxisLabel"
-                  :better-area-label="elsnerBetterLabel"
-                  :worse-area-label="elsnerWorseLabel"
-                  :x-max="elsnerXMax"
-                  :y-max="140"
-                />
+                                     :points="elsnerAggregatedPoints"
+                                     :show-trend-line="true"
+                                     :interactive="false"
+                                     :x-axis-label="elsnerXAxisLabel"
+                                     :y-axis-label="elsnerYAxisLabel"
+                                     :better-area-label="elsnerBetterLabel"
+                                     :worse-area-label="elsnerWorseLabel"
+                                     :x-max="elsnerXMax"
+                                     :y-max="140" />
                 <div class="d-flex flex-wrap gap-2 mt-2">
                   <v-chip color="primary" variant="tonal" size="small">
                     <v-icon start>mdi-dots-grid</v-icon>
@@ -512,14 +511,14 @@ const computeScoreDataFromConsultations = (consultations: StatisticsConsultation
   const realTime: RealTimePoint[] = [];
   const fixedInterval: RealTimePoint[] = [];
   const dates: Date[] = [];
-  
+
   // Create a mixed list of consultations and surgeries, sorted by date
-  const mixedItems: Array<{ 
-    type: 'consultation' | 'surgery'; 
-    data: CaseConsultation | { date: string; therapy?: string | null }; 
-    date: Date 
+  const mixedItems: Array<{
+    type: 'consultation' | 'surgery';
+    data: CaseConsultation | { date: string; therapy?: string | null };
+    date: Date
   }> = [];
-  
+
   // Add consultations
   consultations.forEach((consultation) => {
     const consultationDate = getConsultationDate(consultation);
@@ -528,14 +527,14 @@ const computeScoreDataFromConsultations = (consultations: StatisticsConsultation
     if (!consultationDate) {
       return;
     }
-    
+
     mixedItems.push({
       type: 'consultation',
       data: consultation,
       date: consultationDate
     });
   });
-  
+
   // Add surgeries
   surgeries.value.forEach((surgery) => {
     if (surgery.date) {
@@ -546,7 +545,7 @@ const computeScoreDataFromConsultations = (consultations: StatisticsConsultation
       });
     }
   });
-  
+
   // Sort by date
   mixedItems.sort((a, b) => a.date.getTime() - b.date.getTime());
 
@@ -571,7 +570,7 @@ const computeScoreDataFromConsultations = (consultations: StatisticsConsultation
       const consultation = item.data as CaseConsultation;
       const dateStr = item.date.toISOString();
       dates.push(item.date);
-      
+
       let aofasScore: number | null = null;
       let efasScore: number | null = null;
       let moxfqScore: number | null = null;
@@ -705,7 +704,7 @@ const fetchStatistics = async () => {
     const resp = await statisticsApi.getCaseStatistics({ caseId: caseId.value });
     // API wraps the payload in a response object
     statistics.value = (resp.responseObject as StatisticsWithSurgeries) ?? null;
-    
+
     // Extract surgeries from statistics if available
     if (statistics.value && statistics.value.surgeries) {
       surgeries.value = statistics.value.surgeries.map(s => ({
@@ -878,7 +877,7 @@ const generateSurgeryAnnotations = computed(() => {
       if (!surgery.date) return;
 
       const surgeryDate = new Date(surgery.date);
-      
+
       // Skip annotation if surgery is at or before the first consultation date
       // (it's obvious and doesn't need annotation)
       // if (surgeryDate.getTime() <= firstConsultationDate.getTime()) {

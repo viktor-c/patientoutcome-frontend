@@ -339,7 +339,7 @@ onMounted(async () => {
   <v-container fluid>
     <v-row>
       <v-col cols="12">
-        <h1 class="text-h4 mb-4">Backup Management</h1>
+        <h1 class="text-headline-large mb-4">Backup Management</h1>
       </v-col>
     </v-row>
 
@@ -414,7 +414,7 @@ onMounted(async () => {
                           <template v-slot:item="{ props, item }">
                             <v-list-item v-bind="props">
                               <template v-slot:subtitle>
-                                <span class="text-caption">{{ item.raw.subtitle }}</span>
+                                <span class="text-body-small">{{ item.subtitle }}</span>
                               </template>
                             </v-list-item>
                           </template>
@@ -487,7 +487,7 @@ onMounted(async () => {
     <v-dialog v-model="showRestoreDialog" max-width="800px" persistent>
       <v-card>
         <v-card-title>
-          <span class="text-h5">Restore Backup</span>
+          <span class="text-headline-small">Restore Backup</span>
         </v-card-title>
         <v-card-text>
           <v-alert v-if="currentMetadata?.isEncrypted" type="warning" class="mb-4">
@@ -538,13 +538,13 @@ onMounted(async () => {
                     <v-list-item-subtitle>
                       <div class="collection-details">
                         <div>
-                          <span class="text-caption">Backup: {{ item.backupCount }} docs</span>
-                          <span class="text-caption ml-4">Current: {{ item.currentCount }} docs</span>
+                          <span class="text-body-small">Backup: {{ item.backupCount }} docs</span>
+                          <span class="text-body-small ml-4">Current: {{ item.currentCount }} docs</span>
                         </div>
-                        <div class="text-caption">
+                        <div class="text-body-small">
                           Size: {{ formatBytes(item.sizeBytes || 0) }}
                         </div>
-                        <div v-if="item.backupLastModified" class="text-caption">
+                        <div v-if="item.backupLastModified" class="text-body-small">
                           Last modified: {{ formatDate(item.backupLastModified || '') }}
                         </div>
                       </div>

@@ -105,7 +105,7 @@ export class NotificationMailbox {
   }
 
   getMessageCount(): number {
-    return this.client.mailbox.exists ?? 0
+    return this.client.mailbox && this.client.mailbox.exists !== undefined ? this.client.mailbox.exists : 0
   }
 
   async waitForConfirmationMessage(afterCount: number, timeoutMs = 90_000): Promise<NotificationMailboxMessage> {
@@ -113,10 +113,11 @@ export class NotificationMailbox {
 
     while (Date.now() < deadline) {
       await this.client.noop()
-      const currentCount = this.client.mailbox.exists ?? 0
+      const currentCount = this.client.mailbox && this.client.mailbox.exists !== undefined ? this.client.mailbox.exists : 0
 
       if (currentCount > afterCount) {
         for await (const message of this.client.fetch(`${afterCount + 1}:*`, { source: true })) {
+          if (!message.source) continue
           const parsed = await simpleParser(message.source)
           const subject = parsed.subject ?? ''
           const text = parsed.text ?? ''

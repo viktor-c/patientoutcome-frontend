@@ -274,10 +274,10 @@ onMounted(() => {
 <template>
   <!-- Archived Code UI -->
   <v-container v-if="isArchivedCode" class="archived-code-container">
-    <v-row justify="center">
+    <v-row class="justify-center">
       <v-col cols="12" md="8" lg="6">
         <v-card class="pa-6 animate__animated animate__fadeIn">
-          <v-card-title class="text-h4 text-center mb-4">
+          <v-card-title class="text-headline-large text-center mb-4">
             <v-icon size="large" color="error" class="me-2">mdi-archive-alert</v-icon>
             {{ t('flow.archivedCodeTitle') }}
           </v-card-title>
@@ -304,10 +304,10 @@ onMounted(() => {
             </div>
 
             <div v-else>
-              <h3 class="text-h6 mb-3">{{ t('flow.reportIssueTitle') }}</h3>
+              <h3 class="text-title-large mb-3">{{ t('flow.reportIssueTitle') }}</h3>
 
               <v-alert type="warning" variant="tonal" density="compact" class="mb-4">
-                <div class="text-caption">
+                <div class="text-body-small">
                   <v-icon size="small" class="me-1">mdi-information</v-icon>
                   {{ t('flow.reportIssueNote') }}
                 </div>
@@ -324,7 +324,7 @@ onMounted(() => {
               <div class="mb-4">
                 <div v-if="loadingCaptcha" class="text-center py-4">
                   <v-progress-circular indeterminate color="primary"></v-progress-circular>
-                  <p class="text-caption mt-2">Loading captcha...</p>
+                  <p class="text-body-small mt-2">Loading captcha...</p>
                 </div>
                 <div v-else-if="captchaSvg">
                   <div class="captcha-container mb-2" v-html="captchaSvg"></div>
@@ -376,10 +376,10 @@ onMounted(() => {
 
   <!-- Normal Flow UI -->
   <v-container v-if="showUnavailableState && !showMessage && !isArchivedCode" class="py-8">
-    <v-row justify="center">
+    <v-row class="justify-center">
       <v-col cols="12" md="8" lg="6">
         <v-card class="pa-6">
-          <v-card-title class="text-h5 mb-2">
+          <v-card-title class="text-headline-small mb-2">
             <v-icon class="me-2" color="info">mdi-information-outline</v-icon>
             {{ t('flow.unavailableTitle') }}
           </v-card-title>
@@ -396,15 +396,16 @@ onMounted(() => {
             </p>
 
             <NotificationPreferences
-              v-if="showNotificationPreferences"
-              class="mt-4"
-              :case-access-token="patientCode" />
+                                     v-if="showNotificationPreferences"
+                                     class="mt-4"
+                                     :case-access-token="patientCode" />
 
             <div class="d-flex flex-wrap ga-2 mt-6">
               <v-btn color="primary" variant="outlined" prepend-icon="mdi-refresh" @click="validateCode">
                 {{ t('buttons.refresh') }}
               </v-btn>
-              <v-btn color="secondary" variant="text" prepend-icon="mdi-information-outline" @click="openCompletionInfo">
+              <v-btn color="secondary" variant="text" prepend-icon="mdi-information-outline"
+                     @click="openCompletionInfo">
                 {{ t('flow.openInformationPage') }}
               </v-btn>
             </div>
@@ -415,7 +416,7 @@ onMounted(() => {
   </v-container>
 
   <v-container v-show="!showMessage && !isArchivedCode && !showUnavailableState">
-    <v-row justify="center">
+    <v-row class="justify-center">
       <v-col cols="12" md="6">
         <h1 class="start animate__animated animate__fadeInUp" :class="{ 'move-to-top': moveToTop }">
           {{ t('flow.greeting') }}
@@ -426,7 +427,7 @@ onMounted(() => {
         </h2>
       </v-col>
     </v-row>
-    <v-row justify="center">
+    <v-row class="justify-center">
       <v-col cols="4">
         <v-text-field
                       v-if="showInput2"

@@ -97,7 +97,7 @@ const handleDeleteCase = () => {
         <div class="flex-grow-1">
           <div class="d-flex align-center mb-2">
             <v-icon class="me-2">mdi-folder</v-icon>
-            <span class="text-h6">{{ t('patientOverview.case') }} #{{ patientCase.externalId || patientCase.id }}</span>
+            <span class="text-title-large">{{ t('patientOverview.case') }} #{{ patientCase.externalId || patientCase.id }}</span>
             <v-chip
                     :color="getCaseStatusColor"
                     size="small"
@@ -105,11 +105,11 @@ const handleDeleteCase = () => {
               {{ t('patientOverview.caseDetails') }}
             </v-chip>
           </div>
-          <div class="text-body-2 text-medium-emphasis">
+          <div class="text-body-medium text-medium-emphasis">
             <strong>{{ t('patientOverview.mainDiagnosis') }}:</strong>
             {{ formatDiagnosisList(patientCase.mainDiagnosis) }}
           </div>
-          <div class="text-body-2 text-medium-emphasis">
+          <div class="text-body-medium text-medium-emphasis">
             <strong>{{ t('patientOverview.created') }}:</strong>
             {{ safeFormatDate(patientCase.createdAt, 'DD.MM.YYYY') }}
           </div>
@@ -141,7 +141,7 @@ const handleDeleteCase = () => {
         <!-- Case Details -->
         <v-col cols="6" lg="6">
           <v-card variant="outlined" class="mb-4">
-            <v-card-title class="text-h6">
+            <v-card-title class="text-title-large">
               <v-icon class="me-2">mdi-information</v-icon>
               {{ t('patientOverview.caseDetails') }}
             </v-card-title>
@@ -199,7 +199,7 @@ const handleDeleteCase = () => {
                 <v-list-item>
                   <v-list-item-title>{{ t('patientOverview.medicalHistory') }}</v-list-item-title>
                   <v-list-item-subtitle>{{ patientCase.medicalHistory || t('common.notAvailable')
-                    }}</v-list-item-subtitle>
+                  }}</v-list-item-subtitle>
                 </v-list-item>
 
                 <v-list-item v-if="patientCase.supervisors?.length">
@@ -228,7 +228,7 @@ const handleDeleteCase = () => {
           </v-card>
           <!-- Surgeries -->
           <v-card variant="outlined">
-            <v-card-title class="text-h6">
+            <v-card-title class="text-title-large">
               <div class="d-flex align-center w-100">
                 <v-icon class="me-2">mdi-content-cut</v-icon>
                 {{ t('patientOverview.surgeries') }}
@@ -302,7 +302,7 @@ const handleDeleteCase = () => {
   font-weight: 500;
 }
 
-.text-h6 {
+.text-title-large {
   font-weight: 600;
 }
 </style>

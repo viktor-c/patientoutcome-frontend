@@ -260,8 +260,8 @@ onMounted(async () => {
     <v-card class="mb-6">
       <v-card-title class="d-flex align-center justify-space-between flex-wrap ga-3">
         <div>
-          <div class="text-h5">{{ t('admin.notificationClients.title') }}</div>
-          <div class="text-body-2 text-medium-emphasis">{{ t('admin.notificationClients.description') }}</div>
+          <div class="text-headline-small">{{ t('admin.notificationClients.title') }}</div>
+          <div class="text-body-medium text-medium-emphasis">{{ t('admin.notificationClients.description') }}</div>
         </div>
         <div class="d-flex ga-2 flex-wrap align-center">
           <v-text-field
@@ -321,14 +321,14 @@ onMounted(async () => {
             <span v-else>-</span>
           </template>
           <template #item.userAgent="{ item }">
-            <div class="text-body-2 table-wrap">{{ item.userAgent || item.endpoint }}</div>
+            <div class="text-body-medium table-wrap">{{ item.userAgent || item.endpoint }}</div>
           </template>
           <template #item.createdAt="{ item }">{{ formatDateTime(item.createdAt) }}</template>
           <template #item.lastDeliveredAt="{ item }">{{ formatDateTime(item.lastDeliveredAt) }}</template>
           <template #bottom>
             <div class="d-flex justify-center align-center pa-4 flex-wrap ga-4">
               <v-pagination v-model="pushPage" :length="pushTotalPages" :total-visible="7" />
-              <span class="text-caption">
+              <span class="text-body-small">
                 {{ t('pagination.showing', paginationSummary(pushPage, filteredPushSubscriptions.length)) }}
               </span>
             </div>
@@ -389,7 +389,7 @@ onMounted(async () => {
           <template #bottom>
             <div class="d-flex justify-center align-center pa-4 flex-wrap ga-4">
               <v-pagination v-model="emailPage" :length="emailTotalPages" :total-visible="7" />
-              <span class="text-caption">
+              <span class="text-body-small">
                 {{ t('pagination.showing', paginationSummary(emailPage, filteredEmailContacts.length)) }}
               </span>
             </div>
@@ -446,7 +446,7 @@ onMounted(async () => {
           <template #bottom>
             <div class="d-flex justify-center align-center pa-4 flex-wrap ga-4">
               <v-pagination v-model="upcomingPage" :length="upcomingTotalPages" :total-visible="7" />
-              <span class="text-caption">
+              <span class="text-body-small">
                 {{ t('pagination.showing', paginationSummary(upcomingPage, filteredUpcomingNotifications.length)) }}
               </span>
             </div>
@@ -503,7 +503,7 @@ onMounted(async () => {
           <template #bottom>
             <div class="d-flex justify-center align-center pa-4 flex-wrap ga-4">
               <v-pagination v-model="recentPage" :length="recentTotalPages" :total-visible="7" />
-              <span class="text-caption">
+              <span class="text-body-small">
                 {{ t('pagination.showing', paginationSummary(recentPage, filteredRecentNotifications.length)) }}
               </span>
             </div>

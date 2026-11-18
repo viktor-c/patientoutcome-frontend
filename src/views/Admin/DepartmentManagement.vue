@@ -64,7 +64,7 @@
     <v-dialog v-model="dialog" max-width="600px">
       <v-card>
         <v-card-title>
-          <span class="text-h5">{{ dialogTitle }}</span>
+          <span class="text-headline-small">{{ dialogTitle }}</span>
         </v-card-title>
 
         <v-card-text>
@@ -158,7 +158,7 @@
     <!-- Delete Confirmation Dialog -->
     <v-dialog v-model="deleteDialog" max-width="500px">
       <v-card>
-        <v-card-title class="text-h5">
+        <v-card-title class="text-headline-small">
           {{ t('departmentManagement.confirmDelete') }}
         </v-card-title>
 
@@ -185,7 +185,7 @@
     <!-- Second Confirmation Dialog for Users Still Assigned -->
     <v-dialog v-model="usersAssignedDialog" max-width="600px">
       <v-card>
-        <v-card-title class="text-h5">
+        <v-card-title class="text-headline-small">
           {{ t('departmentManagement.usersStillAssigned') }}
         </v-card-title>
 

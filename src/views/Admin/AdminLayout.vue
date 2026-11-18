@@ -97,7 +97,7 @@ const currentRouteName = computed(() => route.name as string | undefined);
                          class="admin-drawer">
       <v-list density="compact" nav>
         <v-list-item class="pa-0 align-center">
-          <v-list-item-title v-if="!rail" class="text-h6 mb-2 ml-2">Admin Panel</v-list-item-title>
+          <v-list-item-title v-if="!rail" class="text-title-large mb-2 ml-2">Admin Panel</v-list-item-title>
           <v-spacer />
         </v-list-item>
 

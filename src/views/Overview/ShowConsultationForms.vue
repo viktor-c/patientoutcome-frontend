@@ -636,7 +636,7 @@ console.debug(`ShowConsultationForms.vue isSmallScreen: ${isSmallScreen.value}, 
         </v-card>
         <!--  -->
         <v-card v-else-if="showReviewOption" class="pa-6">
-          <v-card-title class="text-h5 text-center">
+          <v-card-title class="text-headline-small text-center">
             {{ t('flow.formsCompleted') }}
           </v-card-title>
           <v-card-text class="text-center">
@@ -651,7 +651,7 @@ console.debug(`ShowConsultationForms.vue isSmallScreen: ${isSmallScreen.value}, 
                      class="mb-4 text-left">
               <div class="d-flex flex-column">
                 <strong>{{ t('flow.incompleteFormsWarning', { count: incompleteForms.length }) }}</strong>
-                <span class="text-body-2 mt-2">{{ t('flow.incompleteFormsExplanation') }}</span>
+                <span class="text-body-medium mt-2">{{ t('flow.incompleteFormsExplanation') }}</span>
               </div>
             </v-alert>
             <!-- all forms completed -->
@@ -684,7 +684,7 @@ console.debug(`ShowConsultationForms.vue isSmallScreen: ${isSmallScreen.value}, 
           </v-card-actions>
         </v-card>
         <v-card v-else-if="isReviewMode && currentFormIndex >= forms.length" class="pa-6">
-          <v-card-title class="text-h5 text-center">
+          <v-card-title class="text-headline-small text-center">
             {{ t('flow.reviewComplete') }}
           </v-card-title>
           <v-card-text class="text-center">
@@ -702,11 +702,12 @@ console.debug(`ShowConsultationForms.vue isSmallScreen: ${isSmallScreen.value}, 
           </v-card-actions>
         </v-card>
         <v-card v-else-if="showReadyPrompt" class="pa-6 text-center">
-          <h2 class="text-h5 font-weight-bold mb-4">
+          <h2 class="text-headline-small font-weight-bold mb-4">
             {{ readyPromptMode === 'initial' ? t('flow.readyToStartTitle') : t('flow.readyForNextFormTitle') }}
           </h2>
-          <p class="mb-6 text-body-1 text-medium-emphasis">
-            {{ readyPromptMode === 'initial' ? t('flow.readyToStartDescription') : t('flow.readyForNextFormDescription') }}
+          <p class="mb-6 text-body-large text-medium-emphasis">
+            {{ readyPromptMode === 'initial' ? t('flow.readyToStartDescription') : t('flow.readyForNextFormDescription')
+            }}
           </p>
           <div class="d-flex justify-center flex-wrap ga-3">
             <v-btn color="primary" variant="elevated" size="large" @click="continueAfterReadyPrompt">
@@ -718,12 +719,12 @@ console.debug(`ShowConsultationForms.vue isSmallScreen: ${isSmallScreen.value}, 
           </div>
         </v-card>
         <FormCompletionCelebration
-          v-else-if="showFormCompletionCelebration"
-          :current="celebrationFormNumber"
-          :total="celebrationTotalForms"
-          :countdown-seconds="15"
-          @continue="continueAfterCelebration"
-          @timeout="handleCelebrationTimeout" />
+                                   v-else-if="showFormCompletionCelebration"
+                                   :current="celebrationFormNumber"
+                                   :total="celebrationTotalForms"
+                                   :countdown-seconds="15"
+                                   @continue="continueAfterCelebration"
+                                   @timeout="handleCelebrationTimeout" />
         <v-card v-else-if="currentForm" v-scroll="onScroll" ref="formContainer">
           <!-- <v-chip v-if="isReviewMode" color="info" class="ma-2" size="small">
             {{ t('flow.reviewModeLabel') }}

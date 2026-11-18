@@ -144,26 +144,24 @@ const login = async () => {
       <v-card-text>
         <!-- Session expired warning – shown when redirected back from a protected route -->
         <v-alert
-          v-if="sessionExpired"
-          type="warning"
-          variant="tonal"
-          class="mb-4"
-          closable
-        >
+                 v-if="sessionExpired"
+                 type="warning"
+                 variant="tonal"
+                 class="mb-4"
+                 closable>
           {{ t('login.sessionExpired') }}
         </v-alert>
         <v-form @submit.prevent="login">
           <v-text-field
-            v-model="username"
-            :label="t('login.username')"
-            outlined
-            dense
-            required
-            autocomplete="username"
-            autofocus
-            data-testid="login-username"
-            id="login-username"
-          ></v-text-field>
+                        v-model="username"
+                        :label="t('login.username')"
+                        outlined
+                        dense
+                        required
+                        autocomplete="username"
+                        autofocus
+                        data-testid="login-username"
+                        id="login-username"></v-text-field>
           <v-text-field
                         v-model="password"
                         :label="t('login.password')"
@@ -216,7 +214,7 @@ const login = async () => {
               </v-btn>
             </template>
           </div>
-          <div class="text-center mt-2 text-caption text-grey" v-if="!canSubmit">{{ t('login.fillFields') }}</div>
+          <div class="text-center mt-2 text-body-small text-grey" v-if="!canSubmit">{{ t('login.fillFields') }}</div>
         </v-form>
         <v-divider class="mt-4"></v-divider>
         <div class="text-center mt-4">

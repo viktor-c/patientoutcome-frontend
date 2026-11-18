@@ -101,7 +101,7 @@ const save = () => {
   <v-dialog :model-value="show" max-width="600" @update:model-value="emit('update:show', $event)">
     <v-card v-if="editedUser">
       <v-card-title class="py-3 d-flex justify-space-between align-center">
-        <span class="text-h5">Edit User</span>
+        <span class="text-headline-small">Edit User</span>
         <v-btn icon="mdi-close" size="small" variant="text" @click="close" />
       </v-card-title>
 

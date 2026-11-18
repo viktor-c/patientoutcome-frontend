@@ -51,8 +51,8 @@
               </v-chip>
             </template>
 
-            <v-card elevation="2" class="mb-2">
-              <v-card-title class="text-body-1 py-2">
+            <v-card elevation="1" class="mb-2">
+              <v-card-title class="text-body-large py-2">
                 <div class="d-flex align-center">
                   <span>{{ formatDate(version.changedAt) }}</span>
                   <v-chip
@@ -79,10 +79,10 @@
               </v-card-subtitle>
 
               <v-card-text class="py-2">
-                <div v-if="version.changeNotes" class="text-body-2">
+                <div v-if="version.changeNotes" class="text-body-medium">
                   {{ version.changeNotes }}
                 </div>
-                <div v-else class="text-body-2 text-medium-emphasis">
+                <div v-else class="text-body-medium text-medium-emphasis">
                   No notes provided
                 </div>
               </v-card-text>
@@ -160,7 +160,7 @@
                       rows="3"
                       variant="outlined" />
 
-          <div class="text-caption text-medium-emphasis mt-2">
+          <div class="text-body-small text-medium-emphasis mt-2">
             Default note: "Restored from version {{ versionToRestore }}"
           </div>
         </v-card-text>

@@ -32,9 +32,9 @@ onMounted(() => {
 
 <template>
   <v-container class="pa-6 d-flex justify-center align-center" style="min-height: 100vh;">
-    <v-card class="text-center pa-8" elevation="2" max-width="400">
+    <v-card class="text-center pa-8" elevation="1" max-width="400">
       <v-icon icon="mdi-logout" size="64" color="primary" class="mb-4" />
-      <div class="text-h6 mb-4">{{ t('logout.processing') }}</div>
+      <div class="text-title-large mb-4">{{ t('logout.processing') }}</div>
       <v-progress-circular indeterminate color="primary" size="32" />
     </v-card>
   </v-container>

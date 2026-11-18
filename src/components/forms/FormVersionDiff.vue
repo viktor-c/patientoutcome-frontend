@@ -14,11 +14,10 @@
             v{{ version2 }}
           </v-chip>
           <v-btn
-            icon="mdi-close"
-            variant="text"
-            color="white"
-            @click="dialog = false"
-          />
+                 icon="mdi-close"
+                 variant="text"
+                 color="white"
+                 @click="dialog = false" />
         </div>
       </v-card-title>
 
@@ -40,11 +39,10 @@
             <div v-if="intermediateChanges.length > 0">
               <strong>{{ intermediateChanges.length }} intermediate changes</strong> between these versions.
               <v-btn
-                size="small"
-                variant="text"
-                @click="showIntermediate = !showIntermediate"
-                class="ml-2"
-              >
+                     size="small"
+                     variant="text"
+                     @click="showIntermediate = !showIntermediate"
+                     class="ml-2">
                 {{ showIntermediate ? 'Hide' : 'Show' }} Details
               </v-btn>
             </div>
@@ -55,26 +53,25 @@
 
           <!-- Intermediate Changes Panel -->
           <v-expand-transition>
-            <v-card v-if="showIntermediate && intermediateChanges.length > 0" class="ma-4 mb-2" elevation="2">
-              <v-card-title class="text-h6 bg-grey-lighten-4">
+            <v-card v-if="showIntermediate && intermediateChanges.length > 0" class="ma-4 mb-2" elevation="1">
+              <v-card-title class="text-title-large bg-grey-lighten-4">
                 Intermediate Changes
               </v-card-title>
               <v-card-text>
                 <v-timeline density="compact" side="end">
                   <v-timeline-item
-                    v-for="change in intermediateChanges"
-                    :key="change.version"
-                    dot-color="info"
-                    size="small"
-                  >
+                                   v-for="change in intermediateChanges"
+                                   :key="change.version"
+                                   dot-color="info"
+                                   size="small">
                     <template #opposite>
                       <v-chip size="small">v{{ change.version }}</v-chip>
                     </template>
-                    <div class="text-body-2">
+                    <div class="text-body-medium">
                       <strong>{{ formatDate(change.changedAt) }}</strong>
                       by {{ change.changedBy }}
                     </div>
-                    <div v-if="change.changeNotes" class="text-caption text-medium-emphasis mt-1">
+                    <div v-if="change.changeNotes" class="text-body-small text-medium-emphasis mt-1">
                       {{ change.changeNotes }}
                     </div>
                   </v-timeline-item>
@@ -87,13 +84,13 @@
           <v-row no-gutters class="ma-0">
             <!-- Version 1 (Older) -->
             <v-col cols="12" md="6" class="pa-4 border-e">
-              <v-card elevation="2" class="mb-4">
+              <v-card elevation="1" class="mb-4">
                 <v-card-title class="bg-red-lighten-5">
                   <v-icon class="mr-2" color="error">mdi-file-document-outline</v-icon>
                   Version {{ version1 }} (Older)
                 </v-card-title>
                 <v-card-text class="pa-2">
-                  <div class="text-caption">
+                  <div class="text-body-small">
                     <strong>Date:</strong> {{ formatDate(compareData.v1.changedAt) }}<br />
                     <strong>Changed by:</strong> {{ compareData.v1.changedBy }}<br />
                     <strong>Notes:</strong> {{ compareData.v1.changeNotes || 'No notes provided' }}
@@ -104,7 +101,7 @@
               <v-card elevation="1">
                 <v-card-text>
                   <div class="form-data-display">
-                    <pre class="text-caption">{{ formatFormData(compareData.v1.rawData) }}</pre>
+                    <pre class="text-body-small">{{ formatFormData(compareData.v1.rawData) }}</pre>
                   </div>
                 </v-card-text>
               </v-card>
@@ -112,13 +109,13 @@
 
             <!-- Version 2 (Newer) -->
             <v-col cols="12" md="6" class="pa-4">
-              <v-card elevation="2" class="mb-4">
+              <v-card elevation="1" class="mb-4">
                 <v-card-title class="bg-green-lighten-5">
                   <v-icon class="mr-2" color="success">mdi-file-document</v-icon>
                   Version {{ version2 }} (Newer)
                 </v-card-title>
                 <v-card-text class="pa-2">
-                  <div class="text-caption">
+                  <div class="text-body-small">
                     <strong>Date:</strong> {{ formatDate(compareData.v2.changedAt) }}<br />
                     <strong>Changed by:</strong> {{ compareData.v2.changedBy }}<br />
                     <strong>Notes:</strong> {{ compareData.v2.changeNotes || 'No notes provided' }}
@@ -129,7 +126,7 @@
               <v-card elevation="1">
                 <v-card-text>
                   <div class="form-data-display">
-                    <pre class="text-caption">{{ formatFormData(compareData.v2.rawData) }}</pre>
+                    <pre class="text-body-small">{{ formatFormData(compareData.v2.rawData) }}</pre>
                   </div>
                 </v-card-text>
               </v-card>
@@ -146,11 +143,10 @@
         </v-btn>
         <v-spacer />
         <v-btn
-          color="primary"
-          variant="elevated"
-          @click="exportComparison"
-          :disabled="!compareData"
-        >
+               color="primary"
+               variant="elevated"
+               @click="exportComparison"
+               :disabled="!compareData">
           <v-icon start>mdi-download</v-icon>
           Export Comparison
         </v-btn>

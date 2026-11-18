@@ -270,31 +270,31 @@ const createConsultationsFromBlueprints = async () => {
     })
 
     // Create all consultations
-        // Assign formAccessCode to at most one consultation.
-        // If any already-created consultation already has a code, strip codes from all blueprint entries.
-        // Otherwise give the code to: (1) the entry with timeDelta '0d', or (2) the one closest to now.
-        const manualConsultationHasCode = createdConsultations.value.some(c => !!c.formAccessCode)
-        const anyCode = consultationsToCreate.value.find(c => !!c.formAccessCode)?.formAccessCode
-        if (anyCode !== undefined) {
-          if (manualConsultationHasCode) {
-            consultationsToCreate.value = consultationsToCreate.value.map(c => ({ ...c, formAccessCode: undefined }))
-          } else {
-            const isZeroDelta = (td: string) => /^[+]?0[dD]$/.test(td.trim())
-            let designatedIndex = consultationsToCreate.value.findIndex(c => isZeroDelta(c.timeDelta))
-            if (designatedIndex === -1) {
-              const now = Date.now()
-              let minDiff = Infinity
-              consultationsToCreate.value.forEach((c, i) => {
-                const diff = Math.abs(new Date(c.calculatedDate).getTime() - now)
-                if (diff < minDiff) { minDiff = diff; designatedIndex = i }
-              })
-            }
-            consultationsToCreate.value = consultationsToCreate.value.map((c, i) => ({
-              ...c,
-              formAccessCode: i === designatedIndex ? anyCode : undefined,
-            }))
-          }
+    // Assign formAccessCode to at most one consultation.
+    // If any already-created consultation already has a code, strip codes from all blueprint entries.
+    // Otherwise give the code to: (1) the entry with timeDelta '0d', or (2) the one closest to now.
+    const manualConsultationHasCode = createdConsultations.value.some(c => !!c.formAccessCode)
+    const anyCode = consultationsToCreate.value.find(c => !!c.formAccessCode)?.formAccessCode
+    if (anyCode !== undefined) {
+      if (manualConsultationHasCode) {
+        consultationsToCreate.value = consultationsToCreate.value.map(c => ({ ...c, formAccessCode: undefined }))
+      } else {
+        const isZeroDelta = (td: string) => /^[+]?0[dD]$/.test(td.trim())
+        let designatedIndex = consultationsToCreate.value.findIndex(c => isZeroDelta(c.timeDelta))
+        if (designatedIndex === -1) {
+          const now = Date.now()
+          let minDiff = Infinity
+          consultationsToCreate.value.forEach((c, i) => {
+            const diff = Math.abs(new Date(c.calculatedDate).getTime() - now)
+            if (diff < minDiff) { minDiff = diff; designatedIndex = i }
+          })
         }
+        consultationsToCreate.value = consultationsToCreate.value.map((c, i) => ({
+          ...c,
+          formAccessCode: i === designatedIndex ? anyCode : undefined,
+        }))
+      }
+    }
 
     const newConsultations: (Consultation & { blueprintTitle?: string })[] = []
     for (const consultationData of consultationsToCreate.value) {
@@ -777,7 +777,8 @@ defineExpose({
                             color="info"
                             variant="outlined"
                             class="mr-2">
-                      {{ formatLocalizedCustomDate(calculateBlueprintDate(blueprint.timeDelta).toDate(), dateFormats.shortDate) }}
+                      {{ formatLocalizedCustomDate(calculateBlueprintDate(blueprint.timeDelta).toDate(),
+                        dateFormats.shortDate) }}
                     </v-chip>
                     <div v-if="blueprint.tags && blueprint.tags.length > 0">
                       <v-chip
@@ -812,28 +813,30 @@ defineExpose({
               </v-chip>
 
               <v-list v-if="selectedBlueprints.length > 0" class="selected-list">
-              <v-list-item
-                           v-for="blueprint in sortedSelectedBlueprints"
-                           :key="blueprint.id || blueprint.title"
-                           class="selected-item">
-                <div>
-                  <v-list-item-title class="font-weight-medium">
-                    {{ blueprint.title }}
-                  </v-list-item-title>
-                  <v-list-item-subtitle>
-                    {{ formatLocalizedCustomDate(calculateBlueprintDate(blueprint.timeDelta).toDate(), dateFormats.longDate) }}
-                  </v-list-item-subtitle>
-                </div>
+                <v-list-item
+                             v-for="blueprint in sortedSelectedBlueprints"
+                             :key="blueprint.id || blueprint.title"
+                             class="selected-item">
+                  <div>
+                    <v-list-item-title class="font-weight-medium">
+                      {{ blueprint.title }}
+                    </v-list-item-title>
+                    <v-list-item-subtitle>
+                      {{ formatLocalizedCustomDate(calculateBlueprintDate(blueprint.timeDelta).toDate(),
+                        dateFormats.longDate)
+                      }}
+                    </v-list-item-subtitle>
+                  </div>
 
-                <template v-slot:append>
-                  <v-btn
-                         icon="mdi-close"
-                         size="small"
-                         variant="text"
-                         color="error"
-                         @click="removeBlueprint(blueprint)" />
-                </template>
-              </v-list-item>
+                  <template v-slot:append>
+                    <v-btn
+                           icon="mdi-close"
+                           size="small"
+                           variant="text"
+                           color="error"
+                           @click="removeBlueprint(blueprint)" />
+                  </template>
+                </v-list-item>
               </v-list>
 
               <!-- Empty selected state -->
@@ -847,8 +850,8 @@ defineExpose({
               <v-card v-if="surgeryDate" outlined class="mt-4">
                 <v-card-text>
                   <h4>{{ t('consultation.referenceDate') }}</h4>
-                  <p class="text-body-2">{{ formatLocalizedCustomDate(surgeryDate, dateFormats.longDate) }}</p>
-                  <p class="text-caption text-grey">
+                  <p class="text-body-medium">{{ formatLocalizedCustomDate(surgeryDate, dateFormats.longDate) }}</p>
+                  <p class="text-body-small text-grey">
                     {{ t('consultation.consultationTimesCalculated') }}
                   </p>
                 </v-card-text>

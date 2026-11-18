@@ -258,11 +258,11 @@ const softDeleteSelectedPatients = async () => {
 <template>
   <v-container class="w-100">
     <NotFoundErrorPage
-                      v-if="viewLoadError"
-                      :title="t('common.errorLoadingData')"
-                      :message="viewLoadErrorMessage"
-                      :button-text="t('buttons.retry')"
-                      @retry="retryLoad" />
+                       v-if="viewLoadError"
+                       :title="t('common.errorLoadingData')"
+                       :message="viewLoadErrorMessage"
+                       :button-text="t('buttons.retry')"
+                       @retry="retryLoad" />
 
     <v-card v-else>
       <v-tabs v-model="activeTab" bg-color="primary">
@@ -402,7 +402,7 @@ const softDeleteSelectedPatients = async () => {
                                 :length="totalPages"
                                 :total-visible="7"
                                 @update:modelValue="handlePageChange"></v-pagination>
-                  <span class="ml-4 text-caption">
+                  <span class="ml-4 text-body-small">
                     {{ t('pagination.showing', {
                       start: (currentPage - 1) * itemsPerPage + 1,
                       end: Math.min(currentPage * itemsPerPage, totalPatients),

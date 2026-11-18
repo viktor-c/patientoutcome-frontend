@@ -682,7 +682,7 @@ const confirmCascadeDelete = async (selectedOptions: Record<string, boolean>) =>
               v-model="showDeleteSurgeryConfirmDialog"
               max-width="400px">
       <v-card>
-        <v-card-title class="text-h5 text-error">
+        <v-card-title class="text-headline-small text-error">
           {{ t('alerts.general.confirmDeletion') }}
         </v-card-title>
 
@@ -731,7 +731,7 @@ const confirmCascadeDelete = async (selectedOptions: Record<string, boolean>) =>
   font-weight: 500;
 }
 
-.text-h6 {
+.text-title-large {
   font-weight: 600;
 }
 </style>

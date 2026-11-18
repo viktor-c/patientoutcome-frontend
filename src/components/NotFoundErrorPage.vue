@@ -19,7 +19,7 @@ const onRetry = () => {
       <v-icon class="binoculars">mdi-binoculars</v-icon>
     </div>
 
-    <h2 class="text-h5 mb-2">{{ title }}</h2>
+    <h2 class="text-headline-small mb-2">{{ title }}</h2>
     <p class="text-medium-emphasis mb-5">{{ message }}</p>
 
     <v-btn color="primary" @click="onRetry">

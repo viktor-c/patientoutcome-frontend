@@ -1,24 +1,22 @@
 <template>
   <v-container class="feedback-container" max-width="600">
     <v-snackbar
-      v-model="submitSuccess"
-      color="success"
-      location="top"
-      :timeout="1500"
-    >
+                v-model="submitSuccess"
+                color="success"
+                location="top"
+                :timeout="1500">
       {{ t('feedback.successMessage') }}
     </v-snackbar>
 
     <v-snackbar
-      v-model="errorSnackbarOpen"
-      color="error"
-      location="top"
-    >
+                v-model="errorSnackbarOpen"
+                color="error"
+                location="top">
       {{ submitError }}
     </v-snackbar>
 
     <v-card class="pa-6">
-      <v-card-title class="text-h5 text-center mb-4">
+      <v-card-title class="text-headline-small text-center mb-4">
         <v-icon class="mr-2">mdi-message-text-outline</v-icon>
         {{ t('feedback.title') }}
       </v-card-title>
@@ -29,75 +27,69 @@
 
       <v-form ref="formRef" v-model="valid" @submit.prevent="submitFeedback">
         <v-text-field
-          v-model="form.name"
-          :label="t('feedback.name')"
-          :placeholder="t('feedback.namePlaceholder')"
-          prepend-inner-icon="mdi-account"
-          variant="outlined"
-          class="mb-3"
-        />
+                      v-model="form.name"
+                      :label="t('feedback.name')"
+                      :placeholder="t('feedback.namePlaceholder')"
+                      prepend-inner-icon="mdi-account"
+                      variant="outlined"
+                      class="mb-3" />
 
         <v-text-field
-          v-model="form.email"
-          :label="t('feedback.email')"
-          :placeholder="t('feedback.emailPlaceholder')"
-          :rules="emailRules"
-          prepend-inner-icon="mdi-email"
-          type="email"
-          variant="outlined"
-          class="mb-3"
-        />
+                      v-model="form.email"
+                      :label="t('feedback.email')"
+                      :placeholder="t('feedback.emailPlaceholder')"
+                      :rules="emailRules"
+                      prepend-inner-icon="mdi-email"
+                      type="email"
+                      variant="outlined"
+                      class="mb-3" />
 
         <v-textarea
-          v-model="form.message"
-          :label="t('feedback.message')"
-          :placeholder="t('feedback.messagePlaceholder')"
-          :rules="messageRules"
-          prepend-inner-icon="mdi-text"
-          variant="outlined"
-          rows="5"
-          required
-          class="mb-3"
-        />
+                    v-model="form.message"
+                    :label="t('feedback.message')"
+                    :placeholder="t('feedback.messagePlaceholder')"
+                    :rules="messageRules"
+                    prepend-inner-icon="mdi-text"
+                    variant="outlined"
+                    rows="5"
+                    required
+                    class="mb-3" />
 
         <!-- Server-side Captcha -->
         <v-card variant="outlined" class="mb-4 pa-4">
           <div class="d-flex align-center justify-space-between">
             <div class="captcha-question">
               <v-icon class="mr-2">mdi-shield-check-outline</v-icon>
-              <span v-if="captchaLoading" class="text-body-1">{{ t('feedback.captchaLoading') }}</span>
+              <span v-if="captchaLoading" class="text-body-large">{{ t('feedback.captchaLoading') }}</span>
               <div v-else v-html="captchaSvg" class="captcha-svg"></div>
             </div>
-            <v-btn 
-              icon
-              variant="text"
-              size="small"
-              :loading="captchaLoading"
-              @click="fetchCaptcha"
-              :title="t('feedback.refreshCaptcha')"
-            >
+            <v-btn
+                   icon
+                   variant="text"
+                   size="small"
+                   :loading="captchaLoading"
+                   @click="fetchCaptcha"
+                   :title="t('feedback.refreshCaptcha')">
               <v-icon>mdi-refresh</v-icon>
             </v-btn>
           </div>
           <v-text-field
-            v-model="form.captchaAnswer"
-            :label="t('feedback.captchaLabel')"
-            :rules="captchaRules"
-            variant="outlined"
-            class="mt-3"
-            density="compact"
-            :disabled="captchaLoading || !captchaId"
-          />
+                        v-model="form.captchaAnswer"
+                        :label="t('feedback.captchaLabel')"
+                        :rules="captchaRules"
+                        variant="outlined"
+                        class="mt-3"
+                        density="compact"
+                        :disabled="captchaLoading || !captchaId" />
         </v-card>
 
         <v-btn
-          type="submit"
-          color="primary"
-          size="large"
-          block
-          :loading="loading"
-          :disabled="!valid || loading || !captchaId"
-        >
+               type="submit"
+               color="primary"
+               size="large"
+               block
+               :loading="loading"
+               :disabled="!valid || loading || !captchaId">
           <v-icon class="mr-2">mdi-send</v-icon>
           {{ t('feedback.submit') }}
         </v-btn>
@@ -144,13 +136,13 @@ const captchaSvg = ref('')
 const fetchCaptcha = async () => {
   captchaLoading.value = true
   form.captchaAnswer = ''
-  
+
   try {
     const response = await feedbackApi.getCaptcha()
     console.debug('Captcha response:', response)
 
     const captchaData = response.responseObject as unknown as { captchaId?: string; captchaSvg?: string } | undefined
-    
+
     if (response.success && captchaData?.captchaId) {
       captchaId.value = captchaData.captchaId
       captchaSvg.value = captchaData.captchaSvg ?? ''

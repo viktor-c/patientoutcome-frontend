@@ -40,7 +40,7 @@
 
           <!-- Roles and User Count -->
           <v-card variant="outlined" class="mb-4">
-            <v-card-title class="text-subtitle-1">
+            <v-card-title class="text-body-large">
               {{ t('batchUserCreation.roleConfiguration') }}
             </v-card-title>
             <v-card-text>
@@ -60,7 +60,7 @@
 
           <!-- Expiry Configuration -->
           <v-card variant="outlined" class="mb-4">
-            <v-card-title class="text-subtitle-1">
+            <v-card-title class="text-body-large">
               {{ t('batchUserCreation.expiryConfiguration') }}
             </v-card-title>
             <v-card-text>
