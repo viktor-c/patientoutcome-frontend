@@ -3,6 +3,7 @@ import { ref, onMounted, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDateFormat } from '@/composables/useDateFormat'
 import { useFormValidation } from '@/composables/useFormValidation'
+import type { Dayjs } from 'dayjs'
 import {
   type Surgery,
   type CreateSurgerySchema,
@@ -103,9 +104,10 @@ const formSubmitted = ref(false)
 // Time of day for the surgery (HH:mm)
 const timeOfDay = ref<string | null>(null)
 
-// Date picker dialog state and temporary date used inside the picker
+// Date picker dialog state and temporary date/time used inside the picker
 const dateDialog = ref(false)
-const tempDate = ref<Date | null>(null)
+const tempDate = ref<Dayjs | null>(null)
+const tempTime = ref<string | null>(null)
 
 // Responsive fullscreen for very small devices
 const isFullscreen = ref(false)
@@ -202,18 +204,19 @@ const handleSurgeryDateInputBlur = () => {
 }
 
 function openDateDialog() {
-  // Initialize tempDate from the current surgeryDate
+  // Initialize tempDate and tempTime from the current surgeryDate
   const raw = form.value.surgeryDate
   if (raw) {
-    const utcDateOnly = dayjs.utc(raw).format('YYYY-MM-DD')
-    const parsedDate = dayjs(`${utcDateOnly}T12:00:00`)
-    tempDate.value = parsedDate.isValid()
-      ? new Date(parsedDate.toISOString())
-      : new Date(dayjs.utc().toISOString())
+    // Parse as UTC
+    const utcDate = dayjs.utc(raw)
+    // Store as dayjs object - v-date-picker expects this format
+    tempDate.value = utcDate
+    tempTime.value = utcDate.format('HH:mm')
   } else {
-    tempDate.value = new Date(dayjs.utc().toISOString())
+    tempDate.value = dayjs.utc()
+    tempTime.value = '11:00'
   }
-  console.debug('Initialized tempDate:', tempDate.value)
+  console.debug('Initialized tempDate:', tempDate.value?.format('YYYY-MM-DD'), 'tempTime:', tempTime.value)
   dateDialog.value = true
 }
 
@@ -222,15 +225,16 @@ function cancelDateDialog() {
 }
 
 function saveDateFromDialog() {
-  console.debug('Saving date from dialog - raw type:', typeof tempDate.value)
-  console.debug('Saving date from dialog - raw value:', tempDate.value)
+  console.debug('Saving date from dialog - raw types:', typeof tempDate.value, typeof tempTime.value)
+  console.debug('Saving date from dialog - raw values:', tempDate.value, tempTime.value)
 
   if (!tempDate.value) {
     notifierStore.notify('Date is required', 'error')
     return
   }
 
-  const dateString = dayjs(tempDate.value).format('YYYY-MM-DD')
+  // tempDate is a dayjs object from v-date-picker, so format it explicitly
+  const dateString = tempDate.value.format('YYYY-MM-DD')
 
   // Always use 11:00 for timezone consistency
   const timeString = '11:00'
@@ -836,21 +840,15 @@ defineExpose({
               </template>
             </v-text-field>
 
-            <!-- Small dialog containing VueDatePicker for date-only selection -->
+            <!-- Small dialog containing the Vuetify date picker and a time picker -->
             <!-- width set larger for big screens; card has max-width to remain responsive on small screens -->
             <v-dialog v-model="dateDialog" persistent :fullscreen="isFullscreen" max-width="400px">
               <v-card class="pa-2" style="max-width:95vw;">
                 <v-card-title>{{ t('surgery.surgeryDate') }}</v-card-title>
                 <v-card-text>
-                  <VueDatePicker
-                                 v-model="tempDate"
-                                 inline
-                                 auto-apply
-                                 :range="false"
-                                 :enable-time-picker="false"
-                                 :multi-calendars="{ count: 2, static: true }"
-                                 :text-input="false"
-                                 week-num-name="Wo" />
+                  <v-date-picker v-model="tempDate" show-adjacent-months first-day-of-week="0" show-week />
+                  <!-- <v-col cols="12" md="5" class="d-flex flex-column justify-center">
+                      <v-time-picker v-model="tempTime" format="24hr" /> -->
                 </v-card-text>
                 <v-card-actions>
                   <v-spacer />
