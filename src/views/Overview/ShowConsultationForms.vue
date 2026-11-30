@@ -713,9 +713,6 @@ console.debug(`ShowConsultationForms.vue isSmallScreen: ${isSmallScreen.value}, 
             <v-btn color="primary" variant="elevated" size="large" @click="continueAfterReadyPrompt">
               {{ t('flow.readyToStartButton') }}
             </v-btn>
-            <v-btn color="secondary" variant="outlined" size="large" @click="closeReadyPrompt">
-              {{ t('flow.readyToStartLater') }}
-            </v-btn>
           </div>
         </v-card>
         <FormCompletionCelebration
