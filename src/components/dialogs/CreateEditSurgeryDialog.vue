@@ -3,7 +3,6 @@ import { ref, onMounted, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDateFormat } from '@/composables/useDateFormat'
 import { useFormValidation } from '@/composables/useFormValidation'
-import type { Dayjs } from 'dayjs'
 import {
   type Surgery,
   type CreateSurgerySchema,
@@ -104,30 +103,9 @@ const formSubmitted = ref(false)
 // Time of day for the surgery (HH:mm)
 const timeOfDay = ref<string | null>(null)
 
-// Date picker dialog state and temporary date/time used inside the picker
+// Date picker state and temporary date used inside the picker
 const dateDialog = ref(false)
-const tempDate = ref<Dayjs | null>(null)
-const tempTime = ref<string | null>(null)
-
-// Responsive fullscreen for very small devices
-const isFullscreen = ref(false)
-
-onMounted(() => {
-  const mq = window.matchMedia('(max-width:600px)')
-  // Initialize
-  isFullscreen.value = mq.matches
-  const handler = (e: MediaQueryListEvent) => {
-    isFullscreen.value = e.matches
-  }
-  // Add listener (supports modern browsers)
-  if (mq.addEventListener) mq.addEventListener('change', handler)
-  else mq.addListener(handler)
-
-  onUnmounted(() => {
-    if (mq.removeEventListener) mq.removeEventListener('change', handler)
-    else mq.removeListener(handler)
-  })
-})
+const tempDate = ref<Date | null>(null)
 
 const isEditingSurgeryDateInput = ref(false)
 const surgeryDateInputDraft = ref('')
@@ -204,19 +182,18 @@ const handleSurgeryDateInputBlur = () => {
 }
 
 function openDateDialog() {
-  // Initialize tempDate and tempTime from the current surgeryDate
+  // Initialize tempDate from the current surgeryDate
   const raw = form.value.surgeryDate
   if (raw) {
-    // Parse as UTC
-    const utcDate = dayjs.utc(raw)
-    // Store as dayjs object - v-date-picker expects this format
-    tempDate.value = utcDate
-    tempTime.value = utcDate.format('HH:mm')
+    const utcDateOnly = dayjs.utc(raw).format('YYYY-MM-DD')
+    const parsedDate = dayjs(`${utcDateOnly}T12:00:00`)
+    tempDate.value = parsedDate.isValid()
+      ? new Date(parsedDate.toISOString())
+      : new Date(dayjs.utc().toISOString())
   } else {
-    tempDate.value = dayjs.utc()
-    tempTime.value = '11:00'
+    tempDate.value = new Date(dayjs.utc().toISOString())
   }
-  console.debug('Initialized tempDate:', tempDate.value?.format('YYYY-MM-DD'), 'tempTime:', tempTime.value)
+  console.debug('Initialized tempDate:', tempDate.value)
   dateDialog.value = true
 }
 
@@ -225,16 +202,15 @@ function cancelDateDialog() {
 }
 
 function saveDateFromDialog() {
-  console.debug('Saving date from dialog - raw types:', typeof tempDate.value, typeof tempTime.value)
-  console.debug('Saving date from dialog - raw values:', tempDate.value, tempTime.value)
+  console.debug('Saving date from dialog - raw type:', typeof tempDate.value)
+  console.debug('Saving date from dialog - raw value:', tempDate.value)
 
   if (!tempDate.value) {
     notifierStore.notify('Date is required', 'error')
     return
   }
 
-  // tempDate is a dayjs object from v-date-picker, so format it explicitly
-  const dateString = tempDate.value.format('YYYY-MM-DD')
+  const dateString = dayjs(tempDate.value).format('YYYY-MM-DD')
 
   // Always use 11:00 for timezone consistency
   const timeString = '11:00'
@@ -262,6 +238,27 @@ function saveDateFromDialog() {
   form.value.surgeryDate = utcDateTime.toISOString()
   dateDialog.value = false
 }
+
+const handleEscapeKey = (event: KeyboardEvent) => {
+  if (event.key !== 'Escape') return
+
+  if (dateDialog.value) {
+    cancelDateDialog()
+    event.preventDefault()
+    event.stopPropagation()
+    return
+  }
+
+  emit('cancel')
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleEscapeKey)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleEscapeKey)
+})
 
 // Anaesthesia types management
 const availableAnaesthesiaTypes = ref<AnaesthesiaType[]>([])
@@ -840,15 +837,19 @@ defineExpose({
               </template>
             </v-text-field>
 
-            <!-- Small dialog containing the Vuetify date picker and a time picker -->
-            <!-- width set larger for big screens; card has max-width to remain responsive on small screens -->
-            <v-dialog v-model="dateDialog" persistent :fullscreen="isFullscreen" max-width="400px">
-              <v-card class="pa-2" style="max-width:95vw;">
+            <v-expand-transition>
+              <v-card v-if="dateDialog" class="pa-2 mt-2 surgery-inline-date-picker">
                 <v-card-title>{{ t('surgery.surgeryDate') }}</v-card-title>
                 <v-card-text>
-                  <v-date-picker v-model="tempDate" show-adjacent-months first-day-of-week="0" show-week />
-                  <!-- <v-col cols="12" md="5" class="d-flex flex-column justify-center">
-                      <v-time-picker v-model="tempTime" format="24hr" /> -->
+                  <VueDatePicker
+                                 v-model="tempDate"
+                                 inline
+                                 auto-apply
+                                 :range="false"
+                                 :enable-time-picker="false"
+                                 :multi-calendars="{ count: 2, static: true }"
+                                 :text-input="false"
+                                 week-num-name="Wo" />
                 </v-card-text>
                 <v-card-actions>
                   <v-spacer />
@@ -857,7 +858,7 @@ defineExpose({
                     {{ t('buttons.selectTimeDateText') }}</v-btn>
                 </v-card-actions>
               </v-card>
-            </v-dialog>
+            </v-expand-transition>
 
           </v-col>
           <v-col cols="12" md="6">
@@ -1031,6 +1032,10 @@ defineExpose({
   border-color: rgb(var(--v-theme-primary));
   border-width: 2px;
   outline: none;
+}
+
+.surgery-inline-date-picker {
+  overflow-x: auto;
 }
 
 .operation-side-select :deep(.v-field) {

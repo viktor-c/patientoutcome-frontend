@@ -152,7 +152,7 @@ describe('CreateEditSurgeryDialog.vue', () => {
           VSelect: true,
           VTextField: true,
           VCombobox: true,
-          VDatePicker: true,
+          VueDatePicker: true,
         },
       },
     })
@@ -492,6 +492,34 @@ describe('CreateEditSurgeryDialog.vue', () => {
 
       vm.cancelDateDialog()
       expect(vm.dateDialog).toBe(false)
+    })
+
+    it('should close inline date picker on Escape', async () => {
+      const wrapper = mountComponent()
+      await flushPromises()
+
+      const vm = wrapper.vm as unknown as {
+        openDateDialog: () => void
+        dateDialog: boolean
+      }
+
+      vm.openDateDialog()
+      expect(vm.dateDialog).toBe(true)
+
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+      await flushPromises()
+
+      expect(vm.dateDialog).toBe(false)
+    })
+
+    it('should emit cancel on Escape when date picker is closed', async () => {
+      const wrapper = mountComponent()
+      await flushPromises()
+
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+      await flushPromises()
+
+      expect(wrapper.emitted('cancel')).toBeTruthy()
     })
   })
 
