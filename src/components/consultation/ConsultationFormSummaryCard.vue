@@ -2,12 +2,14 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDateFormat } from '@/composables/useDateFormat'
+import { useUserStore } from '@/stores'
 import type { ApiConsultationForm } from '@/types'
 import type { FormAnswerComment } from '@/types/backend/scoring'
+import ElsnerFeedbackChart, { type ElsnerPoint } from '@/components/forms/ElsnerFeedbackChart.vue'
 import ScoreScale from '@/components/ScoreScale.vue'
 import { generateScaleInfo } from '@/utils/scaleInfo'
 import { getAccessLevelColor } from '@/services/formVersionService'
-import { isElsnerFeedbackTemplateId } from '@/views/Overview/elsnerFeedbackUtils'
+import { isElsnerFeedbackTemplateId, parseElsnerFeedbackPoints } from '@/views/Overview/elsnerFeedbackUtils'
 
 const props = withDefaults(defineProps<{
   form: ApiConsultationForm
@@ -22,12 +24,12 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'open-form': [formId: string]
-  'open-feedback': [form: ApiConsultationForm]
   'archive-form': [{ formId: string; formTitle: string }]
 }>()
 
 const { t } = useI18n()
 const { formatLocalizedCustomDate } = useDateFormat()
+const userStore = useUserStore()
 
 const safeFormatDate = (date: string | null | undefined, format: string = 'DD.MM.YYYY HH:mm'): string => {
   if (!date) return t('common.notAvailable')
@@ -67,6 +69,10 @@ const comments = computed(() => getFormComments(props.form))
 const commentCount = computed(() => comments.value.length)
 
 const isElsnerFeedbackForm = computed(() => isElsnerFeedbackTemplateId(props.form.formTemplateId))
+const elsnerFeedbackDialog = ref(false)
+const elsnerFeedbackDialogTitle = ref('')
+const elsnerFeedbackDialogPoints = ref<ElsnerPoint[]>([])
+const showElsnerTrendLine = computed(() => userStore.isAuthenticated() && !userStore.isKioskUser())
 
 const getFormScore = (form: ApiConsultationForm): string => {
   if (form.patientFormData?.totalScore?.rawScore !== undefined && form.patientFormData?.totalScore?.rawScore !== null) {
@@ -408,7 +414,16 @@ const openForm = () => {
   emit('open-form', normalizedFormId.value)
 }
 
-const openFeedback = () => emit('open-feedback', props.form)
+const getElsnerFeedbackPoints = (form: ApiConsultationForm): ElsnerPoint[] => {
+  return parseElsnerFeedbackPoints(form.patientFormData?.rawFormData)
+}
+
+const openFeedback = () => {
+  elsnerFeedbackDialogPoints.value = getElsnerFeedbackPoints(props.form)
+  elsnerFeedbackDialogTitle.value = props.form.title || t('forms.consultation.untitledForm')
+  elsnerFeedbackDialog.value = true
+}
+
 const archiveForm = () => {
   if (!normalizedFormId.value) return
   emit('archive-form', {
@@ -641,5 +656,23 @@ const archiveForm = () => {
         </v-tooltip>
       </v-card-actions>
     </template>
+
+    <v-dialog v-model="elsnerFeedbackDialog" max-width="900">
+      <v-card>
+        <v-card-title>{{ elsnerFeedbackDialogTitle }}</v-card-title>
+        <v-card-text>
+          <ElsnerFeedbackChart
+            :points="elsnerFeedbackDialogPoints"
+            :show-trend-line="showElsnerTrendLine"
+            :interactive="false"
+            :x-axis-label="t('consultationOverview.feedbackXAxis')"
+            :y-axis-label="t('consultationOverview.feedbackYAxis')" />
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn variant="text" @click="elsnerFeedbackDialog = false">{{ t('common.close') }}</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-card>
 </template>

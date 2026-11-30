@@ -9,7 +9,6 @@ defineProps<{
 
 const emit = defineEmits<{
   'open-form': [formId: string]
-  'open-feedback': [form: ApiConsultationForm]
   'archive-form': [{ formId: string; formTitle: string }]
 }>()
 </script>
@@ -33,7 +32,6 @@ const emit = defineEmits<{
             :show-comments="true"
             :can-archive="canArchiveForm"
             @open-form="emit('open-form', $event)"
-            @open-feedback="emit('open-feedback', $event)"
             @archive-form="emit('archive-form', $event)" />
         </v-col>
       </v-row>

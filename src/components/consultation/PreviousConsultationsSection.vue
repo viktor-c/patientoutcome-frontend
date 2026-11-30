@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { useDateFormat } from '@/composables/useDateFormat'
-import type { ApiConsultation, ApiConsultationForm } from '@/types'
+import type { ApiConsultation } from '@/types'
 import ConsultationFormSummaryCard from '@/components/consultation/ConsultationFormSummaryCard.vue'
 
 defineProps<{
@@ -11,7 +11,6 @@ defineProps<{
 const emit = defineEmits<{
   'open-consultation': [consultationId: string | null | undefined]
   'open-form': [formId: string]
-  'open-feedback': [form: ApiConsultationForm]
 }>()
 
 const { t } = useI18n()
@@ -70,8 +69,7 @@ const safeFormatDate = (date: string | null | undefined, format: string = 'DD.MM
                   <ConsultationFormSummaryCard
                     :form="form"
                     compact
-                    @open-form="emit('open-form', $event)"
-                    @open-feedback="emit('open-feedback', $event)" />
+                    @open-form="emit('open-form', $event)" />
                 </v-col>
               </v-row>
             </div>

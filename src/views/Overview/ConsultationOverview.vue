@@ -10,22 +10,18 @@ import {
   type Note,
   type UserNoPassword
 } from '@/api'
-import type { ApiConsultation, ApiConsultationForm } from '@/types'
+import type { ApiConsultation } from '@/types'
 import { consultationApi, userApi, kioskApi, codeApi, formApi, renewCode } from '@/api'
 import CreateEditConsultationDialog from '@/components/dialogs/CreateEditConsultationDialog.vue'
 import CascadeDeleteDialog from '@/components/dialogs/CascadeDeleteDialog.vue'
 import AccessCodeAssignment from '@/components/AccessCodeAssignment.vue'
 import AssignedCodeDisplay from '@/components/AssignedCodeDisplay.vue'
-import ElsnerFeedbackChart, { type ElsnerPoint } from '@/components/forms/ElsnerFeedbackChart.vue'
 import NotificationStatusPanel from '@/components/NotificationStatusPanel.vue'
 import CurrentConsultationFormsSection from '@/components/consultation/CurrentConsultationFormsSection.vue'
 import PreviousConsultationsSection from '@/components/consultation/PreviousConsultationsSection.vue'
 import { sendManualNotification } from '@/services/notificationApi'
 import { getConsultationAccessWindowFromConsultation } from '@/utils/consultationAccessWindow'
 import { useUserStore, useFormTemplateStore } from '@/stores'
-import {
-  parseElsnerFeedbackPoints,
-} from './elsnerFeedbackUtils'
 
 const componentName = 'ConsultationOverview.vue'
 const { t } = useI18n()
@@ -66,10 +62,6 @@ const archiveFormId = ref<string | null>(null)
 const archiveFormTitle = ref<string>('')
 const archiveFormReason = ref<string>('')
 const archivingForm = ref(false)
-
-const elsnerFeedbackDialog = ref(false)
-const elsnerFeedbackDialogTitle = ref('')
-const elsnerFeedbackDialogPoints = ref<ElsnerPoint[]>([])
 let redirectInterval: ReturnType<typeof setInterval> | null = null
 let redirectTimeout: ReturnType<typeof setTimeout> | null = null
 const activeConsultationForms = computed(() => consultation.value?.proms?.filter(form => !form.deletedAt) || [])
@@ -106,18 +98,6 @@ const safeFormatDate = (date: string | null | undefined, format: string = 'DD.MM
   if (!date) return t('common.notAvailable')
   return formatLocalizedCustomDate(date, format)
 }
-
-const getElsnerFeedbackPoints = (form: ApiConsultationForm): ElsnerPoint[] => {
-  return parseElsnerFeedbackPoints(form.patientFormData?.rawFormData)
-}
-
-const openElsnerFeedbackDialog = (form: ApiConsultationForm) => {
-  elsnerFeedbackDialogPoints.value = getElsnerFeedbackPoints(form)
-  elsnerFeedbackDialogTitle.value = form.title || t('forms.consultation.untitledForm')
-  elsnerFeedbackDialog.value = true
-}
-
-const showElsnerTrendLine = computed(() => userStore.isAuthenticated() && !userStore.isKioskUser())
 
 // Computed properties
 // Note: Using type assertion for patientCaseId because API returns populated object despite type definition saying string
@@ -261,7 +241,7 @@ const openConsultation = (consultationId: string | null | undefined) => {
 
 const goBack = () => {
   if (patientRouteId.value) {
-    router.push({ name: 'patientoverview', params: { patientId: patientRouteId.value } })
+    router.push({ name: 'patientcaselanding', params: { caseId: caseRouteId.value } })
     return
   }
 
@@ -994,7 +974,6 @@ const assignedConsultationAccessWindow = computed(() => {
                                        :forms="activeConsultationForms"
                                        :can-archive-form="canArchiveForm"
                                        @open-form="openForm"
-                                       @open-feedback="openElsnerFeedbackDialog"
                                        @archive-form="({ formId, formTitle }) => initiateArchiveForm(formId, formTitle)" />
 
       <!-- Notes -->
@@ -1116,7 +1095,7 @@ const assignedConsultationAccessWindow = computed(() => {
               <h4 class="mb-3">{{ t('consultationOverview.assignAdditionalKiosk') }}</h4>
               <p class="text-body-small text-medium-emphasis mt-2">{{
                 t('consultationOverview.selectionAssignsImmediately')
-                }}</p>
+              }}</p>
               <v-row>
                 <v-col cols="12" md="8">
                   <v-autocomplete
@@ -1180,7 +1159,7 @@ const assignedConsultationAccessWindow = computed(() => {
                   </v-autocomplete>
                   <p class="text-body-small text-medium-emphasis mt-2">{{
                     t('consultationOverview.selectionAssignsImmediately')
-                    }}</p>
+                  }}</p>
                 </v-col>
 
                 <v-col cols="12" md="4">
@@ -1235,8 +1214,7 @@ const assignedConsultationAccessWindow = computed(() => {
       <PreviousConsultationsSection
                                     :previous-consultations="previousConsultations"
                                     @open-consultation="openConsultation"
-                                    @open-form="openForm"
-                                    @open-feedback="openElsnerFeedbackDialog" />
+                                    @open-form="openForm" />
     </div>
 
     <!-- Edit Consultation Modal Dialog -->
@@ -1258,24 +1236,6 @@ const assignedConsultationAccessWindow = computed(() => {
                          :loading="deletingConsultation"
                          @cancel="cancelDelete"
                          @confirm="deleteConsultation" />
-
-    <v-dialog v-model="elsnerFeedbackDialog" max-width="900">
-      <v-card>
-        <v-card-title>{{ elsnerFeedbackDialogTitle }}</v-card-title>
-        <v-card-text>
-          <ElsnerFeedbackChart
-                               :points="elsnerFeedbackDialogPoints"
-                               :show-trend-line="showElsnerTrendLine"
-                               :interactive="false"
-                               :x-axis-label="t('consultationOverview.feedbackXAxis')"
-                               :y-axis-label="t('consultationOverview.feedbackYAxis')" />
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn variant="text" @click="elsnerFeedbackDialog = false">{{ t('common.close') }}</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
 
     <!-- Archive Form Confirmation Dialog -->
     <v-dialog v-model="archiveFormDialog" max-width="600">
