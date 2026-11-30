@@ -944,13 +944,14 @@ onMounted(async () => {
   <v-container class="w-100" tabindex="0" @keydown.enter="handleEnter">
     <v-row class="justify-center">
       <v-col cols="12" sm="12" md="12" lg="10" xl="10">
-        <v-card>
-          <v-card-title class="text-headline-large">{{ t('creationFlow.title') }}</v-card-title>
+        <v-card id="patient-case-creation-flow">
+          <v-card-title id="creation-flow-title" class="text-headline-large">{{ t('creationFlow.title') }}</v-card-title>
 
           <!-- Stepper -->
           <v-stepper
                      v-model="currentStep"
                      hide-actions
+                     id="creation-flow-stepper"
                      class="mb-4"
                      vertical>
 
@@ -985,7 +986,7 @@ onMounted(async () => {
               <!-- Step 1: Create Patient -->
               <v-stepper-window-item :value="1">
                 <v-card>
-                  <v-card-title>{{ t('creationFlow.step1Title') }}</v-card-title>
+                  <v-card-title id="creation-flow-step1-title">{{ t('creationFlow.step1Title') }}</v-card-title>
                   <v-card-text>
 
                     <v-form>
@@ -1207,8 +1208,8 @@ onMounted(async () => {
 
           <!-- Duplicate Patient Dialog -->
           <v-dialog v-model="showDuplicatePatientDialog" max-width="400">
-            <v-card>
-              <v-card-title>{{ t('creationFlow.duplicatePatientTitle') }}</v-card-title>
+            <v-card id="duplicate-patient-dialog" data-testid="duplicate-patient-dialog">
+              <v-card-title id="duplicate-patient-dialog-title">{{ t('creationFlow.duplicatePatientTitle') }}</v-card-title>
               <v-card-text>
                 <p class="mb-4">
                   {{ t('creationFlow.duplicatePatientMessage', { externalId: duplicateExternalId }) }}
@@ -1221,12 +1222,16 @@ onMounted(async () => {
                 <v-spacer></v-spacer>
                 <v-btn
                        @click="handleCancelDuplicateDialog"
+                       id="duplicate-patient-no"
+                       data-testid="duplicate-patient-no"
                        color="grey"
                        variant="outlined">
                   {{ t('buttons.no') }}
                 </v-btn>
                 <v-btn
                        @click="handleContinueWithExistingPatient"
+                       id="duplicate-patient-yes"
+                       data-testid="duplicate-patient-yes"
                        color="primary"
                        variant="elevated"
                        :loading="isLoading">
@@ -1238,8 +1243,8 @@ onMounted(async () => {
 
           <!-- Manual Consultation Dialog (Step 4) -->
           <v-dialog v-model="showManualConsultationDialogStep4" max-width="600">
-            <v-card>
-              <v-card-title>{{ t('consultation.createManual') }}</v-card-title>
+            <v-card id="manual-consultation-dialog" data-testid="manual-consultation-dialog">
+              <v-card-title id="manual-consultation-dialog-title">{{ t('consultation.createManual') }}</v-card-title>
               <v-card-text>
                 <CreateEditConsultationDialog
                                               v-if="createdCase && createdCase.id && createdCase.patient"
@@ -1257,6 +1262,8 @@ onMounted(async () => {
           <v-card-actions class="justify-space-between pa-4">
             <v-btn
                    @click="cancel"
+                   id="creation-flow-cancel"
+                   data-testid="creation-flow-cancel"
                    color="grey"
                    variant="outlined"
                    :disabled="isManualConsultationDialogOpen || showManualConsultationDialogStep4">
@@ -1267,6 +1274,8 @@ onMounted(async () => {
               <v-btn
                      v-if="currentStep >= 2 && currentStep <= 5 && !isManualConsultationDialogOpen && !showManualConsultationDialogStep4"
                      @click="previousStep"
+                     id="creation-flow-previous"
+                     data-testid="creation-flow-previous"
                      color="primary"
                      variant="outlined">
                 {{ t('buttons.previous') }}
@@ -1275,6 +1284,8 @@ onMounted(async () => {
               <v-btn
                      v-if="currentStep === 3 && !createdSurgery"
                      @click="handleSkipSurgery"
+                     id="creation-flow-skip-surgery"
+                     data-testid="creation-flow-skip-surgery"
                      color="warning"
                      variant="outlined">
                 {{ t('creationFlow.skipSurgery') }}
@@ -1283,6 +1294,8 @@ onMounted(async () => {
               <v-btn
                      v-if="currentStep < 5 && !isManualConsultationDialogOpen && !showManualConsultationDialogStep4"
                      @click="nextStep"
+                     id="creation-flow-next"
+                     data-testid="creation-flow-next"
                      color="primary"
                      variant="elevated"
                      :loading="isLoading"
@@ -1294,6 +1307,8 @@ onMounted(async () => {
               <v-btn
                      v-if="currentStep === 5"
                      @click="finishFlow"
+                     id="creation-flow-finish"
+                     data-testid="creation-flow-finish"
                      color="success"
                      variant="elevated">
                 {{ t('buttons.finish') }}

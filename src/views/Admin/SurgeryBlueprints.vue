@@ -1,5 +1,5 @@
 <template>
-  <v-container>
+  <v-container id="admin-surgery-blueprints" data-testid="admin-surgery-blueprints">
     <v-card>
       <v-card-title>
         <v-icon start>mdi-content-cut</v-icon>
@@ -16,6 +16,8 @@
           <v-col>
             <v-btn
                    color="primary"
+                   id="surgery-blueprint-add"
+                   data-testid="surgery-blueprint-add"
                    @click="openCreateDialog"
                    prepend-icon="mdi-plus"
                    class="mr-2">
@@ -96,8 +98,8 @@
 
     <!-- Create/Edit Dialog -->
     <v-dialog v-model="dialog" max-width="900px" persistent>
-      <v-card>
-        <v-card-title>
+      <v-card id="surgery-blueprint-dialog" data-testid="surgery-blueprint-dialog">
+        <v-card-title id="surgery-blueprint-dialog-title">
           <span class="text-headline-small">{{ dialogTitle }}</span>
         </v-card-title>
 
@@ -113,12 +115,16 @@
           <v-form ref="formRef">
             <v-text-field
                           v-model="editedBlueprint.title"
+                          id="surgery-blueprint-name"
+                          data-testid="surgery-blueprint-name"
                           :label="t('surgeryBlueprints.fields.name')"
                           :rules="[rules.required]"
                           required />
 
             <v-textarea
                         v-model="editedBlueprint.description"
+                        id="surgery-blueprint-description"
+                        data-testid="surgery-blueprint-description"
                         :label="t('surgeryBlueprints.fields.description')"
                         :rules="[rules.required]"
                         rows="3"
@@ -126,12 +132,16 @@
 
             <v-text-field
                           v-model="editedBlueprint.therapy"
+                          id="surgery-blueprint-therapy"
+                          data-testid="surgery-blueprint-therapy"
                           :label="t('surgeryBlueprints.fields.therapy')"
                           :rules="[rules.required]"
                           required />
 
             <v-combobox
                         v-model="editedBlueprint.diagnosis"
+                        id="surgery-blueprint-diagnosis"
+                        data-testid="surgery-blueprint-diagnosis"
                         :label="t('surgeryBlueprints.fields.diagnosis')"
                         multiple
                         chips

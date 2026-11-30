@@ -27,38 +27,32 @@ const router = createRouter({
 })
 
 // Add a global navigation guard to check authentication
-router.beforeEach((to, from, next) => {
+router.beforeEach((to) => {
   const userStore = useUserStore()
   const allowedUnauthenticatedRoutes = ['Login', 'setup', 'register', 'about', 'logout', 'presentation', 'feedback', 'patientflow', 'showConsultationForms', 'showInternalConsultationForms', 'formview', 'completioninfo', 'EntityNotFound']
 
   if (!allowedUnauthenticatedRoutes.includes(String(to.name)) && !userStore.isAuthenticated()) {
     savePostLoginRedirect(to.fullPath)
-    next({ name: 'Login', query: { redirect: to.fullPath } })
+    return { name: 'Login', query: { redirect: to.fullPath } }
   } else if (to.name === 'Login' && userStore.isAuthenticated()) {
     // Redirect authenticated users based on their role
     if (userStore.isKioskUser()) {
-      next({ name: 'kiosk' })
+      return { name: 'kiosk' }
     } else {
-      next({ name: 'dashboard' })
+      return { name: 'dashboard' }
     }
   } else if (userStore.isAuthenticated() && userStore.isKioskUser() && to.name !== 'kiosk' && !allowedUnauthenticatedRoutes.includes(String(to.name))) {
     // Restrict kiosk users to only the kiosk view and form views
     const allowedKioskRoutes = ['kiosk', 'showConsultationForms', 'showInternalConsultationForms', 'formview', 'kioskform', 'reviewform', 'consultationoverview', 'patientoverview']
     if (!allowedKioskRoutes.includes(String(to.name))) {
-      next({ name: 'kiosk' })
-    } else {
-      next()
+      return { name: 'kiosk' }
     }
   } else if (to.meta.requiredRole && userStore.isAuthenticated()) {
     // Check if user has the required role
     const requiredRole = to.meta.requiredRole as string
     if (!userStore.hasRole(requiredRole)) {
-      next({ name: 'dashboard' })
-    } else {
-      next()
+      return { name: 'dashboard' }
     }
-  } else {
-    next()
   }
 })
 

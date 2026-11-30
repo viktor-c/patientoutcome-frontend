@@ -187,8 +187,8 @@ describe('FeedbackView.vue', () => {
 
       await flushPromises()
 
-      const captchaField = wrapper.findAll('input').at(-1)
-      //@ts-ignore
+      const inputs = wrapper.findAll('input')
+      const captchaField = inputs[inputs.length - 1]
       expect(captchaField.exists()).toBe(true)
     })
 

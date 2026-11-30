@@ -1,4 +1,5 @@
 import { fileURLToPath, URL } from 'node:url'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
 
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -33,7 +34,15 @@ export default defineConfig(({ mode }) => {
       ],
     },
     plugins: [
-      vue(),
+      vue({
+        script: {
+          fs: {
+            fileExists: file => existsSync(file),
+            readFile: file => readFileSync(file, 'utf8'),
+            realpath: file => realpathSync(file),
+          },
+        },
+      }),
       vueDevTools(),
       vuetify({ autoImport: { labs: true }, })
     ],
@@ -57,7 +66,6 @@ export default defineConfig(({ mode }) => {
             if (
               id.includes('/chart.js/') ||
               id.includes('/vue-chartjs/') ||
-              id.includes('/chartjs-adapter-date-fns/') ||
               id.includes('/chartjs-plugin-annotation/') ||
               id.includes('/chartjs-plugin-zoom/')
             ) return 'chart'

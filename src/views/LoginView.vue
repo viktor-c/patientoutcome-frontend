@@ -131,7 +131,7 @@ const login = async () => {
 <template>
   <v-container class="login-view">
     <!-- Loading state while checking setup -->
-    <v-card v-if="checkingSetup" class="text-center py-8">
+    <v-card v-if="checkingSetup" id="login-loading" class="text-center py-8">
       <v-card-text>
         <v-progress-circular indeterminate color="primary" size="48" />
         <div class="mt-4">Checking system status...</div>
@@ -139,8 +139,8 @@ const login = async () => {
     </v-card>
 
     <!-- Login form -->
-    <v-card v-else>
-      <v-card-title>{{ t('login.title') }}</v-card-title>
+    <v-card v-else id="login-page">
+      <v-card-title id="login-title">{{ t('login.title') }}</v-card-title>
       <v-card-text>
         <!-- Session expired warning – shown when redirected back from a protected route -->
         <v-alert

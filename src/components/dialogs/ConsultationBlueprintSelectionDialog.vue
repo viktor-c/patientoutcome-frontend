@@ -627,7 +627,7 @@ defineExpose({
 </script>
 
 <template>
-  <v-card>
+  <v-card id="consultation-blueprint-selection" data-testid="consultation-blueprint-selection">
     <v-card-title class="d-flex align-center justify-space-between">
       <div class="d-flex align-center">
         <v-icon class="mr-2">mdi-calendar-multiple</v-icon>
@@ -708,6 +708,8 @@ defineExpose({
             <!-- Search -->
             <v-text-field
                           v-model="searchQuery"
+                          id="consultation-blueprint-search"
+                          data-testid="consultation-blueprint-search"
                           :label="t('consultation.searchBlueprints')"
                           prepend-inner-icon="mdi-magnify"
                           clearable
@@ -719,6 +721,8 @@ defineExpose({
             <div class="d-flex gap-2 mb-4">
               <v-btn
                      @click="selectAll"
+                     id="consultation-blueprint-select-all"
+                     data-testid="consultation-blueprint-select-all"
                      color="primary"
                      variant="outlined"
                      size="small">
@@ -727,6 +731,8 @@ defineExpose({
               </v-btn>
               <v-btn
                      @click="selectNone"
+                     id="consultation-blueprint-select-none"
+                     data-testid="consultation-blueprint-select-none"
                      color="grey"
                      variant="outlined"
                      size="small">

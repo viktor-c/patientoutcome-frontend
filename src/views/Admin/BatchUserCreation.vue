@@ -1,5 +1,5 @@
 <template>
-  <v-container>
+  <v-container id="admin-batch-user-creation" data-testid="admin-batch-user-creation">
     <v-card>
       <v-card-title>
         <v-icon start>mdi-account-multiple-plus</v-icon>
@@ -17,6 +17,8 @@
             <v-col cols="12" md="2" sm="6">
               <v-select
                         v-model="form.departmentId"
+                        id="batch-users-department"
+                        data-testid="batch-users-department"
                         :label="t('batchUserCreation.department')"
                         :items="departments"
                         item-title="name"
@@ -28,6 +30,8 @@
             <v-col cols="12" md="2" sm="6">
               <v-select
                         v-model="form.belongsToCenter"
+                        id="batch-users-centers"
+                        data-testid="batch-users-centers"
                         :label="t('batchUserCreation.centers')"
                         :items="availableCenters"
                         multiple
@@ -48,6 +52,8 @@
                 <v-col v-for="role in availableRoles" :key="role.value" cols="12" sm="6" md="2">
                   <v-text-field
                                 v-model.number="form.roleCounts[role.value]"
+                                :id="`batch-users-count-${role.value}`"
+                                :data-testid="`batch-users-count-${role.value}`"
                                 :label="role.title"
                                 type="number"
                                 min="0"
@@ -97,6 +103,8 @@
             <v-col>
               <v-btn
                      color="primary"
+                     id="batch-users-generate"
+                     data-testid="batch-users-generate"
                      type="submit"
                      :loading="loading"
                      :disabled="!canSubmit"

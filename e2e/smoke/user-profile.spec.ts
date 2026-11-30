@@ -19,17 +19,17 @@ test.describe('Authentication flow', () => {
   test('E2E testing: change user profile settings', async () => {
     await test.step('navigate to user settings', async () => {
       await sharedPage.goto('http://localhost:5173/dashboard');
-      await sharedPage.locator('#app-user-settings-button').click();
+      await sharedPage.getByTestId('app-user-settings-button').click();
       await expect(sharedPage).toHaveURL('http://localhost:5173/user-settings');
-      await expect(sharedPage.locator('#user-settings-view')).toBeVisible();
+      await expect(sharedPage.getByTestId('user-settings-view')).toBeVisible();
     });
 
     await test.step('change user profile settings', async () => {
-      await sharedPage.locator('#user-settings-profile-name').click();
-      await sharedPage.locator('#user-settings-profile-name').fill('Ethan');
-      await sharedPage.locator('#user-settings-profile-save').click();
+      await sharedPage.getByTestId('user-settings-profile-name').locator('input').first().click();
+      await sharedPage.getByTestId('user-settings-profile-name').locator('input').first().fill('Ethan');
+      await sharedPage.getByTestId('user-settings-profile-save').click();
       // Wait for save to complete
-      await expect(sharedPage.locator('#user-settings-profile-save')).toBeEnabled({ timeout: 5000 });
+      await expect(sharedPage.getByTestId('user-settings-profile-save')).toBeEnabled({ timeout: 5000 });
     });
   });
 

@@ -119,15 +119,17 @@ const searchPatientOrCase = async () => {
 <template>
   <v-dialog max-width="500">
     <template v-slot:activator="{ props: activatorProps }">
-      <v-btn class="" v-bind="activatorProps" size="large" variant="plain" color="info"> <v-icon
+      <v-btn id="dashboard-search-create" data-testid="dashboard-search-create" class="" v-bind="activatorProps" size="large" variant="plain" color="info"> <v-icon
                 icon="mdi-text-search-variant"></v-icon>Search/Create</v-btn>
     </template>
 
     <template v-slot:default="{ isActive }">
-      <v-card :title="t('search.title')">
+      <v-card id="search-patient-or-case-dialog" data-testid="search-patient-or-case-dialog" :title="t('search.title')">
         <v-card-text>
           <v-text-field
                         v-model="searchCaseOrPatientQuery"
+                        id="search-patient-or-case-input"
+                        data-testid="search-patient-or-case-input"
                         @input="searchPatientOrCase"
                         clearable
                         focused

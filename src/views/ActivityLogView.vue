@@ -1,5 +1,5 @@
 <template>
-  <v-container fluid class="activity-log-dashboard pa-4">
+  <v-container fluid id="activity-log-view" data-testid="activity-log-view" class="activity-log-dashboard pa-4">
     <v-row>
       <v-col cols="12">
         <v-card class="elevation-1">

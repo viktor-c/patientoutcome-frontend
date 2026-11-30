@@ -99,7 +99,7 @@ if (selectedPluginId.value) {
 </script>
 
 <template>
-  <v-container>
+  <v-container id="plugin-form-demo" data-testid="plugin-form-demo">
     <v-row>
       <v-col cols="12">
         <h1>Form Plugin System Demo</h1>

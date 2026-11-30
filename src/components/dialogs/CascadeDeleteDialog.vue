@@ -84,8 +84,8 @@ const confirmDelete = () => {
             :model-value="modelValue"
             max-width="520px"
             @update:model-value="emit('update:modelValue', $event)">
-    <v-card>
-      <v-card-title class="text-headline-small" :class="step === 1 ? 'text-error' : ''">
+    <v-card id="cascade-delete-dialog" data-testid="cascade-delete-dialog">
+      <v-card-title id="cascade-delete-dialog-title" class="text-headline-small" :class="step === 1 ? 'text-error' : ''">
         {{ step === 0 ? title : t('cascadeDeleteDialog.finalTitle') }}
       </v-card-title>
 
@@ -118,6 +118,8 @@ const confirmDelete = () => {
       <v-card-actions class="justify-end">
         <v-btn
                color="default"
+               id="cascade-delete-cancel"
+               data-testid="cascade-delete-cancel"
                variant="text"
                :disabled="loading"
                @click="cancel">

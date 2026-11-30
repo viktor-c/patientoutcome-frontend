@@ -30,9 +30,10 @@ export const authMiddleware: Middleware = {
 
     // 401 = Not authenticated -> logout user
     if (response.status === 401) {
-      // If this is the login request itself, the user entered wrong credentials.
-      // Let the login component handle the error — do NOT treat it as session expiry.
-      if (context.url.includes('/user/login')) {
+      // Login and logout are handled by their respective views.
+      // A logout 401 means the session was already gone, not that a logged-in
+      // session unexpectedly expired.
+      if (context.url.includes('/user/login') || context.url.includes('/user/logout')) {
         return response
       }
 

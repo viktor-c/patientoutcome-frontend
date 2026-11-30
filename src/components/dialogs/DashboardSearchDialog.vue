@@ -190,6 +190,8 @@ defineExpose({ openDialog })
   <!-- Trigger input field -->
   <v-text-field
                 v-model="searchQuery"
+                id="dashboard-search"
+                data-testid="dashboard-search"
                 :placeholder="t('dashboardSearch.placeholder')"
                 prepend-inner-icon="mdi-magnify"
                 variant="outlined"
@@ -206,8 +208,8 @@ defineExpose({ openDialog })
 
   <!-- Search Dialog -->
   <v-dialog v-model="dialogOpen" max-width="700" scrollable location="top">
-    <v-card :style="{ maxHeight: hasResults ? '80vh' : 'auto', display: 'flex', flexDirection: 'column' }">
-      <v-card-title class="d-flex align-center">
+    <v-card id="dashboard-search-dialog" data-testid="dashboard-search-dialog" :style="{ maxHeight: hasResults ? '80vh' : 'auto', display: 'flex', flexDirection: 'column' }">
+      <v-card-title id="dashboard-search-dialog-title" class="d-flex align-center">
         <v-icon icon="mdi-magnify" class="me-2"></v-icon>
         {{ t('dashboardSearch.title') }}
         <v-spacer></v-spacer>
@@ -218,6 +220,8 @@ defineExpose({ openDialog })
         <!-- Search Input -->
         <v-text-field
                       v-model="searchQuery"
+                      id="dashboard-search-dialog-input"
+                      data-testid="dashboard-search-dialog-input"
                       @input="debouncedSearch"
                       autofocus
                       clearable

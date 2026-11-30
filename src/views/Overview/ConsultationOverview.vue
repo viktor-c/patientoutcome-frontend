@@ -829,7 +829,7 @@ const assignedConsultationAccessWindow = computed(() => {
 </script>
 
 <template>
-  <v-container>
+  <v-container id="consultation-overview" data-testid="consultation-overview">
     <!-- Loading state -->
     <div v-if="loading" class="text-center py-8">
       <v-progress-circular indeterminate color="primary" size="64"></v-progress-circular>

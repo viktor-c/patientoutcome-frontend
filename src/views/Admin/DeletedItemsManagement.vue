@@ -274,7 +274,7 @@ watch(activeTab, (newTab) => {
 </script>
 
 <template>
-  <v-container class="w-100">
+  <v-container class="w-100" id="admin-deleted-items" data-testid="admin-deleted-items">
     <v-card>
       <v-card-title class="text-headline-small">
         {{ t('admin.deletedItemsManagement.title') }}

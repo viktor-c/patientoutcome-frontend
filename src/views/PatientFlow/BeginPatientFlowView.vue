@@ -273,7 +273,7 @@ onMounted(() => {
 
 <template>
   <!-- Archived Code UI -->
-  <v-container v-if="isArchivedCode" class="archived-code-container">
+  <v-container v-if="isArchivedCode" id="patient-flow-archived" data-testid="patient-flow-archived" class="archived-code-container">
     <v-row class="justify-center">
       <v-col cols="12" md="8" lg="6">
         <v-card class="pa-6 animate__animated animate__fadeIn">
@@ -375,7 +375,7 @@ onMounted(() => {
   </v-container>
 
   <!-- Normal Flow UI -->
-  <v-container v-if="showUnavailableState && !showMessage && !isArchivedCode" class="py-8">
+  <v-container v-if="showUnavailableState && !showMessage && !isArchivedCode" id="patient-flow-unavailable" data-testid="patient-flow-unavailable" class="py-8">
     <v-row class="justify-center">
       <v-col cols="12" md="8" lg="6">
         <v-card class="pa-6">
@@ -415,7 +415,7 @@ onMounted(() => {
     </v-row>
   </v-container>
 
-  <v-container v-show="!showMessage && !isArchivedCode && !showUnavailableState">
+  <v-container v-show="!showMessage && !isArchivedCode && !showUnavailableState" id="patient-flow" data-testid="patient-flow">
     <v-row class="justify-center">
       <v-col cols="12" md="6">
         <h1 class="start animate__animated animate__fadeInUp" :class="{ 'move-to-top': moveToTop }">

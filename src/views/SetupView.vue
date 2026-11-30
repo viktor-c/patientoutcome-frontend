@@ -204,7 +204,7 @@ function prevStep() {
 <template>
   <v-app>
     <v-main>
-      <v-container fluid class="fill-height" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+      <v-container fluid id="setup-view" data-testid="setup-view" class="fill-height" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
         <v-row class="justify-center align-center">
           <v-col cols="12" sm="10" md="8" lg="6">
             <v-card elevation="1" class="rounded-lg">

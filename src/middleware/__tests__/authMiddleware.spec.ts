@@ -170,6 +170,22 @@ describe('authMiddleware', () => {
       expect(router.push).not.toHaveBeenCalled()
     })
   })
+
+  describe('401 on /user/logout endpoint', () => {
+    it('should return the response directly without session-expired redirect', async () => {
+      const logoutContext = createMockContext(401)
+      const logoutCtx: ResponseContext = {
+        ...logoutContext,
+        url: 'http://api.example.com/user/logout',
+      }
+
+      const result = await authMiddleware.post!(logoutCtx)
+
+      expect(result).toBe(logoutCtx.response)
+      expect(mockClearSession).not.toHaveBeenCalled()
+      expect(router.push).not.toHaveBeenCalled()
+    })
+  })
 })
 
 // ---------------------------------------------------------------------------

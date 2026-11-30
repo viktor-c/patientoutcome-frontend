@@ -112,6 +112,8 @@ const currentRouteName = computed(() => route.name as string | undefined);
           <template #activator="{ props: tooltipProps }">
             <v-list-item
                          v-bind="tooltipProps"
+                         :id="`admin-menu-${item.route}`"
+                         :data-testid="`admin-menu-${item.route}`"
                          :value="item.route"
                          @click="navigateTo(item.route)"
                          :class="{ 'v-item--active': currentRouteName === item.route }"

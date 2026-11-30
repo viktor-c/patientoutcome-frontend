@@ -74,7 +74,7 @@ const cancel = () => {
 
 <template>
   <v-dialog v-model="localShow" max-width="600" persistent>
-    <v-card>
+    <v-card id="select-case-code-dialog" data-testid="select-case-code-dialog">
       <!-- Step 1: Select code -->
       <template v-if="showStep1">
         <v-card-title class="d-flex align-center">
@@ -89,6 +89,8 @@ const cancel = () => {
 
           <v-select
                     v-model="selectedCode"
+                    id="select-case-code"
+                    data-testid="select-case-code"
                     :items="codeItems"
                     :label="t('patientCaseLanding.selectCodeDialog.selectLabel')"
                     :no-data-text="t('patientCaseLanding.noAvailableCodes')"

@@ -1,7 +1,7 @@
 <template>
-  <v-container>
+  <v-container id="admin-department-management" data-testid="admin-department-management">
     <v-card>
-      <v-card-title>
+      <v-card-title id="admin-department-management-title">
         <v-icon start>mdi-domain</v-icon>
         {{ t('departmentManagement.title') }}
       </v-card-title>
@@ -16,6 +16,8 @@
           <v-col>
             <v-btn
               color="primary"
+              id="department-add"
+              data-testid="department-add"
               @click="openCreateDialog"
               prepend-icon="mdi-plus"
             >
@@ -62,8 +64,8 @@
 
     <!-- Create/Edit Dialog -->
     <v-dialog v-model="dialog" max-width="600px">
-      <v-card>
-        <v-card-title>
+      <v-card id="department-dialog" data-testid="department-dialog">
+        <v-card-title id="department-dialog-title">
           <span class="text-headline-small">{{ dialogTitle }}</span>
         </v-card-title>
 
@@ -71,6 +73,8 @@
           <v-form ref="formRef">
             <v-text-field
               v-model="editedDepartment.name"
+              id="department-name"
+              data-testid="department-name"
               :label="t('departmentManagement.fields.name')"
               :rules="[rules.required]"
               required
@@ -78,11 +82,15 @@
 
             <v-text-field
               v-model="editedDepartment.shortName"
+              id="department-short-name"
+              data-testid="department-short-name"
               :label="t('departmentManagement.fields.shortName')"
             />
 
             <v-select
               v-model="editedDepartment.departmentType"
+              id="department-type"
+              data-testid="department-type"
               :items="departmentTypes"
               item-value="value"
               item-title="title"
@@ -96,6 +104,8 @@
             <v-select
               v-if="editedDepartment.departmentType === 'department'"
               v-model="editedDepartment.center"
+              id="department-center"
+              data-testid="department-center"
               :items="centers"
               item-value="id"
               item-title="name"
@@ -120,12 +130,16 @@
 
             <v-textarea
               v-model="editedDepartment.description"
+              id="department-description"
+              data-testid="department-description"
               :label="t('departmentManagement.fields.description')"
               rows="3"
             />
 
             <v-text-field
               v-model="editedDepartment.contactEmail"
+              id="department-contact-email"
+              data-testid="department-contact-email"
               :label="t('departmentManagement.fields.contactEmail')"
               :rules="[rules.email]"
               type="email"
@@ -133,6 +147,8 @@
 
             <v-text-field
               v-model="editedDepartment.contactPhone"
+              id="department-contact-phone"
+              data-testid="department-contact-phone"
               :label="t('departmentManagement.fields.contactPhone')"
               type="tel"
             />
@@ -141,11 +157,13 @@
 
         <v-card-actions>
           <v-spacer />
-          <v-btn text @click="closeDialog">
+          <v-btn id="department-cancel" data-testid="department-cancel" text @click="closeDialog">
             {{ t('common.cancel') }}
           </v-btn>
           <v-btn
             color="primary"
+            id="department-save"
+            data-testid="department-save"
             :loading="saving"
             @click="saveDepartment"
           >

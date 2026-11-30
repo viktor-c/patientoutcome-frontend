@@ -3,7 +3,7 @@
     <!-- Show "more notifications" indicator if there are hidden ones -->
     <v-snackbar
                 v-if="hiddenCount > 0"
-                :model-value="true"
+                model-value
                 color="grey-darken-1"
                 location="top"
                 :timeout="-1"
@@ -20,16 +20,20 @@
     <v-snackbar
                 v-for="notification in visibleNotifications"
                 :key="notification.id"
-                :model-value="true"
+                model-value
+                :id="`app-notification-${notification.id}`"
+                :data-testid="`app-notification-${notification.type}`"
                 :color="notification.type"
                 :timeout="notification.timeout"
-                timer="true"
+                timer
                 location="top"
                 :style="{ top: getNotificationOffset(notification.id) + 'px' }"
                 class="compact-notification"
                 @update:model-value="(val) => !val && removeNotification(notification.id)">
       <div class="d-flex align-center justify-space-between" style="width:100%">
-        <div class="notification-text">
+        <div
+             class="notification-text"
+             :data-testid="`app-notification-${notification.type}`">
           {{ notification.message }}
           <v-chip v-if="notification.count > 1"
                   size="x-small"

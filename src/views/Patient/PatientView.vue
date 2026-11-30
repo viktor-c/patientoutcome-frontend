@@ -256,7 +256,7 @@ const softDeleteSelectedPatients = async () => {
 </script>
 
 <template>
-  <v-container class="w-100">
+  <v-container class="w-100" id="patients-view" data-testid="patients-view">
     <NotFoundErrorPage
                        v-if="viewLoadError"
                        :title="t('common.errorLoadingData')"
@@ -266,9 +266,9 @@ const softDeleteSelectedPatients = async () => {
 
     <v-card v-else>
       <v-tabs v-model="activeTab" bg-color="primary">
-        <v-tab :value="'createPatient'">{{ t('tabs.createPatient') }}</v-tab>
-        <v-tab :value="'searchPatient'">{{ t('tabs.searchPatient') }}</v-tab>
-        <v-tab :value="'listPatients'">{{ t('tabs.listPatients') }}</v-tab>
+        <v-tab id="patients-tab-create" data-testid="patients-tab-create" :value="'createPatient'">{{ t('tabs.createPatient') }}</v-tab>
+        <v-tab id="patients-tab-search" data-testid="patients-tab-search" :value="'searchPatient'">{{ t('tabs.searchPatient') }}</v-tab>
+        <v-tab id="patients-tab-list" data-testid="patients-tab-list" :value="'listPatients'">{{ t('tabs.listPatients') }}</v-tab>
       </v-tabs>
 
       <v-card-text>
@@ -295,12 +295,16 @@ const softDeleteSelectedPatients = async () => {
             <v-form @submit.prevent="createPatient">
               <v-text-field
                             :label="t('forms.externalId')"
+                            id="patient-create-external-id"
+                            data-testid="patient-create-external-id"
                             v-model="newPatient.externalPatientId"
                             placeholder="Enter comma-separated IDs"
                             :hint="t('forms.externalIdHint')"
                             persistent-hint></v-text-field>
               <v-select
                         :label="t('forms.sex')"
+                        id="patient-create-sex"
+                        data-testid="patient-create-sex"
                         v-model="newPatient.sex"
                         :items="sexOptions"
                         item-value="value"
@@ -310,19 +314,23 @@ const softDeleteSelectedPatients = async () => {
                         clearable></v-select>
               <v-text-field
                             :label="t('forms.department')"
+                            id="patient-create-department"
+                            data-testid="patient-create-department"
                             v-model="newPatient.department"
                             readonly
                             :hint="t('forms.departmentAutoAssignedHint')"
                             persistent-hint
                             variant="outlined"
                             density="compact"></v-text-field>
-              <v-btn color="success" @click="createPatient">{{ t('forms.submit') }}</v-btn>
+              <v-btn id="patient-create-submit" data-testid="patient-create-submit" color="success" @click="createPatient">{{ t('forms.submit') }}</v-btn>
             </v-form>
           </v-tabs-window-item>
 
           <v-tabs-window-item :value="'searchPatient'">
             <v-form @submit.prevent="searchPatient">
               <v-text-field @input="searchPatient" :label="t('forms.searchByExternalId')"
+                            id="patient-search-external-id"
+                            data-testid="patient-search-external-id"
                             v-model="searchQuery"></v-text-field>
             </v-form>
             <p v-if="searchResult" class="mt-3">

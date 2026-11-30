@@ -99,8 +99,8 @@ const save = () => {
 
 <template>
   <v-dialog :model-value="show" max-width="600" @update:model-value="emit('update:show', $event)">
-    <v-card v-if="editedUser">
-      <v-card-title class="py-3 d-flex justify-space-between align-center">
+    <v-card v-if="editedUser" id="edit-user-dialog" data-testid="edit-user-dialog">
+      <v-card-title id="edit-user-dialog-title" class="py-3 d-flex justify-space-between align-center">
         <span class="text-headline-small">Edit User</span>
         <v-btn icon="mdi-close" size="small" variant="text" @click="close" />
       </v-card-title>
@@ -108,6 +108,8 @@ const save = () => {
       <v-card-text class="pa-4 pt-0">
         <v-text-field
                       v-model="editedUser.username"
+                      id="edit-user-username"
+                      data-testid="edit-user-username"
                       label="Username"
                       required
                       density="compact"
@@ -116,6 +118,8 @@ const save = () => {
 
         <v-text-field
                       v-model="editedUser.name"
+                      id="edit-user-name"
+                      data-testid="edit-user-name"
                       label="Name"
                       required
                       density="compact"
@@ -124,6 +128,8 @@ const save = () => {
 
         <v-text-field
                       v-model="editedUser.email"
+                       id="edit-user-email"
+                       data-testid="edit-user-email"
                       label="Email"
                       type="email"
                       required
@@ -133,6 +139,8 @@ const save = () => {
 
         <v-select
                   v-model="editedUser.department"
+                  id="edit-user-department"
+                  data-testid="edit-user-department"
                   :items="departmentOptions"
                   label="Departments"
                   multiple
@@ -157,6 +165,8 @@ const save = () => {
 
         <v-select
                   v-model="editedUser.roles"
+                  id="edit-user-roles"
+                  data-testid="edit-user-roles"
                   :items="availableRoles"
                   label="Roles"
                   multiple
@@ -190,10 +200,10 @@ const save = () => {
 
       <v-card-actions class="px-4 pb-3">
         <v-spacer />
-        <v-btn color="grey" @click="close">
+        <v-btn id="edit-user-cancel" data-testid="edit-user-cancel" color="grey" @click="close">
           Cancel
         </v-btn>
-        <v-btn color="primary" @click="save" :disabled="passwordMismatch">
+        <v-btn id="edit-user-save" data-testid="edit-user-save" color="primary" @click="save" :disabled="passwordMismatch">
           Save
         </v-btn>
       </v-card-actions>

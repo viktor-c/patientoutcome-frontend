@@ -26,6 +26,7 @@ import { useUserStore } from '@/stores/userStore'
 import NotesEditor from '@/components/forms/NotesEditor.vue'
 import AccessCodeAssignment from '@/components/AccessCodeAssignment.vue'
 import AssignedCodeDisplay from '@/components/AssignedCodeDisplay.vue'
+import { WeekStart } from '@vuepic/vue-datepicker'
 
 const props = defineProps<{
   patientId: string | null | undefined
@@ -617,8 +618,8 @@ defineExpose({
 </script>
 
 <template>
-  <v-card style="max-height: 80vh; overflow-y: auto;">
-    <v-card-title>
+  <v-card id="consultation-dialog" data-testid="consultation-dialog" style="max-height: 80vh; overflow-y: auto;">
+    <v-card-title id="consultation-dialog-title">
       {{ isEditMode ? t('consultation.edit') : t('consultation.add') }}
     </v-card-title>
     <v-card-text>
@@ -628,6 +629,8 @@ defineExpose({
           <v-col cols="6">
             <v-select
                       v-model="form.reasonForConsultation"
+                      id="consultation-reason"
+                      data-testid="consultation-reason"
                       :items="['planned', 'unplanned', 'emergency', 'pain', 'followup']"
                       :label="t('consultation.reasonForConsultation')"
                       :hint="t('forms.hints.required')"
@@ -636,13 +639,14 @@ defineExpose({
                       :error-messages="errors.reasonForConsultation ? [errors.reasonForConsultation] : []"
                       multiple
                       outlined
-                      dense
-                      data-testid="consultation-reason"></v-select>
+                      dense></v-select>
           </v-col>
           <v-col cols="4">
             <div ref="consultationDateFieldRef">
               <v-text-field
                             v-model="consultationDateInputDraft"
+                            id="consultation-date-time"
+                            data-testid="consultation-date-time"
                             :label="t('consultation.dateAndTime')"
                             :placeholder="t('forms.hints.dateFormat') + ' HH:mm'"
                             :hint="t('forms.hints.required')"
@@ -683,8 +687,9 @@ defineExpose({
                                :class="{ 'error-border': errors.dateAndTime }"
                                :locale="locale"
                                week-num-name="Wo"
+                               :week-start="WeekStart.Monday"
                                format="dd.MM.yyyy HH:mm"
-                               week-numbers="iso"
+                               :week-numbers="{ type: 'local' }"
                                inline
                                :text-input="false"
                                :cancelText="t('buttons.cancelTimeDateText')"

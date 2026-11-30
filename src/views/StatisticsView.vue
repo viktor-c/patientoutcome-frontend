@@ -199,7 +199,6 @@ import {
   TimeScale,
   type TooltipItem,
 } from "chart.js";
-import "chartjs-adapter-date-fns";
 import zoomPlugin from "chartjs-plugin-zoom";
 import annotationPlugin, { type AnnotationOptions } from "chartjs-plugin-annotation";
 import { useNotifierStore } from "@/stores/notifierStore";

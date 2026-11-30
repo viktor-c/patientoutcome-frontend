@@ -165,7 +165,7 @@ const handleTemplateChange = () => {
 </script>
 
 <template>
-  <div class="form-templates-tester pa-6">
+  <div id="admin-form-templates" data-testid="admin-form-templates" class="form-templates-tester pa-6">
     <div class="mb-6">
       <h1 class="text-display-medium mb-2">Form Templates Tester</h1>
       <p class="text-body-large text-grey">Test and preview all available form templates with empty data</p>

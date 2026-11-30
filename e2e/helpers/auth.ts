@@ -47,14 +47,14 @@ export async function loginWithRole(page: Page, role: UserRole) {
 
   await applyRuntimeApiUrl(page);
   await page.goto(URL);
-  await page.locator('#login-username').first().click();
-  await page.locator('#login-username').first().fill(credentials.username);
-  await page.locator('#login-username').first().press('Tab');
-  await page.locator('#login-password').first().click();
-  await page.locator('#login-password').first().fill(credentials.password);
-  await page.locator('#login-submit').click();
+  await page.getByTestId('login-username').locator('input').first().click();
+  await page.getByTestId('login-username').locator('input').first().fill(credentials.username);
+  await page.getByTestId('login-username').locator('input').first().press('Tab');
+  await page.getByTestId('login-password').locator('input').first().click();
+  await page.getByTestId('login-password').locator('input').first().fill(credentials.password);
+  await page.getByTestId('login-submit').click();
   await page.waitForURL('**/dashboard', { timeout: 15_000 });
-  await expect(page.locator('.creation-flow-btn')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('dashboard-start-creation-flow')).toBeVisible({ timeout: 15_000 });
   await page.context().storageState({ path: credentials.storageStatePath });
 }
 
@@ -64,8 +64,8 @@ export async function logoutCurrentUser(page: Page, role: UserRole = 'clinician'
   await applyRuntimeApiUrl(page);
   await page.goto(`${URL}logout`);
 
-  await expect(page.locator('#login-username')).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator('#login-submit')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByTestId('login-username')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByTestId('login-submit')).toBeVisible({ timeout: 10_000 });
 
   await page.context().storageState({ path: credentials.storageStatePath });
 }

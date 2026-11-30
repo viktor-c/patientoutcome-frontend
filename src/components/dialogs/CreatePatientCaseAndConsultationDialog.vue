@@ -181,8 +181,8 @@ const removeExternalId = (idx: number) => {
       <v-btn v-bind="activatorProps" color="primary" variant="plain">
         <v-icon icon="mdi-account-plus"></v-icon></v-btn>
     </template>
-    <v-card>
-      <v-card-title>
+    <v-card id="create-patient-case-consultation-dialog" data-testid="create-patient-case-consultation-dialog">
+      <v-card-title id="create-patient-case-consultation-dialog-title">
         {{ step === 1 ? t('forms.patient.addNewPatient') : t('forms.patientCase.createNewCase') }}
       </v-card-title>
       <v-card-text>
@@ -191,6 +191,8 @@ const removeExternalId = (idx: number) => {
             <div v-for="(id, idx) in externalId" :key="idx" class="d-flex align-center">
               <v-text-field
                             v-model="externalId[idx]"
+                            :id="`create-flow-patient-external-id-${idx + 1}`"
+                            :data-testid="`create-flow-patient-external-id-${idx + 1}`"
                             :label="t('forms.patient.externalId')"
                             required
                             outlined

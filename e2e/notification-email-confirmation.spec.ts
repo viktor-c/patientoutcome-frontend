@@ -48,8 +48,8 @@ test.describe.serial('Notification email confirmation', () => {
 
       await loginWithRole(page, 'clinician')
       await page.goto('/admin/notification-clients')
-      await expect(page.getByText(config.recipientEmail).first()).toBeVisible({ timeout: 15_000 })
-      await expect(page.getByText(pendingStatusPattern).first()).toBeVisible({ timeout: 15_000 })
+      await expect(page.getByTestId('notification-clients-email-table')).toContainText(config.recipientEmail, { timeout: 15_000 })
+      await expect(page.getByTestId('notification-clients-email-table')).toContainText(pendingStatusPattern)
 
       const confirmationMessage = await mailbox.waitForConfirmationMessage(inboxCheckpoint)
       const confirmationToken = extractConfirmationToken(confirmationMessage)
@@ -72,9 +72,9 @@ test.describe.serial('Notification email confirmation', () => {
       expect(confirmedContact.confirmationPending).toBe(false)
       expect(confirmedContact.subscribed).toBe(true)
 
-      await page.getByRole('button', { name: 'Refresh' }).click()
-      await expect(page.getByText(pendingStatusPattern)).toHaveCount(0)
-      await expect(page.getByText(activeStatusPattern).first()).toBeVisible({ timeout: 15_000 })
+      await page.getByTestId('notification-clients-refresh').click()
+      await expect(page.getByTestId('notification-clients-email-table')).not.toContainText(pendingStatusPattern)
+      await expect(page.getByTestId('notification-clients-email-table')).toContainText(activeStatusPattern)
     } finally {
       await mailbox.close()
     }

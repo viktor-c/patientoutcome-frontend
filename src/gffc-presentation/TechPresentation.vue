@@ -339,7 +339,6 @@ let Reveal: any = null
 onMounted(async () => {
   // Dynamically import Reveal.js and CSS to reduce main bundle size
   await import('reveal.js/plugin/highlight/zenburn.css')
-  // @ts-expect-error - reveal.js doesn't have full TypeScript definitions
   const RevealModule = await import('reveal.js')
   // @ts-expect-error - reveal.js plugins don't have full TypeScript definitions
   const RevealNotes = await import('reveal.js/plugin/notes/notes')

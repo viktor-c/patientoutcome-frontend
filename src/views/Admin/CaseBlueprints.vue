@@ -1,5 +1,5 @@
 <template>
-  <v-container>
+  <v-container id="admin-case-blueprints" data-testid="admin-case-blueprints">
     <v-card>
       <v-card-title>
         <v-icon start>mdi-folder-open</v-icon>
@@ -16,6 +16,8 @@
           <v-col>
             <v-btn
                    color="primary"
+                   id="case-blueprint-add"
+                   data-testid="case-blueprint-add"
                    @click="openCreateDialog"
                    prepend-icon="mdi-plus"
                    class="mr-2">
@@ -125,8 +127,8 @@
 
     <!-- Create/Edit Dialog -->
     <v-dialog v-model="dialog" max-width="1000px" persistent>
-      <v-card>
-        <v-card-title>
+      <v-card id="case-blueprint-dialog" data-testid="case-blueprint-dialog">
+        <v-card-title id="case-blueprint-dialog-title">
           <span class="text-headline-small">{{ dialogTitle }}</span>
         </v-card-title>
 

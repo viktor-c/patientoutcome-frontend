@@ -473,7 +473,7 @@ const confirmCascadeDelete = async (selectedOptions: Record<string, boolean>) =>
 </script>
 
 <template>
-  <v-container>
+  <v-container id="patient-overview" data-testid="patient-overview">
     <!-- Loading state -->
     <div v-if="loading" class="text-center py-8">
       <v-progress-circular indeterminate color="primary" size="64"></v-progress-circular>
@@ -505,11 +505,13 @@ const confirmCascadeDelete = async (selectedOptions: Record<string, boolean>) =>
     <!-- Main content -->
     <div v-else>
       <!-- Header -->
-      <v-card class="mb-6">
+      <v-card id="patient-overview-header" data-testid="patient-overview-header" class="mb-6">
         <v-card-title class="d-flex align-center justify-space-between">
           <div class="d-flex align-center">
             <v-btn
                    icon="mdi-arrow-left"
+                   id="patient-overview-back"
+                   data-testid="patient-overview-back"
                    variant="text"
                    @click="goBack"
                    class="me-2"></v-btn>
@@ -519,6 +521,8 @@ const confirmCascadeDelete = async (selectedOptions: Record<string, boolean>) =>
           <!-- Delete patient button -->
           <v-btn
                  icon="mdi-trash-can-outline"
+                 id="patient-overview-delete"
+                 data-testid="patient-overview-delete"
                  color="error"
                  variant="text"
                  @click="openDeletePatientDialog"
@@ -584,6 +588,8 @@ const confirmCascadeDelete = async (selectedOptions: Record<string, boolean>) =>
                 <h3 class="mb-4">&nbsp;</h3>
                 <v-btn
                        color="primary"
+                       id="patient-overview-create-case"
+                       data-testid="patient-overview-create-case"
                        variant="elevated"
                        @click="openCreateCaseDialog">
                   <v-icon class="me-2">mdi-plus</v-icon>

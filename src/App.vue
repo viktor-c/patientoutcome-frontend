@@ -52,18 +52,18 @@ const logout = async () => {
         <!-- Hamburger Menu -->
         <v-menu>
           <template #activator="{ props }">
-            <v-btn icon v-bind="props" class="mr-2" id="app-menu-button">
+            <v-btn icon v-bind="props" class="mr-2" id="app-menu-button" data-testid="app-menu-button">
               <v-icon>mdi-menu</v-icon>
             </v-btn>
           </template>
           <v-list>
-            <v-list-item :to="{ name: 'dashboard' }">
+            <v-list-item :to="{ name: 'dashboard' }" id="app-menu-dashboard">
               <template #prepend>
                 <v-icon>mdi-home</v-icon>
               </template>
               <v-list-item-title>{{ t('common.dashboard') || 'Dashboard' }}</v-list-item-title>
             </v-list-item>
-            <v-list-item :to="{ name: 'kioskassignments' }">
+            <v-list-item :to="{ name: 'kioskassignments' }" id="app-menu-kiosk-assignments">
               <template #prepend>
                 <v-icon>mdi-monitor-dashboard</v-icon>
               </template>
@@ -106,7 +106,7 @@ const logout = async () => {
         <!-- Notifications Dropdown - only show when there are notifications -->
         <v-menu v-if="notifierStore.notifications.length > 0">
           <template #activator="{ props }">
-            <v-btn icon v-bind="props" id="app-notifications-button">
+            <v-btn icon v-bind="props" id="app-notifications-button" data-testid="app-notifications-button">
               <v-icon>mdi-bell</v-icon>
             </v-btn>
           </template>
@@ -122,8 +122,8 @@ const logout = async () => {
             </v-list-item>
           </v-list>
         </v-menu>
-        <v-btn icon slim @click="navigateToUserSettings" id="app-user-settings-button"><v-icon>mdi-account</v-icon></v-btn>
-        <v-btn icon slim @click="logout" id="app-logout-button"><v-icon>mdi-logout</v-icon></v-btn>
+        <v-btn icon slim @click="navigateToUserSettings" id="app-user-settings-button" data-testid="app-user-settings-button"><v-icon>mdi-account</v-icon></v-btn>
+        <v-btn icon slim @click="logout" id="app-logout-button" data-testid="app-logout-button"><v-icon>mdi-logout</v-icon></v-btn>
         <!-- Language selector component (shows current language + flag) -->
         <!-- The interactive menu moved into LanguageSelector.vue -->
 

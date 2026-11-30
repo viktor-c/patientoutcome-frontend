@@ -266,7 +266,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <v-container class="user-settings-view" id="user-settings-view">
+  <v-container class="user-settings-view" id="user-settings-view" data-testid="user-settings-view">
     <v-row>
       <v-col cols="12">
         <v-card>
@@ -302,6 +302,7 @@ onMounted(() => {
                                 :label="t('userSettings.fields.name')"
                                 :rules="[(v: string) => !!v || t('validation.required')]"
                                 id="user-settings-profile-name"
+                                data-testid="user-settings-profile-name"
                                 class="mb-4" />
 
                   <v-text-field
@@ -357,7 +358,8 @@ onMounted(() => {
                          @click="saveProfile"
                          :disabled="!profileValid || saving"
                          :loading="saving"
-                         id="user-settings-profile-save">
+                         id="user-settings-profile-save"
+                         data-testid="user-settings-profile-save">
                     {{ t('common.save') }}
                   </v-btn>
                 </v-form>

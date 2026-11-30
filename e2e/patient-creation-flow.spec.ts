@@ -28,10 +28,10 @@ async function selectDepartmentIfNeeded(page: Page) {
 }
 
 async function confirmDuplicatePatientIfPresent(page: Page) {
-  const duplicatePatientDialog = page.getByText('Patient existiert bereits')
+  const duplicatePatientDialog = page.getByTestId('duplicate-patient-dialog')
 
   if (await duplicatePatientDialog.isVisible().catch(() => false)) {
-    await page.getByRole('button', { name: /^JA$/i }).click()
+    await page.getByTestId('duplicate-patient-yes').click()
   }
 }
 
@@ -45,20 +45,20 @@ test.describe('Patient / Case creation flow', () => {
     await page.getByTestId('login-submit').click()
 
     await page.waitForURL('**/dashboard', { timeout: 15_000 })
-    await expect(page.locator('.creation-flow-btn')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByTestId('dashboard-start-creation-flow')).toBeVisible({ timeout: 15_000 })
 
-    await page.locator('.creation-flow-btn').click()
+    await page.getByTestId('dashboard-start-creation-flow').click()
     await page.waitForURL('**/creation-flow', { timeout: 15_000 })
-    await expect(page.getByText(/Patienten- und Fall-Erstellungsablauf/i).first()).toBeVisible()
+    await expect(page.getByTestId('creation-flow-title')).toBeVisible()
 
-    await expect(page.locator('.v-card-title').filter({ hasText: 'Patient erstellen' })).toBeVisible()
+    await expect(page.getByTestId('creation-flow-step1-title')).toBeVisible()
     await fillInput(page, 'patient-external-id', 'mvz123456')
     await pickVuetifyOption(page, 'patient-sex', 'männlich')
     await selectDepartmentIfNeeded(page)
 
-    await page.getByRole('button', { name: /Nächste Frage|Weiter|Next/i }).click()
+    await page.getByTestId('creation-flow-next').click()
     await confirmDuplicatePatientIfPresent(page)
 
-    await expect(page.getByText('Vorlage auswählen').first()).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByTestId('case-blueprint')).toBeVisible({ timeout: 15_000 })
   })
 })

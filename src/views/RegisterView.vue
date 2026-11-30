@@ -1,5 +1,5 @@
 <template>
-  <v-container class="fill-height" fluid>
+  <v-container id="register-view" data-testid="register-view" class="fill-height" fluid>
     <v-row class="align-center justify-center">
       <v-col cols="12" sm="8" md="4">
         <v-card>

@@ -5,6 +5,7 @@ import { VueDatePicker } from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
 import type { ApiCode } from '@/types'
 import { useDateFormat } from '@/composables/useDateFormat'
+import { getDateFnsLocale } from '@/utils/dateFnsLocale'
 
 const props = defineProps<{
   modelValue: boolean
@@ -16,7 +17,8 @@ const emit = defineEmits<{
   save: [data: { code: string; activatedOn: string; expiresOn: string }]
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const datePickerLocale = computed(() => getDateFnsLocale(locale.value))
 const { formatLocalizedDate, getLocalizedDayjs } = useDateFormat()
 
 const internalVisible = computed({
@@ -151,8 +153,8 @@ const isFormValid = computed(() => {
 
 <template>
   <v-dialog v-model="internalVisible" max-width="700px" persistent>
-    <v-card>
-      <v-card-title class="d-flex align-center">
+    <v-card id="edit-code-time-window-dialog" data-testid="edit-code-time-window-dialog">
+      <v-card-title id="edit-code-time-window-dialog-title" class="d-flex align-center">
         <v-icon class="me-2">mdi-calendar-clock</v-icon>
         {{ title }}
       </v-card-title>
@@ -169,6 +171,7 @@ const isFormValid = computed(() => {
           </div>
           <VueDatePicker
                          v-model="startDate"
+                         :locale="datePickerLocale"
                          :enable-time-picker="true"
                          :teleport="true"
                          :format="formatLocalizedDate"
@@ -255,6 +258,7 @@ const isFormValid = computed(() => {
           </div>
           <VueDatePicker
                          v-model="endDate"
+                         :locale="datePickerLocale"
                          :enable-time-picker="true"
                          :teleport="true"
                          :format="formatLocalizedDate"

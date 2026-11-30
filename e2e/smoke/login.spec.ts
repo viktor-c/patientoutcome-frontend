@@ -14,25 +14,24 @@ test.describe('Authentication flow', () => {
     await applyRuntimeApiUrl(page);
     await page.goto(URL);
 
-    await page.locator('#login-username').first().click();
-    await page.locator('#login-username').first().fill('fakeuser');
-    await page.locator('#login-username').first().press('Tab');
-    await page.locator('#login-password').first().fill('FakePassword');
-    // await page.locator('#login-password').first().press('Tab');
-    await page.locator('#login-submit').press('Enter');
-    await expect(page.getByText('An error occurred during login')).toBeVisible();
+    await page.getByTestId('login-username').locator('input').first().click();
+    await page.getByTestId('login-username').locator('input').first().fill('fakeuser');
+    await page.getByTestId('login-username').locator('input').first().press('Tab');
+    await page.getByTestId('login-password').locator('input').first().fill('FakePassword');
+    await page.getByTestId('login-submit').press('Enter');
+    await expect(page.getByTestId('app-notification-error')).toBeVisible();
   });
 
   test('E2E testing: check that login and logout flow works', async ({ page }) => {
     await test.step('login', async () => {
       await loginWithRole(page, 'clinician');
-      await expect(page.locator('.creation-flow-btn')).toBeVisible();
-      await expect(page.locator('#app-logout-button')).toBeVisible();
+      await expect(page.getByTestId('dashboard-start-creation-flow')).toBeVisible();
+      await expect(page.getByTestId('app-logout-button')).toBeVisible();
     });
 
     await test.step('logout', async () => {
-      await page.locator('#app-logout-button').click();
-      await expect(page.locator('#login-username')).toBeVisible();
+      await page.getByTestId('app-logout-button').click();
+      await expect(page.getByTestId('login-username')).toBeVisible();
     });
   });
 
@@ -42,7 +41,7 @@ test.describe('Authentication flow', () => {
 
     await applyRuntimeApiUrl(page);
     await page.goto(URL);
-    await expect(page.locator('.creation-flow-btn')).toBeVisible();
+    await expect(page.getByTestId('dashboard-start-creation-flow')).toBeVisible();
 
     await context.close();
   });

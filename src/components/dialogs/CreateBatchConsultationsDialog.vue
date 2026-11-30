@@ -469,8 +469,8 @@ onMounted(async () => {
             :model-value="show"
             @update:model-value="emit('update:show', $event)"
             max-width="800px">
-    <v-card>
-      <v-card-title>
+    <v-card id="batch-consultations-dialog" data-testid="batch-consultations-dialog">
+      <v-card-title id="batch-consultations-dialog-title">
         {{ dialogTitle }}
       </v-card-title>
 
@@ -564,11 +564,13 @@ onMounted(async () => {
       <!-- Action buttons -->
       <v-card-actions>
         <v-spacer />
-        <v-btn color="warning" @click="closeDialog">
+        <v-btn id="batch-consultations-cancel" data-testid="batch-consultations-cancel" color="warning" @click="closeDialog">
           {{ t('buttons.cancel') }}
         </v-btn>
         <v-btn
                color="success"
+               id="batch-consultations-create"
+               data-testid="batch-consultations-create"
                :disabled="!canCreate"
                :loading="creating"
                @click="createConsultations">

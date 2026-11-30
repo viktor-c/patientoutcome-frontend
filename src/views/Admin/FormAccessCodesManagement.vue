@@ -7,6 +7,7 @@ import { useNotifierStore } from '@/stores/notifierStore'
 import type { ApiCode } from '@/types'
 import { ResponseError } from '@/api'
 import { useDateFormat } from '@/composables/useDateFormat'
+import { WeekStart } from '@vuepic/vue-datepicker';
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -426,7 +427,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <v-container fluid>
+  <v-container fluid id="admin-form-access-codes" data-testid="admin-form-access-codes">
     <v-card>
       <v-card-title class="d-flex align-center justify-space-between flex-wrap ga-2">
         <div>
@@ -436,6 +437,8 @@ onMounted(() => {
         <div class="d-flex ga-2 align-center header-controls">
           <v-text-field
                         v-model="search"
+                        id="form-access-codes-search"
+                        data-testid="form-access-codes-search"
                         :label="t('admin.formAccessCodes.search')"
                         density="comfortable"
                         variant="outlined"
@@ -606,8 +609,9 @@ onMounted(() => {
                        v-model="activationStartInput"
                        :locale="locale"
                        week-num-name="Wo"
+                       :week-start="WeekStart.Monday"
                        format="dd.MM.yyyy HH:mm"
-                       week-numbers="iso"
+                       :week-numbers="{ type: 'local' }"
                        :text-input="true"
                        :teleport-center="true"
                        :cancelText="t('buttons.cancelTimeDateText')"

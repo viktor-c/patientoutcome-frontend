@@ -11,7 +11,6 @@ import {
   type NotificationAdminStatus,
   type NotificationEmailContactSummary,
   type NotificationEventType,
-  type NotificationPushSubscriptionSummary,
   type NotificationStatusItem,
 } from '@/services/notificationApi'
 
@@ -266,13 +265,16 @@ onMounted(async () => {
         <div class="d-flex ga-2 flex-wrap align-center">
           <v-text-field
                         v-model="search"
+                        id="notification-clients-search"
+                        data-testid="notification-clients-search"
                         :label="t('admin.notificationClients.search')"
                         prepend-inner-icon="mdi-magnify"
                         density="comfortable"
                         variant="outlined"
                         hide-details
                         class="search-field" />
-          <v-btn color="primary" variant="outlined" :loading="loading" @click="loadStatus">
+          <v-btn id="notification-clients-refresh" data-testid="notification-clients-refresh" color="primary"
+                 variant="outlined" :loading="loading" @click="loadStatus">
             {{ t('buttons.refresh') }}
           </v-btn>
         </div>
@@ -290,7 +292,7 @@ onMounted(async () => {
       </v-card-text>
     </v-card>
 
-    <v-card class="mb-6">
+    <v-card id="notification-clients-email-table" data-testid="notification-clients-email-table" class="mb-6">
       <v-card-title>{{ t('admin.notificationClients.pushTable.title') }}</v-card-title>
       <v-card-text>
         <v-data-table

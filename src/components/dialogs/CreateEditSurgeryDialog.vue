@@ -764,8 +764,8 @@ defineExpose({
 </script>
 
 <template>
-  <v-card>
-    <v-card-title>
+  <v-card id="surgery-dialog" data-testid="surgery-dialog">
+    <v-card-title id="surgery-dialog-title">
       {{ isEditMode ? t('surgery.edit') : t('surgery.add') }}
     </v-card-title>
     <v-card-text>
@@ -796,6 +796,8 @@ defineExpose({
           <v-col cols="12" md="6">
             <v-text-field
                           v-model="form.externalId"
+                          id="surgery-external-id"
+                          data-testid="surgery-external-id"
                           :label="t('surgery.externalId')"
                           outlined
                           dense></v-text-field>
@@ -803,6 +805,8 @@ defineExpose({
           <v-col cols="12" md="6">
             <v-text-field
                           v-model="form.therapy"
+                          id="surgery-therapy"
+                          data-testid="surgery-therapy"
                           :label="t('surgery.therapy')"
                           outlined
                           dense
@@ -917,7 +921,7 @@ defineExpose({
                             dense
                             clearable>
               <template v-slot:selection="{ item }">
-                <v-chip>{{ item.title }}</v-chip>
+                              <v-chip>{{ item.type }}</v-chip>
               </template>
             </v-autocomplete>
           </v-col>
@@ -985,6 +989,8 @@ defineExpose({
         <div v-if="props.showButtons !== false" class="d-flex gap-2 mt-4">
           <v-btn
                  v-if="isEditMode"
+                 id="surgery-save"
+                 data-testid="surgery-save"
                  color="primary"
                  variant="elevated"
                  @click="saveSurgery">
@@ -992,6 +998,8 @@ defineExpose({
           </v-btn>
           <v-btn
                  v-else
+                 id="surgery-save-and-next"
+                 data-testid="surgery-save-and-next"
                  color="primary"
                  variant="elevated"
                  @click="saveSurgeryAndNextStep">

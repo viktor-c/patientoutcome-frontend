@@ -336,7 +336,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <v-container fluid>
+  <v-container fluid id="admin-backups" data-testid="admin-backups">
     <v-row>
       <v-col cols="12">
         <h1 class="text-headline-large mb-4">Backup Management</h1>

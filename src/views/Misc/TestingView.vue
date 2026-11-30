@@ -254,7 +254,7 @@ const backendSeedingEndpoints = ref([
 ])
 </script>
 <template>
-  <v-container class="testing-view" fluid>
+  <v-container id="testing-view" data-testid="testing-view" class="testing-view" fluid>
     <!-- Header -->
     <v-row>
       <v-col cols="12">

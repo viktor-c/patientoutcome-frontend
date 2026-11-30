@@ -620,7 +620,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="plugin-form-renderer">
+  <div
+       class="plugin-form-renderer"
+       :id="`plugin-form-${templateId}`"
+       :data-testid="`plugin-form-${templateId}`">
     <!-- View mode + locale controls share one compact header row -->
     <v-card
             v-if="pluginExists"
@@ -643,11 +646,11 @@ onMounted(() => {
                         variant="outlined"
                         divided
                         class="view-mode-toggle">
-            <v-btn value="standard" size="small">
+            <v-btn id="form-view-standard" data-testid="form-view-standard" value="standard" size="small">
               <v-icon class="mr-1" size="18">mdi-view-list</v-icon>
               <span class="view-mode-label">{{ t('forms.viewMode.standard') }}</span>
             </v-btn>
-            <v-btn value="carousel" size="small">
+            <v-btn id="form-view-carousel" data-testid="form-view-carousel" value="carousel" size="small">
               <v-icon class="mr-1" size="18">mdi-view-carousel</v-icon>
               <span class="view-mode-label">{{ t('forms.viewMode.carousel') }}</span>
             </v-btn>
@@ -742,6 +745,8 @@ onMounted(() => {
     <div v-if="shouldShowStandardNavigation" class="d-flex justify-space-between mt-4">
       <v-btn
              variant="outlined"
+             id="form-navigation-previous"
+             data-testid="form-navigation-previous"
              color="primary"
              :disabled="!canGoPrevious"
              @click="emit('previous')">
@@ -750,6 +755,8 @@ onMounted(() => {
 
       <v-btn
              color="primary"
+             id="form-navigation-next"
+             data-testid="form-navigation-next"
              variant="flat"
              :disabled="!canGoNext"
              @click="emit('next')">

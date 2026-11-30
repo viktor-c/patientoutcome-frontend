@@ -1,5 +1,5 @@
 <template>
-  <v-container>
+  <v-container id="admin-consultation-templates" data-testid="admin-consultation-templates">
     <v-card>
       <v-card-title>
         <v-icon start>mdi-file-document-multiple</v-icon>
@@ -16,6 +16,8 @@
           <v-col>
             <v-btn
                    color="primary"
+                   id="consultation-template-add"
+                   data-testid="consultation-template-add"
                    @click="openCreateDialog"
                    prepend-icon="mdi-plus"
                    class="mr-2">
@@ -108,8 +110,8 @@
 
     <!-- Create/Edit Dialog -->
     <v-dialog v-model="dialog" max-width="800px">
-      <v-card>
-        <v-card-title>
+      <v-card id="consultation-template-dialog" data-testid="consultation-template-dialog">
+        <v-card-title id="consultation-template-dialog-title">
           <span class="text-headline-small">{{ dialogTitle }}</span>
         </v-card-title>
 
@@ -126,12 +128,16 @@
           <v-form ref="formRef">
             <v-text-field
                           v-model="editedTemplate.title"
+                          id="consultation-template-name"
+                          data-testid="consultation-template-name"
                           :label="t('consultationTemplates.fields.name')"
                           :rules="[rules.required]"
                           required />
 
             <v-textarea
                         v-model="editedTemplate.description"
+                        id="consultation-template-description"
+                        data-testid="consultation-template-description"
                         :label="t('consultationTemplates.fields.description')"
                         :rules="[rules.required]"
                         rows="3"
@@ -139,6 +145,8 @@
 
             <v-text-field
                           v-model="editedTemplate.timeDelta"
+                          id="consultation-template-time-delta"
+                          data-testid="consultation-template-time-delta"
                           :label="t('consultationTemplates.fields.timeDelta')"
                           :rules="[rules.required, rules.timeDelta]"
                           :hint="t('consultationTemplates.fields.timeDeltaHint')"
@@ -147,6 +155,8 @@
 
             <v-autocomplete
                             v-model="selectedFormTemplates"
+                            id="consultation-template-proms"
+                            data-testid="consultation-template-proms"
                             :items="formTemplates"
                             :label="t('consultationTemplates.fields.proms')"
                             :loading="loadingFormTemplates"
@@ -199,6 +209,8 @@
 
             <v-textarea
                         v-model="editedTemplate.notes"
+                        id="consultation-template-notes"
+                        data-testid="consultation-template-notes"
                         :label="t('consultationTemplates.fields.notes')"
                         :hint="t('consultationTemplates.fields.notesHint')"
                         persistent-hint

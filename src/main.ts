@@ -10,7 +10,7 @@ import { logger } from '@/services/logger'
 import App from './App.vue'
 import router from './router'
 import { resolveApiBaseUrl } from '@/utils/apiBaseUrl'
-import { VueDatePicker } from '@vuepic/vue-datepicker';
+import VueDatePicker from '@/plugins/vueDatePicker'
 import '@vuepic/vue-datepicker/dist/main.css'
 import 'animate.css';
 

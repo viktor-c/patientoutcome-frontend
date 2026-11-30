@@ -371,7 +371,7 @@ onMounted(() => {
                     :button-text="t('buttons.retry')"
                     @retry="retryLoad" />
 
-  <template v-else>
+  <div v-else id="patient-case-view" data-testid="patient-case-view">
     <v-table hover>
     <thead>
       <tr>
@@ -381,7 +381,7 @@ onMounted(() => {
       </tr>
     </thead>
     <tbody>
-      <template v-for="caseItem in cases" :key="caseItem.id">
+      <template v-for="(caseItem, caseIndex) in cases" :key="caseItem.id ?? caseIndex">
         <tr>
           <td @click="toggleConsultations(caseItem)">
             <v-icon :icon="caseItem.showConsultations ? 'mdi-chevron-down' : 'mdi-chevron-right'"></v-icon>
@@ -650,9 +650,7 @@ onMounted(() => {
       </v-card-actions>
     </v-card>
     </v-dialog>
-  </template>
-
-
+  </div>
 </template>
 
 <style scoped>

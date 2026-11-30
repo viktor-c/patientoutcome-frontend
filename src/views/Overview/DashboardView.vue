@@ -38,7 +38,7 @@ const selectedDate = ref<[number, number] | null>(
     : getDefaultDateRange()
 )
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const { formatLocalizedCustomDate } = useDateFormat()
@@ -235,11 +235,12 @@ onMounted(async () => {
 onUnmounted(() => {
   document.removeEventListener('visibilitychange', onVisibilityChange)
 })
+
 </script>
 
 <template>
-  <v-container>
-    <h1 class="mb-4">{{ t('dashboard.title') }}</h1>
+  <v-container id="dashboard-view" data-testid="dashboard-view">
+    <h1 id="dashboard-title" data-testid="dashboard-title" class="mb-4">{{ t('dashboard.title') }}</h1>
 
     <!-- Date Picker and Search -->
 
@@ -247,20 +248,17 @@ onUnmounted(() => {
       <v-col cols="12" sm="6" md="4">
         <VueDatePicker
                        :title="datePickerPlaceholder"
-                       v-model="selectedDate"
-                       multi-calendars
-                       :locale="locale"
-                       week-num-name="Wo"
-                       format="dd.MM.yyyy"
-                       week-numbers="iso"
                        :cancelText="t('buttons.cancelTimeDateText')"
                        :selectText="t('buttons.selectTimeDateText')"
                        :placeholder="datePickerPlaceholder"
+                       v-model="selectedDate"
+                       @update:model-value="fetchConsultations"
+                       @cleared="fetchConsultations"
                        range
                        clearable
-                       @update:model-value="fetchConsultations"
-                       @cleared="fetchConsultations">
+                       multi-calendars>
         </VueDatePicker>
+        <!-- :locale="locale" -->
       </v-col>
       <v-col cols="12" sm="6" md="4">
         <DashboardSearchDialog />
@@ -274,6 +272,8 @@ onUnmounted(() => {
                    color="primary"
                    variant="elevated"
                    class="creation-flow-btn"
+                   id="dashboard-start-creation-flow"
+                   data-testid="dashboard-start-creation-flow"
                    @click="startCreationFlow">
               <v-icon>mdi-creation</v-icon>
             </v-btn>

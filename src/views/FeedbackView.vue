@@ -1,5 +1,5 @@
 <template>
-  <v-container class="feedback-container" max-width="600">
+  <v-container id="feedback-view" data-testid="feedback-view" class="feedback-container" max-width="600">
     <v-snackbar
                 v-model="submitSuccess"
                 color="success"

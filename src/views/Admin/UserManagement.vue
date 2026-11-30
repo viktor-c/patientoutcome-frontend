@@ -301,10 +301,10 @@ watch(showEditDialog, (isShown) => {
 </script>
 
 <template>
-  <v-container fluid class="pa-0">
+  <v-container fluid class="pa-0" id="admin-user-management" data-testid="admin-user-management">
     <v-row class="pa-0 ma-0">
       <v-col cols="12">
-        <div class="d-flex justify-space-between align-center mb-2">
+        <div id="admin-user-management-title" class="d-flex justify-space-between align-center mb-2">
           <h1 class="text-headline-large">User Management</h1>
         </div>
         <v-card>
@@ -313,6 +313,8 @@ watch(showEditDialog, (isShown) => {
               <v-col cols="10">
                 <v-text-field
                               v-model="search"
+                              id="admin-user-search"
+                              data-testid="admin-user-search"
                               aria-label="user-search-input"
                               label="Search users"
                               prepend-inner-icon="mdi-magnify"
@@ -324,6 +326,8 @@ watch(showEditDialog, (isShown) => {
               <v-col cols="2" class="d-flex justify-end align-start">
                 <v-btn
                        color="primary"
+                       id="admin-user-add"
+                       data-testid="admin-user-add"
                        prepend-icon="mdi-plus"
                     @click="openAddUserDialog"
                        class="ml-2">
@@ -364,11 +368,15 @@ watch(showEditDialog, (isShown) => {
             <template #[`item.actions`]="{ item }">
               <v-btn
                      icon="mdi-pencil"
+                     :id="`admin-user-edit-${item.id}`"
+                     :data-testid="`admin-user-edit-${item.id}`"
                      size="small"
                      variant="text"
                      @click.stop="editUser(item)" />
               <v-btn
                      icon="mdi-delete"
+                     :id="`admin-user-delete-${item.id}`"
+                     :data-testid="`admin-user-delete-${item.id}`"
                      size="small"
                      variant="text"
                      color="error"
@@ -392,31 +400,39 @@ watch(showEditDialog, (isShown) => {
 
     <!-- Add User Dialog -->
     <v-dialog v-model="showAddDialog" max-width="650">
-      <v-card>
+      <v-card id="add-user-dialog" data-testid="add-user-dialog">
         <v-card-title class="text-headline-small">
           {{ t('userManagement.addUser') }}
         </v-card-title>
         <v-card-text>
           <v-text-field
                         v-model="addUserForm.username"
+                        id="add-user-username"
+                        data-testid="add-user-username"
                         :label="t('register.username')"
                         class="mb-2"
                         variant="outlined"
                         density="compact" />
           <v-text-field
                         v-model="addUserForm.name"
+                        id="add-user-name"
+                        data-testid="add-user-name"
                         :label="t('register.name')"
                         class="mb-2"
                         variant="outlined"
                         density="compact" />
           <v-text-field
                         v-model="addUserForm.email"
+                        id="add-user-email"
+                        data-testid="add-user-email"
                         :label="t('register.email')"
                         class="mb-2"
                         variant="outlined"
                         density="compact" />
           <v-select
                     v-model="addUserForm.departmentId"
+                    id="add-user-department"
+                    data-testid="add-user-department"
                     :items="departmentOptions"
                     :label="t('batchUserCreation.department')"
                     item-title="title"
@@ -436,6 +452,8 @@ watch(showEditDialog, (isShown) => {
                     density="compact" />
           <v-select
                     v-model="addUserForm.role"
+                    id="add-user-role"
+                    data-testid="add-user-role"
                     :items="availableRoles"
                     :label="t('batchUserCreation.roleConfiguration')"
                     class="mb-2"
@@ -443,6 +461,8 @@ watch(showEditDialog, (isShown) => {
                     density="compact" />
           <v-text-field
                         v-model="addUserForm.password"
+                        id="add-user-password"
+                        data-testid="add-user-password"
                         :label="t('register.password')"
                         :type="showAddUserPassword ? 'text' : 'password'"
                         class="mb-2"
@@ -460,6 +480,8 @@ watch(showEditDialog, (isShown) => {
           </v-text-field>
           <v-text-field
                         v-model="addUserForm.confirmPassword"
+                        id="add-user-confirm-password"
+                        data-testid="add-user-confirm-password"
                         :label="t('register.confirmPassword')"
                         :type="showAddUserPassword ? 'text' : 'password'"
                         :error="addUserForm.password !== addUserForm.confirmPassword && addUserForm.confirmPassword.length > 0"
@@ -470,10 +492,10 @@ watch(showEditDialog, (isShown) => {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="grey" @click="showAddDialog = false" :disabled="creatingUser">
+          <v-btn id="add-user-cancel" data-testid="add-user-cancel" color="grey" @click="showAddDialog = false" :disabled="creatingUser">
             {{ t('common.cancel') }}
           </v-btn>
-          <v-btn color="primary" @click="createUser" :loading="creatingUser" :disabled="!isAddFormValid">
+          <v-btn id="add-user-save" data-testid="add-user-save" color="primary" @click="createUser" :loading="creatingUser" :disabled="!isAddFormValid">
             {{ t('buttons.create') }}
           </v-btn>
         </v-card-actions>
@@ -482,7 +504,7 @@ watch(showEditDialog, (isShown) => {
 
     <!-- Delete Confirmation Dialog -->
     <v-dialog v-model="showDeleteConfirm" max-width="500">
-      <v-card>
+      <v-card id="delete-user-dialog" data-testid="delete-user-dialog">
         <v-card-title class="text-headline-small">
           {{ t('userManagement.confirmDelete') }}
         </v-card-title>
@@ -491,10 +513,10 @@ watch(showEditDialog, (isShown) => {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="grey" @click="showDeleteConfirm = false">
+          <v-btn id="delete-user-cancel" data-testid="delete-user-cancel" color="grey" @click="showDeleteConfirm = false">
             {{ t('common.cancel') }}
           </v-btn>
-          <v-btn color="error" @click="deleteUser">
+          <v-btn id="delete-user-confirm" data-testid="delete-user-confirm" color="error" @click="deleteUser">
             {{ t('common.delete') }}
           </v-btn>
         </v-card-actions>

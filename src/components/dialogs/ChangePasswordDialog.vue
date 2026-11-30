@@ -38,22 +38,28 @@ async function save() {
 
 <template>
   <v-dialog v-model="show" max-width="400">
-    <v-card>
-      <v-card-title>{{ t('changePassword.title') }}</v-card-title>
+    <v-card id="change-password-dialog" data-testid="change-password-dialog">
+      <v-card-title id="change-password-dialog-title">{{ t('changePassword.title') }}</v-card-title>
       <v-card-text>
         <v-form ref="form">
           <v-text-field
                         v-model="currentPassword"
+                        id="change-password-current"
+                        data-testid="change-password-current"
                         :label="t('changePassword.currentPassword')"
                         type="password"
                         autocomplete="current-password" />
           <v-text-field
                         v-model="newPassword"
+                        id="change-password-new"
+                        data-testid="change-password-new"
                         :label="t('changePassword.newPassword')"
                         type="password"
                         autocomplete="new-password" />
           <v-text-field
                         v-model="confirmPassword"
+                        id="change-password-confirm"
+                        data-testid="change-password-confirm"
                         :label="t('changePassword.confirmPassword')"
                         type="password"
                         autocomplete="new-password"
@@ -61,8 +67,8 @@ async function save() {
                         :error-messages="!passwordMatch ? [t('changePassword.error_match')] : []" />
           <v-card-actions>
             <v-spacer />
-            <v-btn @click="() => (show = false)">{{ t('common.cancel') }}</v-btn>
-            <v-btn color="primary" @click="save" :disabled="!passwordMatch">{{ t('common.save') }}</v-btn>
+            <v-btn id="change-password-cancel" data-testid="change-password-cancel" @click="() => (show = false)">{{ t('common.cancel') }}</v-btn>
+            <v-btn id="change-password-save" data-testid="change-password-save" color="primary" @click="save" :disabled="!passwordMatch">{{ t('common.save') }}</v-btn>
           </v-card-actions>
         </v-form>
       </v-card-text>

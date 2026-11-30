@@ -36,6 +36,7 @@ const caseId = route.params.caseId as string
 
 // Use centralized API instances
 import { consultationApi, userApi, codeApi } from '@/api'
+import { WeekStart } from '@vuepic/vue-datepicker'
 
 // Consultation data
 const consultation = ref(
@@ -305,6 +306,9 @@ async function generateNewCode() {
     generatingCode.value = false
   }
 }
+
+console.debug("ConsultationView, locale is ", locale)
+
 </script>
 
 <template>
@@ -338,13 +342,15 @@ async function generateNewCode() {
             <!-- Date and Time -->
             <v-row class="my-2">
               <v-col cols="8">
+                <!--BUG locale is not working
+    :locale="locale" -->
                 <VueDatePicker
                                v-model="form.dateAndTime"
                                multi-calendars
-                               :locale="locale"
                                week-num-name="Wo"
                                format="dd.MM.yyyy HH:mm"
-                               week-numbers="iso"
+                               :week-start="WeekStart.Monday"
+                               :week-numbers="{ type: 'local' }"
                                :cancelText="t('buttons.cancelTimeDateText')"
                                :selectText="t('buttons.selectTimeDateText')">
                 </VueDatePicker>

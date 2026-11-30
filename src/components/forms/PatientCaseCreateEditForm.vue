@@ -449,6 +449,8 @@ loadDefaultBlueprints()
     <v-autocomplete v-if="isCreating" class="mb-4"
                     v-model="selectedBlueprint"
                     v-model:search="blueprintSearchQuery"
+                    id="case-blueprint"
+                    data-testid="case-blueprint"
                     :items="blueprints"
                     :loading="loadingBlueprints"
                     :label="t('forms.blueprint.selectBlueprint')"
@@ -470,10 +472,14 @@ loadDefaultBlueprints()
       <!-- Full width fields -->
       <v-text-field
                     v-model="formCase.externalId"
+                    id="case-external-id"
+                    data-testid="case-external-id"
                     :label="t('forms.externalPatientCaseId')"></v-text-field>
 
       <v-textarea
                   v-model="formCase.medicalHistory"
+                  id="case-description"
+                  data-testid="case-description"
                   :label="t('forms.patientCase.caseDescription')"
                   rows="3"></v-textarea>
 

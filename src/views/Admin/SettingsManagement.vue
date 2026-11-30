@@ -322,7 +322,7 @@ const saveDepartmentConsultationAccessWindow = async () => {
 </script>
 
 <template>
-  <v-container fluid>
+  <v-container fluid id="admin-settings" data-testid="admin-settings">
     <v-card>
       <v-card-title class="d-flex align-center">
         <v-icon class="mr-2">mdi-cog</v-icon>
