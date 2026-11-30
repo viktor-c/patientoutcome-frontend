@@ -152,7 +152,7 @@ describe('CreateEditSurgeryDialog.vue', () => {
           VSelect: true,
           VTextField: true,
           VCombobox: true,
-          VDatePicker: true,
+          VueDatePicker: true,
         },
       },
     })
