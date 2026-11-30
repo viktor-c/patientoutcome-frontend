@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, onUnmounted } from 'vue'
+import { ref, computed, onMounted, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useDateFormat } from '@/composables/useDateFormat'
 import { useFormValidation } from '@/composables/useFormValidation'
 import {
   type Surgery,
@@ -38,7 +37,6 @@ const emit = defineEmits(['submit', 'cancel', 'consultation-blueprints'])
 
 const { t } = useI18n()
 const notifierStore = useNotifierStore()
-const { formatLocalizedCustomDate } = useDateFormat()
 const { validateForm, clearAllErrors, clearFieldError, hasError, getError, getErrorForce, touchField, resetFormState } = useFormValidation()
 
 type SurgeryWithOpsAlias = Surgery & { OPSCodes?: string[] }
@@ -103,149 +101,42 @@ const formSubmitted = ref(false)
 // Time of day for the surgery (HH:mm)
 const timeOfDay = ref<string | null>(null)
 
-// Date picker state and temporary date used inside the picker
-const dateDialog = ref(false)
-const tempDate = ref<Date | null>(null)
+const isSurgeryDatePickerOpen = ref(false)
 
-const isEditingSurgeryDateInput = ref(false)
-const surgeryDateInputDraft = ref('')
-
-const formatSurgeryDateForInput = (rawDate: string | null | undefined): string => {
-  if (!rawDate) return ''
-  return formatLocalizedCustomDate(rawDate, 'DD.MM.YYYY')
-}
-
-const parseSurgeryDateInput = (inputValue: string): string | null | undefined => {
-  const value = inputValue.trim()
-
-  if (!value) return null
-
-  // Accept YYYY-MM-DD input
-  const isoDateMatch = value.match(/^(\d{4}-\d{2}-\d{2})$/)
-  if (isoDateMatch) {
-    const utcDateTime = dayjs.utc(`${isoDateMatch[1]} 11:00`, 'YYYY-MM-DD HH:mm')
-    if (utcDateTime.isValid()) {
-      return utcDateTime.toISOString()
-    }
-    return undefined
-  }
-
-  // Accept localized DD.MM.YYYY input
-  const localizedDateMatch = value.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/)
-  if (localizedDateMatch) {
-    const [, day, month, year] = localizedDateMatch
-    const utcDateTime = dayjs.utc(`${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')} 11:00`, 'YYYY-MM-DD HH:mm')
-    if (utcDateTime.isValid()) {
-      return utcDateTime.toISOString()
-    }
-    return undefined
-  }
-
-  // Accept full ISO datetime input
-  if (value.includes('T')) {
-    const parsedDate = dayjs(value)
-    if (parsedDate.isValid()) {
-      return parsedDate.toISOString()
-    }
-  }
-
-  // Undefined means invalid/incomplete input that should not overwrite the model.
-  return undefined
-}
-
-const commitSurgeryDateInput = () => {
-  const parsed = parseSurgeryDateInput(surgeryDateInputDraft.value)
-  if (parsed === undefined) {
-    return
-  }
-  form.value.surgeryDate = parsed
-}
-
-watch(
-  () => form.value.surgeryDate,
-  (newDate) => {
-    if (!isEditingSurgeryDateInput.value) {
-      surgeryDateInputDraft.value = formatSurgeryDateForInput(newDate)
-    }
+const surgeryDatePickerValue = computed<Date | null>({
+  get: () => {
+    if (!form.value.surgeryDate) return null
+    const utcDateOnly = dayjs.utc(form.value.surgeryDate).format('YYYY-MM-DD')
+    const localDate = dayjs(`${utcDateOnly}T12:00:00`)
+    return localDate.isValid() ? new Date(localDate.toISOString()) : null
   },
-  { immediate: true }
-)
+  set: (newDate) => {
+    if (!newDate) {
+      form.value.surgeryDate = null
+      return
+    }
 
-const handleSurgeryDateInputFocus = () => {
-  isEditingSurgeryDateInput.value = true
-}
+    const parsedDate = dayjs(newDate)
+    if (!parsedDate.isValid()) {
+      return
+    }
 
-const handleSurgeryDateInputBlur = () => {
-  commitSurgeryDateInput()
-  isEditingSurgeryDateInput.value = false
-  surgeryDateInputDraft.value = formatSurgeryDateForInput(form.value.surgeryDate)
-}
+    const dateString = parsedDate.format('YYYY-MM-DD')
+    const utcDateTime = dayjs.utc(`${dateString} 11:00`, 'YYYY-MM-DD HH:mm')
 
-function openDateDialog() {
-  // Initialize tempDate from the current surgeryDate
-  const raw = form.value.surgeryDate
-  if (raw) {
-    const utcDateOnly = dayjs.utc(raw).format('YYYY-MM-DD')
-    const parsedDate = dayjs(`${utcDateOnly}T12:00:00`)
-    tempDate.value = parsedDate.isValid()
-      ? new Date(parsedDate.toISOString())
-      : new Date(dayjs.utc().toISOString())
-  } else {
-    tempDate.value = new Date(dayjs.utc().toISOString())
-  }
-  console.debug('Initialized tempDate:', tempDate.value)
-  dateDialog.value = true
-}
+    if (!utcDateTime.isValid()) {
+      notifierStore.notify('Invalid date format', 'error')
+      return
+    }
 
-function cancelDateDialog() {
-  dateDialog.value = false
-}
-
-function saveDateFromDialog() {
-  console.debug('Saving date from dialog - raw type:', typeof tempDate.value)
-  console.debug('Saving date from dialog - raw value:', tempDate.value)
-
-  if (!tempDate.value) {
-    notifierStore.notify('Date is required', 'error')
-    return
-  }
-
-  const dateString = dayjs(tempDate.value).format('YYYY-MM-DD')
-
-  // Always use 11:00 for timezone consistency
-  const timeString = '11:00'
-
-  console.debug('Normalized components - Date:', dateString, 'Time:', timeString)
-
-  // Ensure dateString is in YYYY-MM-DD format
-  if (!dateString.match(/^\d{4}-\d{2}-\d{2}$/)) {
-    console.error('Invalid date format:', dateString)
-    notifierStore.notify('Invalid date format', 'error')
-    return
-  }
-
-  // Construct UTC datetime - parse as UTC to avoid timezone issues
-  const utcDateTime = dayjs.utc(`${dateString} ${timeString}`, 'YYYY-MM-DD HH:mm')
-
-  if (!utcDateTime.isValid()) {
-    console.error('Failed to parse date/time:', dateString, timeString)
-    notifierStore.notify('Invalid date or time', 'error')
-    return
-  }
-
-  console.debug('Final UTC datetime:', utcDateTime.format(), 'ISO:', utcDateTime.toISOString())
-
-  form.value.surgeryDate = utcDateTime.toISOString()
-  dateDialog.value = false
-}
+    form.value.surgeryDate = utcDateTime.toISOString()
+  },
+})
 
 const handleEscapeKey = (event: KeyboardEvent) => {
   if (event.key !== 'Escape') return
 
-  if (dateDialog.value) {
-    cancelDateDialog()
-    event.preventDefault()
-    event.stopPropagation()
+  if (isSurgeryDatePickerOpen.value) {
     return
   }
 
@@ -607,9 +498,6 @@ const saveSurgery = async () => {
   let savedSurgery: Surgery | null = null
 
   try {
-    // Commit any in-progress manual date text before validation/submission.
-    commitSurgeryDateInput()
-
     // Mark form as submitted so all fields show validation errors
     formSubmitted.value = true
 
@@ -814,52 +702,27 @@ defineExpose({
         <!-- Surgery Date and Side -->
         <v-row>
           <v-col cols="12" md="6">
-            <!-- Text field for surgery date with manual input support -->
+            <VueDatePicker
+                           v-model="surgeryDatePickerValue"
+                           :placeholder="t('surgery.surgeryDate')"
+                           format="dd.MM.yyyy"
+                           :text-input="true"
+                           auto-apply
+                           :range="false"
+                           :enable-time-picker="false"
+                           :multi-calendars="{ count: 2, static: true }"
+                           :cancelText="t('buttons.cancelTimeDateText')"
+                           :selectText="t('buttons.selectTimeDateText')"
+                           @open="isSurgeryDatePickerOpen = true"
+                           @closed="isSurgeryDatePickerOpen = false" />
+            <div class="text-caption text-medium-emphasis mt-1">
+              {{ t('forms.hints.required') + ' (Time fixed to 11:00 UTC internally)' }}
+            </div>
             <v-text-field
-                          v-model="surgeryDateInputDraft"
-                          :label="t('surgery.surgeryDate')"
-                          :placeholder="t('forms.hints.dateFormat')"
-                          outlined
-                          dense
-                          :hint="t('forms.hints.required') + ' (Time fixed to 11:00 UTC internally)'"
-                          persistent-hint
-                          :error="hasError('surgeryDate')"
-                          :error-messages="hasError('surgeryDate') ? [getError('surgeryDate')] : []"
-                          @focus="handleSurgeryDateInputFocus"
-                          @blur="handleSurgeryDateInputBlur">
-              <template #append-inner>
-                <v-btn
-                       icon="mdi-calendar"
-                       variant="text"
-                       size="small"
-                       @click.stop="openDateDialog"
-                       :title="t('surgery.selectDate')" />
-              </template>
-            </v-text-field>
-
-            <v-expand-transition>
-              <v-card v-if="dateDialog" class="pa-2 mt-2 surgery-inline-date-picker">
-                <v-card-title>{{ t('surgery.surgeryDate') }}</v-card-title>
-                <v-card-text>
-                  <VueDatePicker
-                                 v-model="tempDate"
-                                 inline
-                                 auto-apply
-                                 :range="false"
-                                 :enable-time-picker="false"
-                                 :multi-calendars="{ count: 2, static: true }"
-                                 :text-input="false"
-                                 week-num-name="Wo" />
-                </v-card-text>
-                <v-card-actions>
-                  <v-spacer />
-                  <v-btn text @click="cancelDateDialog">{{ t('buttons.cancelTimeDateText') }}</v-btn>
-                  <v-btn text color="primary" @click="saveDateFromDialog">
-                    {{ t('buttons.selectTimeDateText') }}</v-btn>
-                </v-card-actions>
-              </v-card>
-            </v-expand-transition>
-
+                          v-if="hasError('surgeryDate')"
+                          :error="true"
+                          :error-messages="[getError('surgeryDate')]"
+                          hidden></v-text-field>
           </v-col>
           <v-col cols="12" md="6">
             <v-select
@@ -1032,10 +895,6 @@ defineExpose({
   border-color: rgb(var(--v-theme-primary));
   border-width: 2px;
   outline: none;
-}
-
-.surgery-inline-date-picker {
-  overflow-x: auto;
 }
 
 .operation-side-select :deep(.v-field) {

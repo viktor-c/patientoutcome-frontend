@@ -462,59 +462,26 @@ describe('CreateEditSurgeryDialog.vue', () => {
     })
   })
 
-  describe('date dialog', () => {
-    it('should open date dialog', async () => {
+  describe('date picker keyboard behavior', () => {
+    it('should not emit cancel on Escape when date picker is open', async () => {
       const wrapper = mountComponent()
       await flushPromises()
 
-      const vm = wrapper.vm as unknown as {
-        openDateDialog: () => void
-        dateDialog: boolean
-      }
-
-      vm.openDateDialog()
-
-      expect(vm.dateDialog).toBe(true)
-    })
-
-    it('should cancel date dialog', async () => {
-      const wrapper = mountComponent()
-      await flushPromises()
-
-      const vm = wrapper.vm as unknown as {
-        openDateDialog: () => void
-        cancelDateDialog: () => void
-        dateDialog: boolean
-      }
-
-      vm.openDateDialog()
-      expect(vm.dateDialog).toBe(true)
-
-      vm.cancelDateDialog()
-      expect(vm.dateDialog).toBe(false)
-    })
-
-    it('should close inline date picker on Escape', async () => {
-      const wrapper = mountComponent()
-      await flushPromises()
-
-      const vm = wrapper.vm as unknown as {
-        openDateDialog: () => void
-        dateDialog: boolean
-      }
-
-      vm.openDateDialog()
-      expect(vm.dateDialog).toBe(true)
+      const vm = wrapper.vm as unknown as { isSurgeryDatePickerOpen: boolean }
+      vm.isSurgeryDatePickerOpen = true
 
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
       await flushPromises()
 
-      expect(vm.dateDialog).toBe(false)
+      expect(wrapper.emitted('cancel')).toBeFalsy()
     })
 
     it('should emit cancel on Escape when date picker is closed', async () => {
       const wrapper = mountComponent()
       await flushPromises()
+
+      const vm = wrapper.vm as unknown as { isSurgeryDatePickerOpen: boolean }
+      vm.isSurgeryDatePickerOpen = false
 
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
       await flushPromises()
