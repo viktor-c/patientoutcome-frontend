@@ -365,290 +365,290 @@ onMounted(() => {
 
 <template>
   <NotFoundErrorPage
-                    v-if="viewLoadError"
-                    :title="t('patientCaseLanding.errorTitle')"
-                    :message="viewLoadErrorMessage || t('patientCaseLanding.loadError')"
-                    :button-text="t('buttons.retry')"
-                    @retry="retryLoad" />
+                     v-if="viewLoadError"
+                     :title="t('patientCaseLanding.errorTitle')"
+                     :message="viewLoadErrorMessage || t('patientCaseLanding.loadError')"
+                     :button-text="t('buttons.retry')"
+                     @retry="retryLoad" />
 
   <div v-else id="patient-case-view" data-testid="patient-case-view">
     <v-table hover>
-    <thead>
-      <tr>
-        <th class="text-left">{{ t('cases.table.mainDiagnosis') }}</th>
-        <th class="text-left">{{ t('cases.table.id') }}</th>
-        <th class="text-left">{{ t('cases.table.actions') }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      <template v-for="(caseItem, caseIndex) in cases" :key="caseItem.id ?? caseIndex">
+      <thead>
         <tr>
-          <td @click="toggleConsultations(caseItem)">
-            <v-icon :icon="caseItem.showConsultations ? 'mdi-chevron-down' : 'mdi-chevron-right'"></v-icon>
-            {{ caseItem.mainDiagnosis }}
-          </td>
-          <td @click="toggleConsultations(caseItem)">{{ caseItem.id }}</td>
-
-          <td>
-            <v-btn size="small" variant="plain" color="primary" @click="clickEditCase(caseItem)"> <v-icon
-                      icon="mdi-pencil"></v-icon>{{ t('buttons.case') }} </v-btn>
-            <v-dialog max-width="500">
-              <template v-slot:activator="{ props: activatorProps }">
-                <v-btn class="text-right" v-bind="activatorProps" size="small" variant="plain" color="error"> <v-icon
-                          icon="mdi-trash-can"></v-icon>{{ t('buttons.case') }} </v-btn>
-              </template>
-
-              <template v-slot:default="{ isActive }">
-                <v-card title="Dialog">
-                  <v-card-text>
-                    {{ t('alerts.case.confirmDelete', { caseId: caseItem.id }) }}
-                    <v-divider></v-divider>
-                  </v-card-text>
-                  <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <v-btn color="error" :text="t('buttons.confirmDelete')"
-                           @click="caseItem.id && (isActive.value = false, deleteCase(caseItem.id))"></v-btn>
-                    <v-btn color="primary" :text="t('buttons.abortDeletion')" @click="isActive.value = false"></v-btn>
-                  </v-card-actions>
-                </v-card>
-              </template>
-            </v-dialog>
-          </td>
+          <th class="text-left">{{ t('cases.table.mainDiagnosis') }}</th>
+          <th class="text-left">{{ t('cases.table.id') }}</th>
+          <th class="text-left">{{ t('cases.table.actions') }}</th>
         </tr>
-
-        <!-- Render consultations and surgeries based on display mode -->
-        <template v-if="caseItem.showConsultations">
-          <!-- Display Mode Toggle -->
+      </thead>
+      <tbody>
+        <template v-for="(caseItem, caseIndex) in cases" :key="caseItem.id ?? caseIndex">
           <tr>
-            <td colspan="3" class="pa-4">
-              <div class="d-flex align-center">
-                <span class="mr-4 font-weight-medium">{{ t('cases.displayMode') }}:</span>
-                <v-btn-toggle
-                              v-model="caseItem.displayMode"
-                              color="primary"
-                              size="small"
-                              mandatory
-                              @update:model-value="toggleDisplayMode(caseItem)">
-                  <v-btn value="separated" size="small">
-                    <v-icon icon="mdi-view-list"></v-icon>
-                    {{ t('cases.separated') }}
-                  </v-btn>
-                  <v-btn value="chronological" size="small">
-                    <v-icon icon="mdi-calendar-clock"></v-icon>
-                    {{ t('cases.chronological') }}
-                  </v-btn>
-                </v-btn-toggle>
-              </div>
+            <td @click="toggleConsultations(caseItem)">
+              <v-icon :icon="caseItem.showConsultations ? 'mdi-chevron-down' : 'mdi-chevron-right'"></v-icon>
+              {{ caseItem.mainDiagnosis }}
+            </td>
+            <td @click="toggleConsultations(caseItem)">{{ caseItem.id }}</td>
+
+            <td>
+              <v-btn size="small" variant="plain" color="primary" @click="clickEditCase(caseItem)"> <v-icon
+                        icon="mdi-pencil"></v-icon>{{ t('buttons.case') }} </v-btn>
+              <v-dialog max-width="500">
+                <template v-slot:activator="{ props: activatorProps }">
+                  <v-btn class="text-right" v-bind="activatorProps" size="small" variant="plain" color="error"> <v-icon
+                            icon="mdi-trash-can"></v-icon>{{ t('buttons.case') }} </v-btn>
+                </template>
+
+                <template v-slot:default="{ isActive }">
+                  <v-card title="Dialog">
+                    <v-card-text>
+                      {{ t('alerts.case.confirmDelete', { caseId: caseItem.id }) }}
+                      <v-divider></v-divider>
+                    </v-card-text>
+                    <v-card-actions>
+                      <v-spacer></v-spacer>
+                      <v-btn color="error" :text="t('buttons.confirmDelete')"
+                             @click="caseItem.id && (isActive.value = false, deleteCase(caseItem.id))"></v-btn>
+                      <v-btn color="primary" :text="t('buttons.abortDeletion')" @click="isActive.value = false"></v-btn>
+                    </v-card-actions>
+                  </v-card>
+                </template>
+              </v-dialog>
             </td>
           </tr>
 
-          <!-- Use component based on display mode -->
-          <CaseSeparatedView
-                             v-if="caseItem.displayMode === 'separated'"
-                             :case-item="caseItem"
-                             :patient-id="patientId"
-                             @refresh-cases="fetchCases" />
+          <!-- Render consultations and surgeries based on display mode -->
+          <template v-if="caseItem.showConsultations">
+            <!-- Display Mode Toggle -->
+            <tr>
+              <td colspan="3" class="pa-4">
+                <div class="d-flex align-center">
+                  <span class="mr-4 font-weight-medium">{{ t('cases.displayMode') }}:</span>
+                  <v-btn-toggle
+                                v-model="caseItem.displayMode"
+                                color="primary"
+                                size="small"
+                                mandatory
+                                @update:model-value="toggleDisplayMode(caseItem)">
+                    <v-btn value="separated" size="small">
+                      <v-icon icon="mdi-view-list"></v-icon>
+                      {{ t('cases.separated') }}
+                    </v-btn>
+                    <v-btn value="chronological" size="small">
+                      <v-icon icon="mdi-calendar-clock"></v-icon>
+                      {{ t('cases.chronological') }}
+                    </v-btn>
+                  </v-btn-toggle>
+                </div>
+              </td>
+            </tr>
 
-          <CaseChronologicalView
-                                 v-else-if="caseItem.displayMode === 'chronological'"
-                                 :case-item="caseItem"
-                                 :patient-id="patientId"
-                                 @refresh-cases="fetchCases" />
+            <!-- Use component based on display mode -->
+            <CaseSeparatedView
+                               v-if="caseItem.displayMode === 'separated'"
+                               :case-item="caseItem"
+                               :patient-id="patientId"
+                               @refresh-cases="fetchCases" />
+
+            <CaseChronologicalView
+                                   v-else-if="caseItem.displayMode === 'chronological'"
+                                   :case-item="caseItem"
+                                   :patient-id="patientId"
+                                   @refresh-cases="fetchCases" />
+          </template>
         </template>
-      </template>
 
-      <tr class="text-center">
-        <td colspan="3">
-          <div class="d-flex justify-center gap-4 my-2">
-            <v-btn
-                   v-if="!createNewCase && !showCreateFlow"
-                   prepend-icon="mdi-plus"
-                   color="success"
-                   @click="openCreateCase">
-              {{ t('buttons.createNewCase') }}
-            </v-btn>
+        <tr class="text-center">
+          <td colspan="3">
+            <div class="d-flex justify-center gap-4 my-2">
+              <v-btn
+                     v-if="!createNewCase && !showCreateFlow"
+                     prepend-icon="mdi-plus"
+                     color="success"
+                     @click="openCreateCase">
+                {{ t('buttons.createNewCase') }}
+              </v-btn>
 
-            <v-btn
-                   v-if="!createNewCase && !showCreateFlow"
-                   prepend-icon="mdi-creation"
-                   color="primary"
-                   variant="outlined"
-                   @click="startCreateFlow">
-              {{ t('buttons.startCreationFlow') }}
-            </v-btn>
-          </div>
-        </td>
-      </tr>
-    </tbody>
+              <v-btn
+                     v-if="!createNewCase && !showCreateFlow"
+                     prepend-icon="mdi-creation"
+                     color="primary"
+                     variant="outlined"
+                     @click="startCreateFlow">
+                {{ t('buttons.startCreationFlow') }}
+              </v-btn>
+            </div>
+          </td>
+        </tr>
+      </tbody>
     </v-table>
 
-  <!-- Create or Edit Case Form (modal) -->
+    <!-- Create or Edit Case Form (modal) -->
     <v-dialog v-model="caseDialogVisible" max-width="900px">
-    <v-card>
-      <v-card-text>
-        <PatientCaseCreateEditForm
-                                   :selectedCase="selectedCase"
-                                   :createNewCase="createNewCase"
-                                   :patientId="patientId"
-                                   :showButtons="true"
-                                   @submit="handleDialogSubmit"
-                                   @cancel="handleDialogCancel" />
-      </v-card-text>
-    </v-card>
+      <v-card>
+        <v-card-text>
+          <PatientCaseCreateEditForm
+                                     :selectedCase="selectedCase"
+                                     :createNewCase="createNewCase"
+                                     :patientId="patientId"
+                                     :showButtons="true"
+                                     @submit="handleDialogSubmit"
+                                     @cancel="handleDialogCancel" />
+        </v-card-text>
+      </v-card>
     </v-dialog>
 
-  <!-- Blueprint Creation Flow -->
+    <!-- Blueprint Creation Flow -->
     <v-dialog v-model="showCreateFlow" max-width="1200px">
-    <v-card>
-      <v-card-title class="d-flex align-center">
-        <v-icon class="mr-2">mdi-creation</v-icon>
-        {{ t('creationFlow.title') }}
-      </v-card-title>
+      <v-card>
+        <v-card-title class="d-flex align-center">
+          <v-icon class="mr-2">mdi-creation</v-icon>
+          {{ t('creationFlow.title') }}
+        </v-card-title>
 
-      <v-stepper v-model="currentFlowStep" hide-actions>
-        <v-stepper-header>
-          <v-stepper-item
-                          :complete="currentFlowStep > 1"
-                          :value="1"
-                          :title="t('creationFlow.step2Title')"></v-stepper-item>
+        <v-stepper v-model="currentFlowStep" hide-actions>
+          <v-stepper-header>
+            <v-stepper-item
+                            :complete="currentFlowStep > 1"
+                            :value="1"
+                            :title="t('creationFlow.step2Title')"></v-stepper-item>
 
-          <v-divider></v-divider>
+            <v-divider></v-divider>
 
-          <v-stepper-item
-                          :complete="currentFlowStep > 2"
-                          :value="2"
-                          :title="t('creationFlow.step3Title')"></v-stepper-item>
+            <v-stepper-item
+                            :complete="currentFlowStep > 2"
+                            :value="2"
+                            :title="t('creationFlow.step3Title')"></v-stepper-item>
 
-          <v-divider></v-divider>
+            <v-divider></v-divider>
 
-          <v-stepper-item
-                          :complete="currentFlowStep > 3"
-                          :value="3"
-                          :title="t('creationFlow.step4Title')"></v-stepper-item>
+            <v-stepper-item
+                            :complete="currentFlowStep > 3"
+                            :value="3"
+                            :title="t('creationFlow.step4Title')"></v-stepper-item>
 
-          <v-divider></v-divider>
+            <v-divider></v-divider>
 
-          <v-stepper-item
-                          :complete="currentFlowStep > 4"
-                          :value="4"
-                          :title="t('creationFlow.completedTitle')"></v-stepper-item>
-        </v-stepper-header>
+            <v-stepper-item
+                            :complete="currentFlowStep > 4"
+                            :value="4"
+                            :title="t('creationFlow.completedTitle')"></v-stepper-item>
+          </v-stepper-header>
 
-        <v-stepper-window v-model="currentFlowStep">
-          <!-- Step 1: Create Case -->
-          <v-stepper-window-item :value="1">
-            <PatientCaseCreateEditForm
-                                       ref="caseFormRef"
-                                       :selectedCase="null"
-                                       :createNewCase="true"
-                                       :patientId="patientId"
-                                       :showButtons="false"
-                                       @submit="handleCaseSubmit"
-                                       @cancel="handleCaseCancel" />
-          </v-stepper-window-item>
+          <v-stepper-window v-model="currentFlowStep">
+            <!-- Step 1: Create Case -->
+            <v-stepper-window-item :value="1">
+              <PatientCaseCreateEditForm
+                                         ref="caseFormRef"
+                                         :selectedCase="null"
+                                         :createNewCase="true"
+                                         :patientId="patientId"
+                                         :showButtons="false"
+                                         @submit="handleCaseSubmit"
+                                         @cancel="handleCaseCancel" />
+            </v-stepper-window-item>
 
-          <!-- Step 2: Create Surgery -->
-          <v-stepper-window-item :value="2">
-            <v-alert v-if="createdCase" type="success" class="mb-4">
-              {{ t('creationFlow.caseCreated') }} - ID: {{ createdCase.id }}
-            </v-alert>
+            <!-- Step 2: Create Surgery -->
+            <v-stepper-window-item :value="2">
+              <v-alert v-if="createdCase" type="success" class="mb-4">
+                {{ t('creationFlow.caseCreated') }} - ID: {{ createdCase.id }}
+              </v-alert>
 
-            <CreateEditSurgeryDialog
-                                     ref="surgeryFormRef"
-                                     v-if="createdCase && createdCase.id"
-                                     :patientCaseId="createdCase.id"
-                                     :patient-case-data="createdCase"
-                                     :showButtons="false"
-                                     @submit="handleSurgerySubmit"
-                                     @cancel="handleSurgeryCancel"
-                                     @consultation-blueprints="handleConsultationBlueprints" />
-          </v-stepper-window-item>
+              <CreateEditSurgeryDialog
+                                       ref="surgeryFormRef"
+                                       v-if="createdCase && createdCase.id"
+                                       :patientCaseId="createdCase.id"
+                                       :patient-case-data="createdCase"
+                                       :show-buttons="false"
+                                       @submit="handleSurgerySubmit"
+                                       @cancel="handleSurgeryCancel"
+                                       @consultation-blueprints="handleConsultationBlueprints" />
+            </v-stepper-window-item>
 
-          <!-- Step 3: Consultation Blueprint Selection -->
-          <v-stepper-window-item :value="3">
-            <v-alert v-if="createdSurgery" type="success" class="mb-4">
-              {{ t('creationFlow.surgeryCreated') }} - ID: {{ createdSurgery.id }}
-            </v-alert>
+            <!-- Step 3: Consultation Blueprint Selection -->
+            <v-stepper-window-item :value="3">
+              <v-alert v-if="createdSurgery" type="success" class="mb-4">
+                {{ t('creationFlow.surgeryCreated') }} - ID: {{ createdSurgery.id }}
+              </v-alert>
 
-            <ConsultationBlueprintSelectionDialog
-                                                  ref="consultationFormRef"
-                                                  v-if="createdCase && createdCase.id"
-                                                  v-model="selectedConsultationBlueprints"
-                                                  :surgery-date="createdSurgery?.surgeryDate || undefined"
-                                                  :patient-id="patientId"
-                                                  :case-id="createdCase.id!"
-                                                  :department-id="caseDepartmentId"
-                                                  :pre-selected-blueprint-ids="surgeryBlueprintConsultations"
-                                                  :showButtons="false"
-                                                  @consultations-created="handleConsultationsCreatedInFlow"
-                                                  @cancel="handleConsultationBlueprintCancelInFlow" />
-          </v-stepper-window-item>
+              <ConsultationBlueprintSelectionDialog
+                                                    ref="consultationFormRef"
+                                                    v-if="createdCase && createdCase.id"
+                                                    v-model="selectedConsultationBlueprints"
+                                                    :surgery-date="createdSurgery?.surgeryDate || undefined"
+                                                    :patient-id="patientId"
+                                                    :case-id="createdCase.id!"
+                                                    :department-id="caseDepartmentId"
+                                                    :pre-selected-blueprint-ids="surgeryBlueprintConsultations"
+                                                    :showButtons="false"
+                                                    @consultations-created="handleConsultationsCreatedInFlow"
+                                                    @cancel="handleConsultationBlueprintCancelInFlow" />
+            </v-stepper-window-item>
 
-          <!-- Step 4: Summary/Completion -->
-          <v-stepper-window-item :value="4">
-            <v-alert v-if="createdSurgery" type="success" class="mb-4">
-              {{ t('creationFlow.surgeryCreated') }} - ID: {{ createdSurgery.id }}
-            </v-alert>
+            <!-- Step 4: Summary/Completion -->
+            <v-stepper-window-item :value="4">
+              <v-alert v-if="createdSurgery" type="success" class="mb-4">
+                {{ t('creationFlow.surgeryCreated') }} - ID: {{ createdSurgery.id }}
+              </v-alert>
 
-            <v-card>
-              <v-card-text>
-                <h3>{{ t('creationFlow.flowCompleted') }}</h3>
-                <p v-if="createdConsultations.length > 0">
-                  {{ t('creationFlow.consultationsCreated', { count: createdConsultations.length }) }}
-                </p>
-                <p v-else>
-                  {{ t('consultation.noConsultationsCreated') }}
-                </p>
-              </v-card-text>
-            </v-card>
-          </v-stepper-window-item>
-        </v-stepper-window>
-      </v-stepper>
+              <v-card>
+                <v-card-text>
+                  <h3>{{ t('creationFlow.flowCompleted') }}</h3>
+                  <p v-if="createdConsultations.length > 0">
+                    {{ t('creationFlow.consultationsCreated', { count: createdConsultations.length }) }}
+                  </p>
+                  <p v-else>
+                    {{ t('consultation.noConsultationsCreated') }}
+                  </p>
+                </v-card-text>
+              </v-card>
+            </v-stepper-window-item>
+          </v-stepper-window>
+        </v-stepper>
 
-      <!-- Flow Action Buttons - Outside stepper but inside card -->
-      <v-card-actions class="d-flex justify-space-between pa-4">
-        <v-btn
-               color="grey"
-               variant="outlined"
-               @click="handleCaseCancel">
-          {{ t('buttons.cancel') }}
-        </v-btn>
-
-        <div class="d-flex gap-2">
+        <!-- Flow Action Buttons - Outside stepper but inside card -->
+        <v-card-actions class="d-flex justify-space-between pa-4">
           <v-btn
-                 v-if="currentFlowStep === 1"
-                 color="primary"
-                 variant="elevated"
-                 @click="submitCaseForm">
-            {{ t('buttons.createAndNext') }}
+                 color="grey"
+                 variant="outlined"
+                 @click="handleCaseCancel">
+            {{ t('buttons.cancel') }}
           </v-btn>
 
-          <v-btn
-                 v-if="currentFlowStep === 2"
-                 color="primary"
-                 variant="elevated"
-                 @click="submitSurgeryForm">
-            {{ t('buttons.createAndNext') }}
-          </v-btn>
+          <div class="d-flex gap-2">
+            <v-btn
+                   v-if="currentFlowStep === 1"
+                   color="primary"
+                   variant="elevated"
+                   @click="submitCaseForm">
+              {{ t('buttons.createAndNext') }}
+            </v-btn>
 
-          <v-btn
-                 v-if="currentFlowStep === 3"
-                 color="primary"
-                 variant="elevated"
-                 @click="submitConsultationForm">
-            {{ t('buttons.finish') }}
-          </v-btn>
+            <v-btn
+                   v-if="currentFlowStep === 2"
+                   color="primary"
+                   variant="elevated"
+                   @click="submitSurgeryForm">
+              {{ t('buttons.createAndNext') }}
+            </v-btn>
 
-          <v-btn
-                 v-if="currentFlowStep === 4"
-                 color="success"
-                 variant="elevated"
-                 @click="completeCreateFlow">
-            {{ t('buttons.finish') }}
-          </v-btn>
-        </div>
-      </v-card-actions>
-    </v-card>
+            <v-btn
+                   v-if="currentFlowStep === 3"
+                   color="primary"
+                   variant="elevated"
+                   @click="submitConsultationForm">
+              {{ t('buttons.finish') }}
+            </v-btn>
+
+            <v-btn
+                   v-if="currentFlowStep === 4"
+                   color="success"
+                   variant="elevated"
+                   @click="completeCreateFlow">
+              {{ t('buttons.finish') }}
+            </v-btn>
+          </div>
+        </v-card-actions>
+      </v-card>
     </v-dialog>
   </div>
 </template>

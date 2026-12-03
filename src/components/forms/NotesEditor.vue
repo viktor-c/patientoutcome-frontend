@@ -13,7 +13,7 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   title: 'notes.title',
-  addButtonText: 'notes.addNote',
+  addButtonText: 'common.addNote',
   hideAddButton: false,
 })
 
@@ -21,7 +21,7 @@ const emit = defineEmits<{
   'update:notes': [notes: Note[]]
 }>()
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const { formatLocalizedCustomDate, dateFormats } = useDateFormat()
 
 const localNotes = ref<Note[]>([...props.notes])
@@ -97,7 +97,7 @@ defineExpose({
 </script>
 
 <template>
-  <v-card class="pa-0 pb-1 mb-2">
+  <v-card class="pa-0 pb-1 mb-2" v-if="notes.length || localNotes.length">
     <v-card-text class="pa-0">
       <v-list class="pa-0">
         <v-list-item v-for="(note, index) in localNotes" :key="index">
@@ -165,7 +165,7 @@ defineExpose({
              @click="addNote"
              class="mt-2"
              data-testid="note-add-btn">
-        {{ t(addButtonText) }}
+        {{ te(props.addButtonText) ? t(props.addButtonText) : props.addButtonText }}
       </v-btn>
     </v-card-text>
   </v-card>

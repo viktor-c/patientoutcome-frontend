@@ -19,7 +19,7 @@ import { dayjs } from '@/utils/dayjs'
 import NotesEditor from '@/components/forms/NotesEditor.vue'
 import IcdOpsSearchField from '@/components/icdops/IcdOpsSearchField.vue'
 
-const props = defineProps<{
+interface Props {
   patientCaseId: string
   surgery?: Surgery | null
   surgeryBlueprintIds?: string[]
@@ -31,7 +31,11 @@ const props = defineProps<{
   } | null
   // Whether to show the form's internal buttons (default: true)
   showButtons?: boolean
-}>()
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  showButtons: true
+})
 
 const emit = defineEmits(['submit', 'cancel', 'consultation-blueprints'])
 
@@ -785,7 +789,7 @@ defineExpose({
                             dense
                             clearable>
               <template v-slot:selection="{ item }">
-                              <v-chip>{{ item.type }}</v-chip>
+                <v-chip>{{ item.type }}</v-chip>
               </template>
             </v-autocomplete>
           </v-col>
@@ -848,9 +852,9 @@ defineExpose({
                      v-if="form.additionalData"
                      v-model:notes="form.additionalData"
                      :title="t('surgery.additionalNotes')"
-                     :add-button-text="t('surgery.addNote')" />
+                     add-button-text="surgery.addNote" />
 
-        <div v-if="props.showButtons !== false" class="d-flex gap-2 mt-4">
+        <div v-if="props.showButtons !== false" class="d-flex gap-4 mt-2">
           <v-btn
                  v-if="isEditMode"
                  id="surgery-save"
@@ -867,7 +871,7 @@ defineExpose({
                  color="primary"
                  variant="elevated"
                  @click="saveSurgeryAndNextStep">
-            {{ t('buttons.saveAndNextStep') }}
+            {{ t('buttons.save') }}
           </v-btn>
           <v-btn color="error" variant="outlined" @click="emit('cancel')">
             {{ t('buttons.cancel') }}

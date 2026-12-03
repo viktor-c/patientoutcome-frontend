@@ -945,7 +945,8 @@ onMounted(async () => {
     <v-row class="justify-center">
       <v-col cols="12" sm="12" md="12" lg="10" xl="10">
         <v-card id="patient-case-creation-flow">
-          <v-card-title id="creation-flow-title" class="text-headline-large">{{ t('creationFlow.title') }}</v-card-title>
+          <v-card-title id="creation-flow-title" class="text-headline-large">{{ t('creationFlow.title')
+            }}</v-card-title>
 
           <!-- Stepper -->
           <v-stepper
@@ -1209,7 +1210,8 @@ onMounted(async () => {
           <!-- Duplicate Patient Dialog -->
           <v-dialog v-model="showDuplicatePatientDialog" max-width="400">
             <v-card id="duplicate-patient-dialog" data-testid="duplicate-patient-dialog">
-              <v-card-title id="duplicate-patient-dialog-title">{{ t('creationFlow.duplicatePatientTitle') }}</v-card-title>
+              <v-card-title id="duplicate-patient-dialog-title">{{ t('creationFlow.duplicatePatientTitle')
+                }}</v-card-title>
               <v-card-text>
                 <p class="mb-4">
                   {{ t('creationFlow.duplicatePatientMessage', { externalId: duplicateExternalId }) }}

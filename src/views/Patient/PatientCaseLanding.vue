@@ -949,7 +949,7 @@ onUnmounted(() => {
     <!-- Main content -->
     <div v-else>
       <!-- Header -->
-      <v-card class="mb-4">
+      <v-card class="mb-2">
         <v-card-title class="d-flex align-center justify-space-between">
           <div class="d-flex align-center">
             <v-btn
@@ -960,13 +960,6 @@ onUnmounted(() => {
             {{ t('patientCaseLanding.title') }}
           </div>
           <div class="d-flex align-center gap-2">
-            <v-btn
-                   @click="openStatistics"
-                   color="primary"
-                   variant="tonal"
-                   prepend-icon="mdi-chart-line">
-              {{ t('patientCaseLanding.viewStatistics') }}
-            </v-btn>
             <v-btn
                    icon="mdi-trash-can"
                    variant="text"
@@ -981,23 +974,26 @@ onUnmounted(() => {
         <v-card-text>
           <v-row>
             <v-col cols="12" md="6">
-              <h3>{{ t('patientCaseLanding.caseDetails') }}</h3>
+              <h3 class="mb-0">{{ t('patientCaseLanding.caseDetails') }}</h3>
               <v-list density="compact">
                 <v-list-item>
                   <template #prepend>
                     <v-icon>mdi-folder</v-icon>
                   </template>
-                  <v-list-item-title>{{ t('patientCaseLanding.caseId') }}</v-list-item-title>
-                  <v-list-item-subtitle>{{ caseDisplayName }}</v-list-item-subtitle>
+                  <v-list-item-title>{{ t('patientCaseLanding.caseId') }}
+                    <span class="ml-2">{{ caseDisplayName }}</span>
+                  </v-list-item-title>
+
                 </v-list-item>
 
                 <v-list-item v-if="patientCase?.createdAt">
                   <template #prepend>
                     <v-icon>mdi-calendar-plus</v-icon>
                   </template>
-                  <v-list-item-title>{{ t('patientCaseLanding.createdAt') }}</v-list-item-title>
-                  <v-list-item-subtitle>{{ safeFormatDate(patientCase.createdAt, dateFormats.isoDate)
-                  }}</v-list-item-subtitle>
+                  <v-list-item-title>
+                    {{ t('patientCaseLanding.createdAt') }}
+                    <span class="ml-2">{{ safeFormatDate(patientCase.createdAt, dateFormats.isoDate) }}</span>
+                  </v-list-item-title>
                 </v-list-item>
 
                 <v-list-item v-if="patientCase?.mainDiagnosis">
@@ -1011,14 +1007,15 @@ onUnmounted(() => {
             </v-col>
 
             <v-col cols="12" md="6">
-              <h3>{{ t('patientCaseLanding.patientDetails') }}</h3>
+              <h3 class="mb-0">{{ t('patientCaseLanding.patientDetails') }}</h3>
               <v-list density="compact">
                 <v-list-item>
                   <template #prepend>
                     <v-icon>mdi-account</v-icon>
                   </template>
-                  <v-list-item-title>{{ t('patientCaseLanding.patientId') }}</v-list-item-title>
-                  <v-list-item-subtitle>{{ patientDisplayName }}</v-list-item-subtitle>
+                  <v-list-item-title>{{ t('patientCaseLanding.patientId') }}
+                    <span class="ml-2">{{ patientDisplayName }}</span>
+                  </v-list-item-title>
                 </v-list-item>
 
                 <v-list-item v-if="patient?.sex">
@@ -1029,23 +1026,32 @@ onUnmounted(() => {
                   <v-list-item-subtitle>{{ patient.sex }}</v-list-item-subtitle>
                 </v-list-item>
               </v-list>
-
-              <v-btn
-                     @click="openPatientOverview"
-                     color="primary"
-                     variant="outlined"
-                     class="mt-2">
-                <v-icon class="me-2">mdi-eye</v-icon>
-                {{ t('patientCaseLanding.viewPatientOverview') }}
-              </v-btn>
+              <v-row>
+                <v-btn
+                       @click="openPatientOverview"
+                       color="primary"
+                       variant="outlined"
+                       prepend-icon="mdi-eye">
+                  {{ t('patientCaseLanding.viewPatientOverview') }}
+                </v-btn>
+              </v-row>
+              <v-row>
+                <v-btn
+                       @click="openStatistics"
+                       color="primary"
+                       variant="outlined"
+                       prepend-icon="mdi-chart-line">
+                  {{ t('patientCaseLanding.viewStatistics') }}
+                </v-btn>
+              </v-row>
             </v-col>
           </v-row>
 
           <!-- Case Access Code Section -->
-          <v-divider class="my-4"></v-divider>
+          <v-divider class="my-2"></v-divider>
           <v-row>
             <v-col cols="12">
-              <div class="d-flex align-center justify-space-between mb-3">
+              <div class="d-flex align-center justify-space-between">
                 <h3>
                   <v-icon class="me-2">mdi-qrcode-scan</v-icon>
                   {{ t('patientCaseLanding.caseAccessCode') }}
@@ -1083,7 +1089,7 @@ onUnmounted(() => {
                         Code: <strong>{{ caseAccessCode.code }}</strong>
                         {{ t('patientCaseLanding.codeArchived') }}.
                         <span class="text-body-small text-grey ml-2">{{ t('patientCaseLanding.archivedCodeNote')
-                          }}</span>
+                        }}</span>
                       </div>
                       <div class="text-body-small text-grey mt-2 mb-3">
                         {{ t('patientCaseLanding.archivedCodeHint') }}
@@ -1158,23 +1164,18 @@ onUnmounted(() => {
       </v-card>
 
       <!-- Case Notes -->
-      <v-card class="mb-4">
+      <v-card class="mb-2">
         <v-card-title class="d-flex align-center justify-space-between">
           <div class="d-flex align-center gap-2">
             <v-icon>mdi-note-multiple</v-icon>
             {{ t('patientCaseLanding.caseNotes') }}
           </div>
-          <v-btn v-if="!caseNotes.length" color="primary" variant="outlined" @click="addCaseNote">
-            {{ t('patientCaseLanding.addCaseNote') }}
-          </v-btn>
           <v-btn
-                 v-if="caseNotes.length"
                  color="primary"
-                 variant="text"
-                 size="small"
-                 icon="mdi-plus"
+                 variant="outlined"
                  @click="addCaseNote"
-                 :title="t('patientCaseLanding.addCaseNote')">
+                 prepend-icon="mdi-plus">
+            {{ t('patientCaseLanding.addCaseNote') }}
           </v-btn>
         </v-card-title>
         <v-card-text>
@@ -1189,7 +1190,7 @@ onUnmounted(() => {
       </v-card>
 
       <!-- Surgeries List -->
-      <v-card class="mb-4">
+      <v-card class="mb-2">
         <v-card-title class="d-flex align-center justify-space-between">
           <div class="d-flex align-center">
             <v-icon class="me-2">mdi-box-cutter</v-icon>
@@ -1220,22 +1221,17 @@ onUnmounted(() => {
               </template>
 
               <v-list-item-title>
-                {{ safeFormatDate(surgery.surgeryDate, dateFormats.isoDate) }}
+                <span class="mr-2">{{ safeFormatDate(surgery.surgeryDate, dateFormats.isoDate) }}</span>
+                <span v-if="surgery.diagnosis?.length" class="text-grey mr-2">
+                  {{ surgery.diagnosis.join(', ') }}
+                </span>
+                <v-chip v-if="surgery.side" class="mr-2" size="small" color="info">
+                  {{ surgery.side }}
+                </v-chip>
+                <span v-if="surgery.therapy">
+                  {{ surgery.therapy }}
+                </span>
               </v-list-item-title>
-
-              <v-list-item-subtitle>
-                <div class="d-flex align-center gap-2 flex-wrap">
-                  <span v-if="surgery.therapy">
-                    {{ surgery.therapy }}
-                  </span>
-                  <span v-if="surgery.diagnosis?.length" class="text-grey">
-                    {{ surgery.diagnosis.join(', ') }}
-                  </span>
-                  <v-chip v-if="surgery.side" size="small" color="info">
-                    {{ surgery.side }}
-                  </v-chip>
-                </div>
-              </v-list-item-subtitle>
 
               <template #append>
                 <v-btn
@@ -1260,7 +1256,7 @@ onUnmounted(() => {
       </v-card>
 
       <!-- Future Consultations -->
-      <v-card v-if="futureConsultations.length" class="mb-4">
+      <v-card v-if="futureConsultations.length" class="mb-2">
         <v-card-title class="d-flex align-center justify-space-between">
           <div class="d-flex align-center">
             <v-icon class="me-2">mdi-calendar-arrow-right</v-icon>
@@ -1396,7 +1392,7 @@ onUnmounted(() => {
       </v-card>
 
       <!-- Past Consultations -->
-      <v-card v-if="pastConsultations.length" class="mb-4">
+      <v-card v-if="pastConsultations.length" class="mb-2">
         <v-card-title class="d-flex align-center justify-space-between">
           <div class="d-flex align-center">
             <v-icon class="me-2">mdi-history</v-icon>
@@ -1532,7 +1528,7 @@ onUnmounted(() => {
       </v-card>
 
       <!-- Empty state for no consultations -->
-      <v-card v-if="!futureConsultations.length && !pastConsultations.length" class="mb-4">
+      <v-card v-if="!futureConsultations.length && !pastConsultations.length" class="mb-2">
         <v-card-title class="d-flex align-center justify-space-between">
           <div class="d-flex align-center">
             <v-icon class="me-2">mdi-calendar-outline</v-icon>

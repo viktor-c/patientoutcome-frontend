@@ -442,32 +442,30 @@ loadDefaultBlueprints()
   <div>
     <p>
       {{ isCreating ? t('forms.patientCase.creatingNew') : t('forms.patientCase.editingExisting') }}
+
+      <!-- Blueprint Selection Section -->
+      <v-autocomplete v-if="isCreating"
+                      v-model="selectedBlueprint"
+                      v-model:search="blueprintSearchQuery"
+                      id="case-blueprint"
+                      data-testid="case-blueprint"
+                      :items="blueprints"
+                      :loading="loadingBlueprints"
+                      :label="t('forms.blueprint.selectBlueprint')"
+                      :placeholder="t('forms.blueprint.searchBlueprintsPlaceholder')"
+                      :no-data-text="t('forms.blueprint.noBlueprints')"
+                      item-title="title"
+                      item-value="id"
+                      return-object
+                      clearable
+                      variant="underlined"
+                      @update:model-value="(blueprint) => blueprint && applyBlueprint(blueprint)">
+        <template v-slot:item="{ props, item }">
+          <v-list-item v-bind="props" :title="item.title" :subtitle="item.description">
+          </v-list-item>
+        </template>
+      </v-autocomplete>
     </p>
-
-    <!-- Blueprint Selection Section -->
-
-    <v-autocomplete v-if="isCreating" class="mb-4"
-                    v-model="selectedBlueprint"
-                    v-model:search="blueprintSearchQuery"
-                    id="case-blueprint"
-                    data-testid="case-blueprint"
-                    :items="blueprints"
-                    :loading="loadingBlueprints"
-                    :label="t('forms.blueprint.selectBlueprint')"
-                    :placeholder="t('forms.blueprint.searchBlueprintsPlaceholder')"
-                    :no-data-text="t('forms.blueprint.noBlueprints')"
-                    item-title="title"
-                    item-value="id"
-                    return-object
-                    clearable
-                    variant="underlined"
-                    @update:model-value="(blueprint) => blueprint && applyBlueprint(blueprint)">
-      <template v-slot:item="{ props, item }">
-        <v-list-item v-bind="props" :title="item.title" :subtitle="item.description">
-        </v-list-item>
-      </template>
-    </v-autocomplete>
-
     <v-form @submit.prevent="submit">
       <!-- Full width fields -->
       <v-text-field
