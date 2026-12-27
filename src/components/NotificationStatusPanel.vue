@@ -93,7 +93,7 @@ onMounted(async () => {
 
 <template>
   <v-card v-if="canView && hasScope" class="mb-3" variant="outlined">
-    <v-card-title class="d-flex align-center justify-space-between ga-2 flex-wrap">
+    <v-card-subtitle class="d-flex align-center justify-space-between ga-2 flex-wrap">
       <div class="d-flex align-center ga-2">
         <v-icon>mdi-bell-badge-outline</v-icon>
         {{ t('notifications.adminPanelTitle') }}
@@ -105,7 +105,7 @@ onMounted(async () => {
              @click="isCollapsed = !isCollapsed">
         <v-icon>{{ isCollapsed ? 'mdi-chevron-down' : 'mdi-chevron-up' }}</v-icon>
       </v-btn>
-    </v-card-title>
+    </v-card-subtitle>
 
     <v-card-text v-show="!isCollapsed">
       <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-4" />

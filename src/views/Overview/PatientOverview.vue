@@ -8,6 +8,7 @@ import { useNotifierStore } from '@/stores/notifierStore'
 import {
   ResponseError,
   type Patient,
+  type Surgery,
 } from '@/api'
 import type { ApiConsultation as Consultation, ApiPatientCaseWithDetails as PatientCaseWithDetails } from '@/types'
 import { consultationApi, patientApi, patientCaseApi, surgeryApi } from '@/api'
@@ -46,6 +47,7 @@ const showCreateConsultationDialog = ref(false)
 const selectedCaseIdForConsultation = ref<string | null>(null)
 const showCreateSurgeryDialog = ref(false)
 const selectedCaseIdForSurgery = ref<string | null>(null)
+const selectedSurgeryForEdit = ref<Surgery | null>(null)
 
 // Delete surgery dialog state
 const showDeleteSurgeryConfirmDialog = ref(false)
@@ -203,20 +205,35 @@ const cancelConsultationDialog = () => {
 const handleCreateSurgery = (caseId: string | null | undefined) => {
   if (caseId) {
     selectedCaseIdForSurgery.value = caseId
+    selectedSurgeryForEdit.value = null
+    showCreateSurgeryDialog.value = true
+  }
+}
+
+const handleEditSurgery = (caseId: string | null | undefined, surgery: Surgery) => {
+  if (caseId) {
+    selectedCaseIdForSurgery.value = caseId
+    selectedSurgeryForEdit.value = surgery
     showCreateSurgeryDialog.value = true
   }
 }
 
 const handleSurgeryCreated = async () => {
+  const wasEditing = selectedSurgeryForEdit.value !== null
   showCreateSurgeryDialog.value = false
   selectedCaseIdForSurgery.value = null
+  selectedSurgeryForEdit.value = null
   await refreshCases()
-  notifierStore.notify(t('alerts.surgery.created'), 'success')
+  notifierStore.notify(
+    wasEditing ? t('alerts.surgery.updated') : t('alerts.surgery.created'),
+    'success',
+  )
 }
 
 const cancelSurgeryDialog = () => {
   showCreateSurgeryDialog.value = false
   selectedCaseIdForSurgery.value = null
+  selectedSurgeryForEdit.value = null
 }
 
 const openDeleteSurgeryDialog = (surgeryId: string | null | undefined) => {
@@ -532,7 +549,7 @@ const confirmCascadeDelete = async (selectedOptions: Record<string, boolean>) =>
         <v-card-text>
           <!-- Patient Info -->
           <v-row>
-            <v-col cols="12" md="4">
+            <v-col cols="12" md="2">
               <h3>{{ t('patientOverview.patientDetails') }}</h3>
               <v-list density="compact">
                 <v-list-item>
@@ -541,7 +558,7 @@ const confirmCascadeDelete = async (selectedOptions: Record<string, boolean>) =>
                   </template>
                   <v-list-item-title>{{ t('patientOverview.externalId') }}</v-list-item-title>
                   <v-list-item-subtitle>{{ patient.externalPatientId || t('common.notAvailable')
-                    }}</v-list-item-subtitle>
+                  }}</v-list-item-subtitle>
                 </v-list-item>
 
                 <v-list-item>
@@ -554,7 +571,7 @@ const confirmCascadeDelete = async (selectedOptions: Record<string, boolean>) =>
               </v-list>
             </v-col>
 
-            <v-col cols="12" md="4">
+            <v-col cols="12" md="2">
               <h3>{{ t('patientOverview.overview') }}</h3>
               <v-list density="compact">
                 <v-list-item>
@@ -583,39 +600,31 @@ const confirmCascadeDelete = async (selectedOptions: Record<string, boolean>) =>
               </v-list>
             </v-col>
 
-            <v-col cols="12" md="4" class="d-flex align-center justify-end">
-              <div>
-                <h3 class="mb-4">&nbsp;</h3>
-                <v-btn
-                       color="primary"
-                       id="patient-overview-create-case"
-                       data-testid="patient-overview-create-case"
-                       variant="elevated"
-                       @click="openCreateCaseDialog">
-                  <v-icon class="me-2">mdi-plus</v-icon>
-                  {{ t('buttons.createNewCase') }}
-                </v-btn>
-              </div>
+            <v-col cols="12" md="6">
+              <NotificationStatusPanel :patient-id="patientId" />
             </v-col>
+
           </v-row>
         </v-card-text>
       </v-card>
-      <NotificationStatusPanel :patient-id="patientId" />
+
+      <v-btn
+             color="primary"
+             id="patient-overview-create-case"
+             data-testid="patient-overview-create-case"
+             variant="elevated"
+             @click="openCreateCaseDialog">
+        <v-icon class="me-2">mdi-plus</v-icon>
+        {{ t('buttons.createNewCase') }}
+      </v-btn>
+
       <!-- Cases -->
       <div v-if="cases.length === 0" class="text-center py-8">
         <v-icon color="grey" size="64">mdi-folder-open</v-icon>
         <h3 class="mt-4">{{ t('patientOverview.noCases') }}</h3>
         <p class="text-medium-emphasis">{{ t('patientOverview.noCasesDescription') }}</p>
 
-        <!-- Move create button here so users can add a case directly from the empty state -->
-        <v-btn
-               color="primary"
-               variant="elevated"
-               @click="openCreateCaseDialog"
-               class="mt-4">
-          <v-icon class="me-2">mdi-plus</v-icon>
-          {{ t('buttons.createNewCase') }}
-        </v-btn>
+
       </div>
 
       <v-expansion-panels
@@ -634,11 +643,12 @@ const confirmCascadeDelete = async (selectedOptions: Record<string, boolean>) =>
                          @update-consultations="refreshCases"
                          @create-consultation="handleCreateConsultation"
                          @create-surgery="handleCreateSurgery"
+                         @edit-surgery="handleEditSurgery"
                          @delete-surgery="openDeleteSurgeryDialog"
                          @delete-case="openDeleteCaseDialog" />
       </v-expansion-panels>
 
-      <div v-if="cases.length > 0" class="text-center mt-4">
+      <div v-if="cases.length > 1">
         <v-btn
                color="primary"
                variant="elevated"
@@ -668,6 +678,7 @@ const confirmCascadeDelete = async (selectedOptions: Record<string, boolean>) =>
       <CreateEditSurgeryDialog
                                v-if="selectedCaseIdForSurgery"
                                :patient-case-id="selectedCaseIdForSurgery"
+                               :surgery="selectedSurgeryForEdit"
                                @submit="handleSurgeryCreated"
                                @cancel="cancelSurgeryDialog" />
     </v-dialog>

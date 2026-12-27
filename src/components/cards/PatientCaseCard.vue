@@ -3,7 +3,10 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDateFormat } from '@/composables/useDateFormat'
 import ConsultationCard from '@/components/consultation/ConsultationCard.vue'
-import type { ApiPatientCaseWithDetails as PatientCaseWithDetails } from '@/types'
+import type {
+  ApiPatientCaseSurgery as PatientCaseSurgery,
+  ApiPatientCaseWithDetails as PatientCaseWithDetails,
+} from '@/types'
 
 const { t } = useI18n()
 const { formatLocalizedCustomDate } = useDateFormat()
@@ -21,6 +24,7 @@ const emit = defineEmits<{
   'update-consultations': []
   'create-consultation': [caseId: string | null | undefined]
   'create-surgery': [caseId: string | null | undefined]
+  'edit-surgery': [caseId: string | null | undefined, surgery: PatientCaseSurgery]
   'delete-surgery': [surgeryId: string | null | undefined]
   'delete-case': [caseId: string | null | undefined]
 }>()
@@ -32,6 +36,10 @@ const handleCreateConsultation = () => {
 
 const handleCreateSurgery = () => {
   emit('create-surgery', props.patientCase.id)
+}
+
+const handleEditSurgery = (surgery: PatientCaseSurgery) => {
+  emit('edit-surgery', props.patientCase.id, surgery)
 }
 
 const handleDeleteSurgery = (surgeryId: string | null | undefined) => {
@@ -146,15 +154,15 @@ const handleDeleteCase = () => {
               {{ t('patientOverview.caseDetails') }}
             </v-card-title>
             <v-card-text>
-              <v-list density="compact">
-                <v-list-item>
-                  <v-list-item-title>{{ t('patientOverview.externalId') }}</v-list-item-title>
-                  <v-list-item-subtitle>{{ patientCase.externalId || t('common.notAvailable') }}</v-list-item-subtitle>
-                </v-list-item>
+              <dl class="case-details-grid">
+                <div class="case-detail">
+                  <dt class="case-detail-label">{{ t('patientOverview.externalId') }}</dt>
+                  <dd class="case-detail-value">{{ patientCase.externalId || t('common.notAvailable') }}</dd>
+                </div>
 
-                <v-list-item>
-                  <v-list-item-title>{{ t('patientOverview.mainDiagnosis') }}</v-list-item-title>
-                  <v-list-item-subtitle>
+                <div class="case-detail">
+                  <dt class="case-detail-label">{{ t('patientOverview.mainDiagnosis') }}</dt>
+                  <dd class="case-detail-value">
                     <div v-if="patientCase.mainDiagnosis?.length">
                       <v-chip
                               v-for="diagnosis in patientCase.mainDiagnosis"
@@ -165,12 +173,12 @@ const handleDeleteCase = () => {
                       </v-chip>
                     </div>
                     <span v-else>{{ t('common.notAvailable') }}</span>
-                  </v-list-item-subtitle>
-                </v-list-item>
+                  </dd>
+                </div>
 
-                <v-list-item v-if="patientCase.mainDiagnosisICD10?.length">
-                  <v-list-item-title>{{ t('patientOverview.mainDiagnosisICD10') }}</v-list-item-title>
-                  <v-list-item-subtitle>
+                <div v-if="patientCase.mainDiagnosisICD10?.length" class="case-detail">
+                  <dt class="case-detail-label">{{ t('patientOverview.mainDiagnosisICD10') }}</dt>
+                  <dd class="case-detail-value">
                     <v-chip
                             v-for="icd in patientCase.mainDiagnosisICD10"
                             :key="icd"
@@ -179,12 +187,12 @@ const handleDeleteCase = () => {
                             class="me-1 mb-1">
                       {{ icd }}
                     </v-chip>
-                  </v-list-item-subtitle>
-                </v-list-item>
+                  </dd>
+                </div>
 
-                <v-list-item v-if="patientCase.otherDiagnosis?.length">
-                  <v-list-item-title>{{ t('patientOverview.otherDiagnosis') }}</v-list-item-title>
-                  <v-list-item-subtitle>
+                <div v-if="patientCase.otherDiagnosis?.length" class="case-detail">
+                  <dt class="case-detail-label">{{ t('patientOverview.otherDiagnosis') }}</dt>
+                  <dd class="case-detail-value">
                     <v-chip
                             v-for="diagnosis in patientCase.otherDiagnosis"
                             :key="diagnosis"
@@ -193,18 +201,19 @@ const handleDeleteCase = () => {
                             class="me-1 mb-1">
                       {{ diagnosis }}
                     </v-chip>
-                  </v-list-item-subtitle>
-                </v-list-item>
+                  </dd>
+                </div>
 
-                <v-list-item>
-                  <v-list-item-title>{{ t('patientOverview.medicalHistory') }}</v-list-item-title>
-                  <v-list-item-subtitle>{{ patientCase.medicalHistory || t('common.notAvailable')
-                  }}</v-list-item-subtitle>
-                </v-list-item>
+                <div class="case-detail">
+                  <dt class="case-detail-label">{{ t('patientOverview.medicalHistory') }}</dt>
+                  <dd class="case-detail-value">
+                    {{ patientCase.medicalHistory || t('common.notAvailable') }}
+                  </dd>
+                </div>
 
-                <v-list-item v-if="patientCase.supervisors?.length">
-                  <v-list-item-title>{{ t('patientOverview.supervisors') }}</v-list-item-title>
-                  <v-list-item-subtitle>
+                <div v-if="patientCase.supervisors?.length" class="case-detail">
+                  <dt class="case-detail-label">{{ t('patientOverview.supervisors') }}</dt>
+                  <dd class="case-detail-value">
                     <v-chip
                             v-for="(supervisor, supervisorIndex) in patientCase.supervisors"
                             :key="typeof supervisor === 'string' ? supervisor : supervisorIndex"
@@ -214,16 +223,16 @@ const handleDeleteCase = () => {
                       {{ typeof supervisor === 'string' ? supervisor : supervisor.username || `Supervisor
                       ${supervisorIndex + 1}` }}
                     </v-chip>
-                  </v-list-item-subtitle>
-                </v-list-item>
+                  </dd>
+                </div>
 
-                <v-list-item v-if="patientCase.notes?.length">
-                  <v-list-item-title>{{ t('patientOverview.notes') }}</v-list-item-title>
-                  <v-list-item-subtitle>
+                <div v-if="patientCase.notes?.length" class="case-detail">
+                  <dt class="case-detail-label">{{ t('patientOverview.notes') }}</dt>
+                  <dd class="case-detail-value">
                     {{patientCase.notes.map(note => typeof note === 'string' ? note : note.note || note).join('; ')}}
-                  </v-list-item-subtitle>
-                </v-list-item>
-              </v-list>
+                  </dd>
+                </div>
+              </dl>
             </v-card-text>
           </v-card>
           <!-- Surgeries -->
@@ -246,7 +255,8 @@ const handleDeleteCase = () => {
               <v-list v-if="patientCase.surgeries?.length">
                 <v-list-item
                              v-for="(surgery, surgeryIndex) in patientCase.surgeries"
-                             :key="surgery.id || `surgery-${surgeryIndex}`">
+                             :key="surgery.id || `surgery-${surgeryIndex}`"
+                             @click="handleEditSurgery(surgery)">
                   <v-list-item-title>{{ surgery.therapy || t('patientOverview.unnamedSurgery') }}</v-list-item-title>
                   <v-list-item-subtitle>
                     <div>
@@ -262,6 +272,12 @@ const handleDeleteCase = () => {
                     </div>
                   </v-list-item-subtitle>
                   <template #append>
+                    <v-btn
+                           icon="mdi-pencil"
+                           variant="text"
+                           size="small"
+                           @click.stop="handleEditSurgery(surgery)"
+                           :title="t('buttons.editSurgery')"></v-btn>
                     <v-btn
                            icon="mdi-trash-can-outline"
                            variant="text"
@@ -304,5 +320,34 @@ const handleDeleteCase = () => {
 
 .text-title-large {
   font-weight: 600;
+}
+
+.case-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+}
+
+.case-detail {
+  min-width: 0;
+}
+
+.case-detail-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.case-detail-value {
+  margin: 2px 0 0;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 959px) {
+  .case-details-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>
