@@ -571,7 +571,9 @@ const navigationItems = computed<QuestionNavItem[]>(() => {
       </div>
 
       <!-- Complete Button for Standard View -->
-      <div v-if="allQuestionsAnswered && !readonly" class="mt-6 d-flex justify-center">
+      <div
+           v-if="allQuestionsAnswered && !readonly && !props.hideNavigation && !props.isReviewMode"
+           class="mt-6 d-flex justify-center">
         <v-btn
                variant="elevated"
                color="success"

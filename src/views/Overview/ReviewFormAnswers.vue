@@ -649,6 +649,7 @@ const copySelectedItems = async () => {
                               :locale="rendererLocale"
                               :context="formContext"
                               :model-value="form?.patientFormData ?? null"
+                              :is-review-mode="true"
                               :hide-navigation="true"
                               @update:model-value="handleFormDataChange" />
         </v-card-text>
