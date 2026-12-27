@@ -738,10 +738,11 @@ const moveConsultationToNow = async (consultation: Consultation) => {
 
 // Get consultation status color
 const getConsultationStatusColor = (consultation: Consultation): string => {
-  const now = new Date()
+  const startOfToday = new Date()
+  startOfToday.setHours(0, 0, 0, 0)
   const consultationDate = new Date(consultation.dateAndTime || '')
 
-  if (consultationDate > now) {
+  if (consultationDate >= startOfToday) {
     return 'info' // Future consultation
   }
 
@@ -750,16 +751,17 @@ const getConsultationStatusColor = (consultation: Consultation): string => {
 
 // Get consultation status text
 const getConsultationStatusText = (consultation: Consultation): string => {
-  const now = new Date()
+  const startOfToday = new Date()
+  startOfToday.setHours(0, 0, 0, 0)
   const consultationDate = new Date(consultation.dateAndTime || '')
 
-  if (consultationDate > now) {
+  if (consultationDate >= startOfToday) {
     return t('patientCaseLanding.scheduled')
   }
 
   return isConsultationCompleted(consultation)
     ? t('patientCaseLanding.completed')
-    : t('patientCaseLanding.scheduled')
+    : t('patientCaseLanding.pending')
 }
 
 // Delete handlers

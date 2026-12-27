@@ -1374,6 +1374,7 @@ export default {
     noConsultationsHint: 'Dieser Fall hat noch keine Konsultationen. Fügen Sie Konsultationen hinzu, um zu beginnen.',
     createFirstConsultation: 'Erste Konsultation erstellen',
     scheduled: 'Künftig',
+    pending: 'Ausstehend',
     completed: '@:common.completed',
     moveConsultationToNow: 'Konsultation soll jetzt stattfinden',
     confirmMoveConsultationTitle: 'Verschiebung bestätigen',

@@ -92,7 +92,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <v-card v-if="canView && hasScope" class="" variant="outlined">
+  <v-card v-if="canView && hasScope" class="mb-3" variant="outlined">
     <v-card-title class="d-flex align-center justify-space-between ga-2 flex-wrap">
       <div class="d-flex align-center ga-2">
         <v-icon>mdi-bell-badge-outline</v-icon>

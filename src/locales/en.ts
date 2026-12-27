@@ -1371,6 +1371,7 @@ export default {
     noConsultationsHint: 'This case does not have any consultations yet. Add some consultations to get started.',
     createFirstConsultation: 'Create First Consultation',
     scheduled: 'Scheduled',
+    pending: 'Pending',
     completed: '@:common.completed',
     moveConsultationToNow: 'Consultation should take place now',
     confirmMoveConsultationTitle: 'Confirm Reschedule',

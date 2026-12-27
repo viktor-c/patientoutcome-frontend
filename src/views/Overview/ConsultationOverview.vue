@@ -841,7 +841,7 @@ const assignedConsultationAccessWindow = computed(() => {
     <!-- Main content -->
     <div v-else>
       <!-- Header -->
-      <v-card class="mb-6">
+      <v-card class="mb-3">
         <v-card-title class="d-flex align-center">
           <v-btn
                  icon="mdi-arrow-left"
@@ -917,14 +917,15 @@ const assignedConsultationAccessWindow = computed(() => {
                     </router-link>
                   </v-list-item-subtitle>
                 </v-list-item>
-                <router-link :to="{ name: 'formview', params: { consultationId: consultation.id } }">
-                  <v-list-item>
-                    <template #prepend>
-                      <v-icon>mdi-eye</v-icon>
-                    </template>
+
+                <v-list-item>
+                  <template #prepend>
+                    <v-icon>mdi-eye</v-icon>
+                  </template>
+                  <router-link :to="{ name: 'formview', params: { consultationId: consultation.id } }">
                     <v-list-item-title>{{ t('consultationOverview.viewInFormView') }}</v-list-item-title>
-                  </v-list-item>
-                </router-link>
+                  </router-link>
+                </v-list-item>
               </v-list>
             </v-col>
 
