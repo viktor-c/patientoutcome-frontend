@@ -8,7 +8,6 @@ import { type Form, type ScoringData } from '@/types'
 import { type FormSubmissionData, type FormComponentContext } from '@/forms/types'
 import type { FormAnswerComment } from '@/types/backend/scoring'
 import { useNotifierStore } from '@/stores/notifierStore'
-import FormProgressCard from '@/components/FormProgressCard.vue'
 
 import { ResponseError } from '@/api'
 import { formApi } from '@/api'
@@ -81,8 +80,6 @@ const formScoring = ref<ScoringData | null>(null)
 const formCompletionStatus = ref<'draft' | 'incomplete' | 'complete'>("draft")
 const reviewComments = ref<FormAnswerComment[]>([])
 const originalComments = ref<FormAnswerComment[]>([])
-const newCommentQuestionKey = ref('')
-const newCommentContent = ref('')
 const showRawData = ref(false)
 const selectedKeys = ref<Set<string>>(new Set())
 const loading = ref(true)
@@ -178,34 +175,6 @@ const hasChanges = computed(() => {
 
 const wasSaved = ref(false)
 
-const reviewFormChipState = computed<'unchanged' | 'unsaved' | 'saved'>(() => {
-  if (hasChanges.value) return 'unsaved'
-  if (wasSaved.value) return 'saved'
-  return 'unchanged'
-})
-
-const reviewFormChipLabel = computed(() => {
-  switch (reviewFormChipState.value) {
-    case 'unsaved':
-      return t('reviewForm.unsavedState')
-    case 'saved':
-      return t('reviewForm.savedState')
-    default:
-      return t('reviewForm.unchangedState')
-  }
-})
-
-const reviewFormChipColor = computed(() => {
-  switch (reviewFormChipState.value) {
-    case 'unsaved':
-      return 'warning'
-    case 'saved':
-      return 'success'
-    default:
-      return 'info'
-  }
-})
-
 const normalizeComments = (comments: unknown): FormAnswerComment[] => {
   if (!Array.isArray(comments)) return []
   return comments
@@ -226,27 +195,6 @@ const normalizeComments = (comments: unknown): FormAnswerComment[] => {
       } as FormAnswerComment
     })
     .filter((entry): entry is FormAnswerComment => entry !== null)
-}
-
-const addReviewComment = () => {
-  const content = newCommentContent.value.trim()
-  if (!content) return
-
-  reviewComments.value = [
-    ...reviewComments.value,
-    {
-      questionKey: newCommentQuestionKey.value.trim() || null,
-      questionLabel: null,
-      content,
-      createdAt: new Date().toISOString(),
-      createdByUserId: null,
-      createdByUsername: null,
-      source: 'staff',
-    },
-  ]
-
-  newCommentQuestionKey.value = ''
-  newCommentContent.value = ''
 }
 
 const rendererLocale = computed(() => String(locale.value || 'en'))
@@ -557,11 +505,14 @@ const copySelectedItems = async () => {
                  @click="saveChanges">
             {{ t('buttons.saveChanges') }}
           </v-btn>
-          <v-chip
-                  :color="reviewFormChipColor"
-                  variant="outlined">
-            {{ reviewFormChipLabel }}
-          </v-chip>
+          <v-btn
+                 variant="tonal"
+                 color="error"
+                 @click="cancelChanges"
+                 :disabled="!hasChanges || saving">
+            {{ t('buttons.cancel') }}
+          </v-btn>
+
         </v-card-title>
 
         <v-card-text class="py-2 px-3">
@@ -654,62 +605,27 @@ const copySelectedItems = async () => {
                               @update:model-value="handleFormDataChange" />
         </v-card-text>
 
-        <!-- Display scoring if available -->
-        <v-card-text v-if="formScoring" class="px-4 pt-0">
-          <FormProgressCard
-                            :scoring="formScoring"
-                            :title="t('forms.subscales.overallProgress')"
-                            :showSubmitButton="false" />
-        </v-card-text>
-
         <v-divider />
 
-        <v-card-text class="px-4 py-4">
-          <h3 class="text-body-large mb-3">{{ t('reviewForm.comments') }}</h3>
+        <!-- Action buttons -->
+        <v-card-actions class="justify-center px-4 pb-4">
+          <v-btn
+                 variant="tonal"
+                 color="success"
+                 @click="saveChanges"
+                 :disabled="!hasChanges"
+                 :loading="saving">
+            {{ t('buttons.saveChanges') }}
+          </v-btn>
+          <v-btn
+                 variant="tonal"
+                 color="error"
+                 @click="cancelChanges"
+                 :disabled="!hasChanges || saving">
+            {{ t('buttons.cancel') }}
+          </v-btn>
 
-          <v-expansion-panels v-if="reviewComments.length > 0" variant="accordion" class="mb-4">
-            <v-expansion-panel v-for="(comment, index) in reviewComments" :key="`review-comment-${index}`">
-              <v-expansion-panel-title>
-                <div class="d-flex align-center ga-2">
-                  <span class="text-body-small font-weight-bold">{{ comment.questionKey || t('forms.comments.formLevel')
-                    }}</span>
-                  <span class="text-body-small text-medium-emphasis">{{
-                    formatLocalizedCustomDate(String(comment.createdAt),
-                      'DD.MM.YYYY HH:mm') }}</span>
-                </div>
-              </v-expansion-panel-title>
-              <v-expansion-panel-text>
-                <div class="text-body-medium">{{ comment.content }}</div>
-              </v-expansion-panel-text>
-            </v-expansion-panel>
-          </v-expansion-panels>
-          <p v-else class="text-body-medium text-medium-emphasis mb-4">{{ t('reviewForm.noComments') }}</p>
-
-          <v-row>
-            <v-col cols="12" md="4">
-              <v-text-field
-                            v-model="newCommentQuestionKey"
-                            :label="t('reviewForm.commentQuestionKey')"
-                            :placeholder="t('reviewForm.commentQuestionPlaceholder')"
-                            density="comfortable"
-                            variant="outlined" />
-            </v-col>
-            <v-col cols="12" md="8">
-              <v-textarea
-                          v-model="newCommentContent"
-                          :label="t('reviewForm.commentContent')"
-                          rows="2"
-                          auto-grow
-                          variant="outlined" />
-            </v-col>
-          </v-row>
-          <div class="d-flex justify-end">
-            <v-btn color="primary" variant="tonal" :disabled="newCommentContent.trim().length === 0"
-                   @click="addReviewComment">
-              {{ t('reviewForm.addComment') }}
-            </v-btn>
-          </div>
-        </v-card-text>
+        </v-card-actions>
         <v-divider />
         <!-- Raw form data viewer -->
         <v-card-text class="px-4 py-4">
@@ -803,33 +719,13 @@ const copySelectedItems = async () => {
           </v-expand-transition>
         </v-card-text>
 
-        <v-divider />
-
-        <!-- Action buttons -->
-        <v-card-actions class="px-4 pb-4">
-          <v-spacer></v-spacer>
-
-          <v-btn
-                 variant="outlined"
-                 @click="cancelChanges"
-                 :disabled="!hasChanges || saving">
-            {{ t('buttons.cancel') }}
-          </v-btn>
-
-          <v-btn
-                 color="primary"
-                 @click="saveChanges"
-                 :disabled="!hasChanges"
-                 :loading="saving">
-            {{ t('buttons.saveChanges') }}
-          </v-btn>
-        </v-card-actions>
       </v-card>
     </div>
 
     <v-dialog v-model="showLeaveDialog" width="auto" persistent>
       <v-card>
-        <v-card-title class="text-title-large">{{ t('reviewForm.unsavedChangesTitle', 'Unsaved changes') }}</v-card-title>
+        <v-card-title
+                      class="text-title-large">{{ t('reviewForm.unsavedChangesTitle', 'Unsaved changes') }}</v-card-title>
         <v-card-text>{{ t('reviewForm.unsavedChangesWarning') }}</v-card-text>
         <v-card-actions class="justify-end flex-wrap ga-2">
           <v-btn size="small" variant="text"

@@ -118,34 +118,31 @@ const showScoring = computed(() => {
       </div>
 
       <!-- Total Score -->
-      <v-row v-if="isComplete && scoring!.totalScore" class="mt-4">
-        <v-col cols="12">
-          <v-card variant="outlined" color="primary">
-            <v-card-text class="text-center">
-              <div class="text-title-large font-weight-bold mb-2 text-white">{{ t('forms.subscales.totalScore') }}</div>
-              <div class="text-display-medium font-weight-bold mb-2 text-white">
-                {{ scoring!.totalScore.normalizedScore }}
-              </div>
-              <v-chip
-                      :color="getScoreInterpretation(scoring!.totalScore.normalizedScore ?? null)?.color"
-                      size="small"
-                      variant="outlined"
-                      class="text-white border-white">
-                {{ getScoreInterpretation(scoring!.totalScore.normalizedScore ?? null)?.text }}
-              </v-chip>
-              <!-- Visual scale for total score -->
-              <div v-if="formTemplateId" class="mt-4 px-4">
-                <ScoreScale :scale-info="generateScaleInfo(scoring!.totalScore, formTemplateId)" :height="8" />
-              </div>
-              <div class="text-body-small text-blue-grey-100 mt-3">
-                {{ t('forms.subscales.rawScore') }}: {{ scoring!.totalScore.rawScore }}/{{ scoring!.totalScore.maxScore
-                }}
-              </div>
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
-
+      <template v-if="isComplete && scoring!.totalScore">
+        <v-card variant="outlined" color="primary">
+          <v-card-text class="text-center">
+            <div class="text-title-large font-weight-bold mb-2 text-white">{{ t('forms.subscales.totalScore') }}</div>
+            <div class="text-display-medium font-weight-bold mb-2 text-white">
+              {{ scoring!.totalScore.normalizedScore }}
+            </div>
+            <v-chip
+                    :color="getScoreInterpretation(scoring!.totalScore.normalizedScore ?? null)?.color"
+                    size="small"
+                    variant="outlined"
+                    class="text-white border-white">
+              {{ getScoreInterpretation(scoring!.totalScore.normalizedScore ?? null)?.text }}
+            </v-chip>
+            <!-- Visual scale for total score -->
+            <div v-if="formTemplateId" class="mt-4 px-4">
+              <ScoreScale :scale-info="generateScaleInfo(scoring!.totalScore, formTemplateId)" :height="8" />
+            </div>
+            <div class="text-body-small text-blue-grey-100 mt-3">
+              {{ t('forms.subscales.rawScore') }}: {{ scoring!.totalScore.rawScore }}/{{ scoring!.totalScore.maxScore
+              }}
+            </div>
+          </v-card-text>
+        </v-card>
+      </template>
       <!-- Submit Button -->
       <div v-if="isComplete && showSubmitButton" class="text-center mt-4">
         <v-btn
@@ -168,7 +165,7 @@ const showScoring = computed(() => {
             <strong>{{ t('forms.subscales.completeAllQuestions') }}</strong><br>
             {{ scoring!.totalScore?.answeredQuestions }} {{ t('forms.subscales.of') }} {{
               scoring!.totalScore?.totalQuestions }} {{
-              t('forms.subscales.questionsAnswered') }}.
+                t('forms.subscales.questionsAnswered') }}.
           </div>
           <v-btn icon variant="text" aria-label="Close notification" @click="showIncomplete = false">
             <v-icon>mdi-close</v-icon>
